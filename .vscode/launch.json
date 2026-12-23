@@ -1,0 +1,27 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "mlos (local)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "toolArgs": [
+        "--dart-define=API_URL=http://localhost:5050",
+        "--dart-define=TENANT_DOMAIN=acme",
+        "--dart-define=KITCHEN_API_URL=http://localhost:5005/api/v1"
+      ]
+    },
+    {
+      "name": "mlos (Android emulator)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "toolArgs": [
+        "--dart-define=API_URL=http://10.0.2.2:5050",
+        "--dart-define=TENANT_DOMAIN=acme",
+        "--dart-define=KITCHEN_API_URL=http://10.0.2.2:5005/api/v1"
+      ]
+    }
+  ]
+}
