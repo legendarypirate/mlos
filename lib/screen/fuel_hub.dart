@@ -9,10 +9,20 @@ import 'fuel_permissions.dart';
 import 'fuel_receive.dart';
 import 'fuel_transfer.dart';
 
+/// Tabs of [FuelHubScreen]. Positions depend on permissions, so callers name
+/// the tab instead of passing an index.
+enum FuelTab { issue, receive, transfer, intake }
+
 /// Bottom-nav "Шатахуун" destination.
 /// Tabs: mobile catalog keys, web fuel create grants, or нярав/admin role.
 class FuelHubScreen extends StatefulWidget {
-  const FuelHubScreen({super.key});
+  const FuelHubScreen({super.key, this.initialTab, this.showBack = false});
+
+  /// Tab to open first; ignored when the user cannot see it.
+  final FuelTab? initialTab;
+
+  /// Opened from Модуль: show a back button in the header.
+  final bool showBack;
 
   @override
   State<FuelHubScreen> createState() => _FuelHubScreenState();
@@ -51,11 +61,11 @@ class _FuelHubScreenState extends State<FuelHubScreen> {
     if (_loading) {
       return ColoredBox(
         color: AppTheme.screenBg,
-        child: const SafeArea(
+        child: SafeArea(
           child: Column(
             children: [
-              ScreenHeader(title: 'ШАТАХУУН'),
-              Expanded(child: Center(child: CircularProgressIndicator())),
+              ScreenHeader(title: 'ШАТАХУУН', showBack: widget.showBack),
+              const Expanded(child: Center(child: CircularProgressIndicator())),
             ],
           ),
         ),
@@ -67,6 +77,12 @@ class _FuelHubScreenState extends State<FuelHubScreen> {
       if (_canReceive) const Tab(text: 'Хүлээн авах'),
       if (_canTransfer) const Tab(text: 'Түлш шилжилт'),
       if (_canIntake) const Tab(text: 'Түлш авалт'),
+    ];
+    final tabIds = <FuelTab>[
+      if (_canIssue) FuelTab.issue,
+      if (_canReceive) FuelTab.receive,
+      if (_canTransfer) FuelTab.transfer,
+      if (_canIntake) FuelTab.intake,
     ];
     final views = <Widget>[
       if (_canIssue) const FuelDisbursementScreen(embedded: true),
@@ -81,7 +97,7 @@ class _FuelHubScreenState extends State<FuelHubScreen> {
         child: SafeArea(
           child: Column(
             children: [
-              const ScreenHeader(title: 'ШАТАХУУН'),
+              ScreenHeader(title: 'ШАТАХУУН', showBack: widget.showBack),
               Expanded(
                 child: Center(
                   child: Padding(
@@ -104,15 +120,19 @@ class _FuelHubScreenState extends State<FuelHubScreen> {
       );
     }
 
+    final initialIndex =
+        widget.initialTab == null ? -1 : tabIds.indexOf(widget.initialTab!);
+
     return DefaultTabController(
       length: tabs.length,
+      initialIndex: initialIndex < 0 ? 0 : initialIndex,
       child: ColoredBox(
         color: AppTheme.screenBg,
         child: SafeArea(
           bottom: false,
           child: Column(
             children: [
-              const ScreenHeader(title: 'ШАТАХУУН'),
+              ScreenHeader(title: 'ШАТАХУУН', showBack: widget.showBack),
               Container(
                 color: AppTheme.cardBg,
                 child: TabBar(

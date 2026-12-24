@@ -8,9 +8,16 @@ import 'shop_buyer.dart';
 import 'shop_history.dart';
 import 'shop_seller.dart';
 
-/// Bottom-nav shop module — seller QR + buyer scan + shared history.
+/// Tabs of [ShopHubScreen]. Positions depend on permissions, so callers name
+/// the tab instead of passing an index.
+enum ShopTab { seller, buyer, history }
+
+/// Shop module — seller QR + buyer scan + shared history.
 class ShopHubScreen extends StatefulWidget {
-  const ShopHubScreen({super.key, this.showBack = false});
+  const ShopHubScreen({super.key, this.initialTab, this.showBack = false});
+
+  /// Tab to open first; ignored when the user cannot see it.
+  final ShopTab? initialTab;
 
   /// Opened from Модуль: show a back button in the header.
   final bool showBack;
@@ -69,6 +76,11 @@ class _ShopHubScreenState extends State<ShopHubScreen> {
       if (_canBuy) const Tab(text: 'Худалдан авагч'),
       const Tab(text: 'Түүх'),
     ];
+    final tabIds = <ShopTab>[
+      if (_canSell) ShopTab.seller,
+      if (_canBuy) ShopTab.buyer,
+      ShopTab.history,
+    ];
     final views = <Widget>[
       if (_canSell) const ShopSellerScreen(embedded: true),
       if (_canBuy) const ShopBuyerScreen(embedded: true),
@@ -104,8 +116,12 @@ class _ShopHubScreenState extends State<ShopHubScreen> {
       );
     }
 
+    final initialIndex =
+        widget.initialTab == null ? -1 : tabIds.indexOf(widget.initialTab!);
+
     return DefaultTabController(
       length: tabs.length,
+      initialIndex: initialIndex < 0 ? 0 : initialIndex,
       child: ColoredBox(
         color: AppTheme.screenBg,
         child: SafeArea(

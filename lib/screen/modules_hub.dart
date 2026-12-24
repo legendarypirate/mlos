@@ -1,13 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:skyradio/color/color.dart';
 import 'package:skyradio/features/gps_live/gps_live.dart';
 import 'package:skyradio/features/operations/operations.dart';
+import 'package:skyradio/inspection/screens/inspection_hub_screen.dart';
+import 'package:skyradio/screen/fuel_hub.dart';
+import 'package:skyradio/screen/fuel_permissions.dart';
 import 'package:skyradio/screen/shop_hub.dart';
 import 'package:skyradio/services/api_client.dart';
-import 'package:skyradio/widgets/screen_header.dart';
+import 'package:skyradio/widgets/hero_header.dart';
+import 'package:skyradio/widgets/notification_bell_button.dart';
 
-/// Bottom-nav modules picker — GPS folder + project management.
+/// Bottom-nav Модуль: one page with a section per module. Each button opens
+/// its target directly inside the nested navigator, so the bottom nav stays.
 class ModulesHubScreen extends StatefulWidget {
   const ModulesHubScreen({super.key});
 
@@ -32,7 +38,7 @@ class _ModulesHubScreenState extends State<ModulesHubScreen> {
         onGenerateRoute: (settings) {
           return MaterialPageRoute<void>(
             settings: settings,
-            builder: (_) => const _ModulesGridPage(),
+            builder: (_) => const _ModulesPage(),
           );
         },
       ),
@@ -40,19 +46,45 @@ class _ModulesHubScreenState extends State<ModulesHubScreen> {
   }
 }
 
-class _ModulesGridPage extends StatefulWidget {
-  const _ModulesGridPage();
+class _ModuleButton {
+  const _ModuleButton(this.label, this.builder);
 
-  @override
-  State<_ModulesGridPage> createState() => _ModulesGridPageState();
+  final String label;
+  final WidgetBuilder builder;
 }
 
-class _ModulesGridPageState extends State<_ModulesGridPage> {
+class _ModuleSection {
+  const _ModuleSection(this.icon, this.title, this.buttons);
+
+  final IconData icon;
+  final String title;
+  final List<_ModuleButton> buttons;
+}
+
+class _ModulesPage extends StatefulWidget {
+  const _ModulesPage();
+
+  @override
+  State<_ModulesPage> createState() => _ModulesPageState();
+}
+
+class _ModulesPageState extends State<_ModulesPage> {
   bool _loading = true;
-  bool _canGps = false;
-  bool _canOperations = false;
+
+  // Each flag is the check its target screen (or the old entry) already uses.
+  bool _canHandover = false;
+  bool _canFuelIssue = false;
+  bool _canFuelReceive = false;
+  bool _canFuelTransfer = false;
+  bool _canFuelIntake = false;
   bool _canShop = false;
-  int _operationsMenuCount = 0;
+  bool _canShopSell = false;
+  bool _canShopBuy = false;
+  bool _canGps = false;
+  bool _canProject = false;
+  bool _canBoard = false;
+  bool _canCalendar = false;
+  bool _canCompany = false;
 
   @override
   void initState() {
@@ -60,328 +92,313 @@ class _ModulesGridPageState extends State<_ModulesGridPage> {
     _loadPermissions();
   }
 
+  Future<bool> _anyPermission(List<String> keys) async {
+    for (final key in keys) {
+      if (await ApiClient.hasPermission(key)) return true;
+    }
+    return false;
+  }
+
   Future<void> _loadPermissions() async {
-    final canGps = await ApiClient.hasExactPermission('gps.live');
-    final opsMenuCount = await OperationsPermissions.enabledMenuCount();
-    // Same check the removed bottom-nav shop tab used.
+    // Same check as the Хүлээлцэх bottom-nav tab.
+    final canHandover = await ApiClient.hasAnyExactPermission([
+      'equipment.handover',
+    ]);
+    // Same checks as FuelHubScreen's tabs.
+    final fuelIssue = await FuelPermissions.canIssue();
+    final fuelReceive = await FuelPermissions.canReceive();
+    final fuelTransfer = await FuelPermissions.canTransfer();
+    final fuelIntake = await FuelPermissions.canIntake();
+    // Same check as the removed shop tab; the buttons then follow
+    // ShopHubScreen's own tab checks.
     final canShop = await ApiClient.hasAnyExactPermission([
       'shop.sell',
       'shop.buy',
     ]);
+    final shopSell = await _anyPermission(['shop.sell', 'shop:*', 'shop:module']);
+    final shopBuy = await _anyPermission(['shop.buy', 'shop:*', 'shop:module']);
+    final canGps = await ApiClient.hasExactPermission('gps.live');
+    final canProject = await OperationsPermissions.canProject();
+    final canBoard = await OperationsPermissions.canBoard();
+    final canCalendar = await OperationsPermissions.canCalendar();
+    final canCompany = await OperationsPermissions.canCompany();
     if (!mounted) return;
     setState(() {
-      _canGps = canGps;
+      _canHandover = canHandover;
+      _canFuelIssue = fuelIssue;
+      _canFuelReceive = fuelReceive;
+      _canFuelTransfer = fuelTransfer;
+      _canFuelIntake = fuelIntake;
       _canShop = canShop;
-      _canOperations = opsMenuCount > 0;
-      _operationsMenuCount = opsMenuCount;
+      _canShopSell = shopSell;
+      _canShopBuy = shopBuy;
+      _canGps = canGps;
+      _canProject = canProject;
+      _canBoard = canBoard;
+      _canCalendar = canCalendar;
+      _canCompany = canCompany;
       _loading = false;
     });
   }
 
+  List<_ModuleSection> _sections() {
+    final sections = <_ModuleSection>[
+      _ModuleSection(
+        Icons.assignment_turned_in_outlined,
+        'Хүлээлцэх / шалгалт',
+        [
+          if (_canHandover) ...[
+            _ModuleButton(
+              'Шинэ хүлээлцэх',
+              (_) => const InspectionHubScreen(
+                showBack: true,
+                startNewOnOpen: true,
+              ),
+            ),
+            _ModuleButton(
+              'Түүх',
+              (_) => const InspectionHubScreen(showBack: true),
+            ),
+          ],
+        ],
+      ),
+      _ModuleSection(Icons.local_gas_station_outlined, 'Шатахуун', [
+        if (_canFuelIssue)
+          _ModuleButton(
+            'Олголт',
+            (_) => const FuelHubScreen(
+              initialTab: FuelTab.issue,
+              showBack: true,
+            ),
+          ),
+        if (_canFuelReceive)
+          _ModuleButton(
+            'Хүлээн авах',
+            (_) => const FuelHubScreen(
+              initialTab: FuelTab.receive,
+              showBack: true,
+            ),
+          ),
+        if (_canFuelTransfer)
+          _ModuleButton(
+            'Түлш шилжилт',
+            (_) => const FuelHubScreen(
+              initialTab: FuelTab.transfer,
+              showBack: true,
+            ),
+          ),
+        if (_canFuelIntake)
+          _ModuleButton(
+            'Түлш авалт',
+            (_) => const FuelHubScreen(
+              initialTab: FuelTab.intake,
+              showBack: true,
+            ),
+          ),
+      ]),
+      _ModuleSection(Icons.storefront_outlined, 'Дэлгүүр', [
+        if (_canShop && _canShopSell)
+          _ModuleButton(
+            'Худалдагч',
+            (_) => const ShopHubScreen(
+              initialTab: ShopTab.seller,
+              showBack: true,
+            ),
+          ),
+        if (_canShop && _canShopBuy)
+          _ModuleButton(
+            'Худалдан авагч',
+            (_) => const ShopHubScreen(
+              initialTab: ShopTab.buyer,
+              showBack: true,
+            ),
+          ),
+        if (_canShop)
+          _ModuleButton(
+            'Түүх',
+            (_) => const ShopHubScreen(
+              initialTab: ShopTab.history,
+              showBack: true,
+            ),
+          ),
+      ]),
+      _ModuleSection(Icons.location_on_outlined, 'GPS', [
+        if (_canGps)
+          _ModuleButton(
+            'Байршил',
+            (_) => const GpsLiveScreen(showBack: true),
+          ),
+      ]),
+      _ModuleSection(Icons.work_outline_rounded, 'Төсөл / Ажил', [
+        if (_canProject)
+          _ModuleButton('Төсөл', (_) => const ProjectListScreen()),
+        if (_canBoard)
+          _ModuleButton('Самбар', (_) => const ProjectBoardScreen()),
+        if (_canCalendar)
+          _ModuleButton('Календар', (_) => const ProjectCalendarScreen()),
+        if (_canCompany)
+          _ModuleButton('Компаниуд', (_) => const CompanyListScreen()),
+      ]),
+    ];
+    return sections.where((s) => s.buttons.isNotEmpty).toList();
+  }
+
   @override
   Widget build(BuildContext context) {
-    return ColoredBox(
-      color: AppTheme.screenBg,
-      child: SafeArea(
-        bottom: false,
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: heroOverlayStyle(),
+      child: ColoredBox(
+        color: AppTheme.screenBg,
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const ScreenHeader(title: 'МОДУЛЬ'),
-            Expanded(
-              child:
-                  _loading
-                      ? const Center(child: CircularProgressIndicator())
-                      : !_canGps && !_canOperations && !_canShop
-                      ? Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(24),
-                          child: Text(
-                            'Хандах эрхтэй модуль байхгүй байна.',
-                            textAlign: TextAlign.center,
-                            style: GoogleFonts.onest(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              color: AppTheme.mutedText,
-                            ),
-                          ),
-                        ),
-                      )
-                      : GridView.count(
-                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-                        crossAxisCount: 2,
-                        mainAxisSpacing: 12,
-                        crossAxisSpacing: 12,
-                        childAspectRatio: 0.82,
-                        children: [
-                          if (_canGps)
-                            _ModuleFolderCard(
-                              title: 'GPS',
-                              description: 'Тээврийн хэрэгслийн байршил, маршрут',
-                              icon: Icons.location_on_outlined,
-                              color: const Color(0xFF389E0D),
-                              menuCount: 1,
-                              onTap: () {
-                                Navigator.of(context).push(
-                                  MaterialPageRoute<void>(
-                                    builder: (_) => const _GpsFolderPage(),
-                                  ),
-                                );
-                              },
-                            ),
-                          if (_canShop)
-                            _ModuleFolderCard(
-                              title: 'Дэлгүүр',
-                              description: 'Худалдагч, худалдан авагч, түүх',
-                              icon: Icons.storefront_outlined,
-                              color: AppTheme.accent,
-                              menuCount: 3,
-                              onTap: () {
-                                Navigator.of(context).push(
-                                  MaterialPageRoute<void>(
-                                    builder:
-                                        (_) => const ShopHubScreen(
-                                          showBack: true,
-                                        ),
-                                  ),
-                                );
-                              },
-                            ),
-                          if (_canOperations)
-                            _ModuleFolderCard(
-                              title: 'Төсөл / Ажил',
-                              description:
-                                  'Төсөл, самбар, календар, компаниуд',
-                              icon: Icons.work_outline_rounded,
-                              color: const Color(0xFF1890FF),
-                              menuCount: _operationsMenuCount,
-                              onTap: () {
-                                Navigator.of(context).push(
-                                  MaterialPageRoute<void>(
-                                    builder: (_) =>
-                                        const OperationsFolderPage(),
-                                  ),
-                                );
-                              },
-                            ),
-                        ],
+            HeroHeader(
+              padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Модуль',
+                      style: GoogleFonts.onest(
+                        fontSize: 28,
+                        height: 48 / 28,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.4,
+                        color: Colors.white,
                       ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  const NotificationBellButton(onHero: true),
+                ],
+              ),
             ),
+            Expanded(child: _buildBody()),
           ],
         ),
       ),
     );
   }
-}
 
-class _GpsFolderPage extends StatelessWidget {
-  const _GpsFolderPage();
-
-  @override
-  Widget build(BuildContext context) {
-    return ColoredBox(
-      color: AppTheme.screenBg,
-      child: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            const ScreenHeader(title: 'GPS', showBack: true),
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-                children: [
-                  _FolderMenuTile(
-                    icon: Icons.location_on_outlined,
-                    title: 'Байршил',
-                    subtitle: 'Амьд GPS флот',
-                    onTap: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => const GpsLiveScreen(showBack: true),
-                        ),
-                      );
-                    },
-                  ),
-                ],
-              ),
+  Widget _buildBody() {
+    if (_loading) return const Center(child: CircularProgressIndicator());
+    final sections = _sections();
+    if (sections.isEmpty) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Text(
+            'Хандах эрхтэй модуль байхгүй байна.',
+            textAlign: TextAlign.center,
+            style: GoogleFonts.onest(
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+              color: AppTheme.muted,
             ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _ModuleFolderCard extends StatelessWidget {
-  const _ModuleFolderCard({
-    required this.title,
-    required this.description,
-    required this.icon,
-    required this.color,
-    required this.menuCount,
-    required this.onTap,
-  });
-
-  final String title;
-  final String description;
-  final IconData icon;
-  final Color color;
-  final int menuCount;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: AppTheme.cardBg,
-      borderRadius: BorderRadius.circular(16),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(14, 18, 14, 14),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppTheme.borderColor),
-          ),
-          child: Column(
-            children: [
-              Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  Container(
-                    width: 56,
-                    height: 56,
-                    decoration: BoxDecoration(
-                      color: color.withValues(alpha: 0.16),
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: Icon(icon, color: color, size: 28),
-                  ),
-                  Positioned(
-                    right: -4,
-                    bottom: -4,
-                    child: Container(
-                      width: 22,
-                      height: 22,
-                      decoration: BoxDecoration(
-                        color: AppTheme.cardBg,
-                        borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: AppTheme.borderColor),
-                      ),
-                      child: Icon(Icons.folder_rounded, color: color, size: 13),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-              Text(
-                title,
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.onest(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w800,
-                  color: AppTheme.darkText,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Expanded(
-                child: Text(
-                  description,
-                  textAlign: TextAlign.center,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.onest(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    height: 1.35,
-                    color: AppTheme.mutedText,
-                  ),
-                ),
-              ),
-              Text(
-                '$menuCount цэс',
-                style: GoogleFonts.onest(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  color: AppTheme.neon,
-                ),
-              ),
-            ],
           ),
         ),
-      ),
+      );
+    }
+    return ListView.builder(
+      padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
+      itemCount: sections.length,
+      itemBuilder:
+          (context, i) =>
+              _buildSection(sections[i], last: i == sections.length - 1),
     );
   }
-}
 
-class _FolderMenuTile extends StatelessWidget {
-  const _FolderMenuTile({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.onTap,
-  });
+  Widget _buildSection(_ModuleSection section, {required bool last}) {
+    final n = section.buttons.length;
+    final columns = n == 1 ? 1 : (n == 3 ? 3 : 2);
+    final rows = <List<_ModuleButton>>[
+      for (var i = 0; i < n; i += columns)
+        section.buttons.sublist(i, (i + columns).clamp(0, n)),
+    ];
 
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: AppTheme.cardBg,
-      borderRadius: BorderRadius.circular(14),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppTheme.borderColor),
-          ),
-          child: Row(
+    return Container(
+      padding: const EdgeInsets.fromLTRB(0, 14, 0, 16),
+      decoration: BoxDecoration(
+        border:
+            last
+                ? null
+                : Border(bottom: BorderSide(color: AppTheme.line)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
             children: [
-              Container(
-                width: 42,
-                height: 42,
-                decoration: BoxDecoration(
-                  color: AppTheme.neon.withValues(alpha: 0.16),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(icon, color: AppTheme.neon, size: 22),
-              ),
+              Icon(section.icon, color: AppTheme.accent, size: 24),
               const SizedBox(width: 12),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: GoogleFonts.onest(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w800,
-                        color: AppTheme.darkText,
-                      ),
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    section.title,
+                    style: GoogleFonts.onest(
+                      fontSize: 17,
+                      height: 24 / 17,
+                      fontWeight: FontWeight.w700,
+                      color: AppTheme.text,
                     ),
-                    Text(
-                      subtitle,
-                      style: GoogleFonts.onest(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: AppTheme.mutedText,
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ),
-              Icon(
-                Icons.chevron_right_rounded,
-                color: AppTheme.mutedText,
-              ),
             ],
+          ),
+          const SizedBox(height: 10),
+          for (var r = 0; r < rows.length; r++) ...[
+            if (r > 0) const SizedBox(height: 8),
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var c = 0; c < columns; c++) ...[
+                    if (c > 0) const SizedBox(width: 8),
+                    Expanded(
+                      child:
+                          c < rows[r].length
+                              ? _buildButton(rows[r][c])
+                              : const SizedBox.shrink(),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildButton(_ModuleButton button) {
+    return Material(
+      color: AppTheme.tint,
+      borderRadius: BorderRadius.circular(12),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: () {
+          Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: button.builder),
+          );
+        },
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+            child: Center(
+              child: Text(
+                button.label,
+                textAlign: TextAlign.center,
+                style: GoogleFonts.onest(
+                  fontSize: 15,
+                  height: 18 / 15,
+                  fontWeight: FontWeight.w600,
+                  color: AppTheme.accent,
+                ),
+              ),
+            ),
           ),
         ),
       ),

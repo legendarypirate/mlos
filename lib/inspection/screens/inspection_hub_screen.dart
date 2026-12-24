@@ -13,7 +13,17 @@ import 'inspection_checklist_screen.dart';
 import 'inspection_summary_screen.dart';
 
 class InspectionHubScreen extends StatefulWidget {
-  const InspectionHubScreen({super.key});
+  const InspectionHubScreen({
+    super.key,
+    this.showBack = false,
+    this.startNewOnOpen = false,
+  });
+
+  /// Opened from Модуль: show a back button in the header.
+  final bool showBack;
+
+  /// Start the new handover flow right away (Модуль → Шинэ хүлээлцэх).
+  final bool startNewOnOpen;
 
   @override
   State<InspectionHubScreen> createState() => _InspectionHubScreenState();
@@ -28,6 +38,11 @@ class _InspectionHubScreenState extends State<InspectionHubScreen> {
   void initState() {
     super.initState();
     _reload();
+    if (widget.startNewOnOpen) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _startNew();
+      });
+    }
   }
 
   Future<void> _reload() async {
@@ -115,7 +130,7 @@ class _InspectionHubScreenState extends State<InspectionHubScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            const _Header(),
+            _Header(showBack: widget.showBack),
             Expanded(
               child:
                   _loading
@@ -251,7 +266,9 @@ class _InspectionHubScreenState extends State<InspectionHubScreen> {
 }
 
 class _Header extends StatelessWidget {
-  const _Header();
+  const _Header({this.showBack = false});
+
+  final bool showBack;
 
   @override
   Widget build(BuildContext context) {
@@ -260,7 +277,17 @@ class _Header extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
       child: Row(
         children: [
-          const SizedBox(width: 48),
+          if (showBack)
+            IconButton(
+              onPressed: () => Navigator.pop(context),
+              icon: Icon(
+                Icons.arrow_back_ios_new,
+                color: AppTheme.darkText,
+                size: 18,
+              ),
+            )
+          else
+            const SizedBox(width: 48),
           Expanded(
             child: Text(
               'Хүлээлцэх / шалгалт',

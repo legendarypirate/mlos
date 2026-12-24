@@ -76,6 +76,7 @@ class _HomeState extends State<Home> {
       const _NavDest(
         icon: Icons.grid_view_outlined,
         label: 'Модуль',
+        heroHeader: true,
         child: ModulesHubScreen(),
       ),
       const _NavDest(
