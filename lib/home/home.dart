@@ -82,6 +82,7 @@ class _HomeState extends State<Home> {
       const _NavDest(
         icon: Icons.person_outline,
         label: 'Профайл',
+        heroHeader: true,
         child: Member(username: ''),
       ),
     ];
