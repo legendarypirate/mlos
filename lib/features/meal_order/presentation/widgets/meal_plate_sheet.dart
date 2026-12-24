@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:skyradio/color/color.dart';
+import 'package:skyradio/widgets/form_fields.dart';
+import 'package:skyradio/widgets/main_button.dart';
 
 /// 35 Mongolian Cyrillic letters — last 3 of Улсын дугаар, laid out 5×7.
 const mongolianCyrillicLetters = [
@@ -120,8 +122,8 @@ class _MealPlateSheetState extends State<MealPlateSheet> {
         maxHeight: MediaQuery.sizeOf(context).height * 0.92,
       ),
       decoration: BoxDecoration(
-        color: AppTheme.cardBg,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+        color: AppTheme.card,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
       ),
       child: SafeArea(
         top: false,
@@ -134,7 +136,7 @@ class _MealPlateSheetState extends State<MealPlateSheet> {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: AppTheme.borderColor,
+                  color: AppTheme.controlBorder,
                   borderRadius: BorderRadius.circular(99),
                 ),
               ),
@@ -142,17 +144,18 @@ class _MealPlateSheetState extends State<MealPlateSheet> {
               Text(
                 'Улсын дугаар',
                 style: GoogleFonts.onest(
-                  fontSize: 16,
+                  fontSize: 19,
                   fontWeight: FontWeight.w800,
-                  color: AppTheme.darkText,
+                  color: AppTheme.text,
                 ),
               ),
               const SizedBox(height: 4),
               Text(
                 'Сууж буй техникийн дугаарыг оруулна уу',
+                textAlign: TextAlign.center,
                 style: GoogleFonts.onest(
-                  fontSize: 12,
-                  color: AppTheme.mutedText,
+                  fontSize: 14,
+                  color: AppTheme.muted,
                 ),
               ),
               const SizedBox(height: 14),
@@ -162,36 +165,16 @@ class _MealPlateSheetState extends State<MealPlateSheet> {
               const SizedBox(height: 10),
               Align(
                 alignment: Alignment.centerLeft,
-                child: Text(
-                  'Сүүлийн 3 үсэг',
-                  style: GoogleFonts.onest(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.4,
-                    color: AppTheme.mutedText,
-                  ),
-                ),
+                child: const FieldLabel('Сүүлийн 3 үсэг'),
               ),
               const SizedBox(height: 6),
               _letterPad(),
               const SizedBox(height: 12),
-              SizedBox(
-                width: double.infinity,
-                height: 46,
-                child: ElevatedButton(
-                  style: AppTheme.primaryButtonStyle,
-                  onPressed: _canSubmit
+              MainButton(
+                label: 'Батлах',
+                onPressed: _canSubmit
                       ? () => Navigator.of(context).pop(_plate)
                       : null,
-                  child: Text(
-                    'БАТЛАХ',
-                    style: GoogleFonts.onest(
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 0.5,
-                      color: AppTheme.onNeon,
-                    ),
-                  ),
-                ),
               ),
             ],
           ),
@@ -241,21 +224,19 @@ class _MealPlateSheetState extends State<MealPlateSheet> {
       height: 48,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: slot.letter
-            ? AppTheme.neon.withValues(alpha: 0.10)
-            : AppTheme.screenBg,
-        borderRadius: BorderRadius.circular(10),
+        color: slot.letter ? AppTheme.tint : AppTheme.card,
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: slot.active ? AppTheme.neon : AppTheme.borderColor,
-          width: slot.active ? 1.6 : 1,
+          color: slot.active ? AppTheme.accent : AppTheme.controlBorder,
+          width: slot.active ? 2 : 1.5,
         ),
       ),
       child: Text(
         slot.text,
         style: GoogleFonts.onest(
-          fontSize: 22,
+          fontSize: 24,
           fontWeight: FontWeight.w800,
-          color: slot.dim ? AppTheme.mutedText.withValues(alpha: 0.35) : AppTheme.darkText,
+          color: AppTheme.text,
         ),
       ),
     );
@@ -271,14 +252,14 @@ class _MealPlateSheetState extends State<MealPlateSheet> {
     return Column(
       children: rows.map((row) {
         return Padding(
-          padding: const EdgeInsets.only(bottom: 6),
+          padding: const EdgeInsets.only(bottom: 8),
           child: Row(
             children: row.map((key) {
               return Expanded(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 3),
                   child: key.isEmpty
-                      ? const SizedBox(height: 42)
+                      ? const SizedBox(height: 48)
                       : _key(
                           key,
                           onTap: key == '⌫' ? _backspace : () => _tapDigit(key),
@@ -301,7 +282,8 @@ class _MealPlateSheetState extends State<MealPlateSheet> {
         crossAxisCount: 7,
         mainAxisSpacing: 4,
         crossAxisSpacing: 4,
-        childAspectRatio: 1.15,
+        // Keys stay at least 44 high on a 360 wide phone.
+        childAspectRatio: 0.92,
       ),
       itemBuilder: (context, i) {
         final ch = mongolianCyrillicLetters[i];
@@ -312,24 +294,24 @@ class _MealPlateSheetState extends State<MealPlateSheet> {
 
   Widget _key(String label, {required VoidCallback onTap, bool compact = false}) {
     return Material(
-      color: AppTheme.screenBg,
-      borderRadius: BorderRadius.circular(10),
+      color: AppTheme.segmentBg,
+      // Line border so keys stay visible in dark (segmentBg = card there).
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: AppTheme.line),
+      ),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(12),
         child: Container(
-          height: compact ? null : 42,
+          height: compact ? null : 48,
           alignment: Alignment.center,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: AppTheme.borderColor),
-          ),
           child: Text(
             label,
             style: GoogleFonts.onest(
-              fontSize: compact ? 14 : 18,
+              fontSize: compact ? 17 : 22,
               fontWeight: FontWeight.w800,
-              color: AppTheme.darkText,
+              color: AppTheme.text,
             ),
           ),
         ),

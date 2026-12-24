@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../color/color.dart';
 import '../widgets/employee_code_pin_field.dart';
+import '../widgets/main_button.dart';
 
 /// Returns employee code when confirmed, otherwise `null`.
 Future<String?> showShopSellerAuthDialog(BuildContext context) {
@@ -59,15 +60,17 @@ class _ShopSellerAuthDialogState extends State<_ShopSellerAuthDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      backgroundColor: AppTheme.cardBg,
+      backgroundColor: AppTheme.card,
+      surfaceTintColor: Colors.transparent,
       insetPadding: const EdgeInsets.symmetric(horizontal: 24),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       title: Text(
         'Худалдагчийн код',
         textAlign: TextAlign.center,
         style: GoogleFonts.onest(
+          fontSize: 19,
           fontWeight: FontWeight.w800,
-          color: AppTheme.darkText,
+          color: AppTheme.text,
         ),
       ),
       content: SizedBox(
@@ -79,10 +82,10 @@ class _ShopSellerAuthDialogState extends State<_ShopSellerAuthDialog> {
               'Өөрийн 6 оронтой ажилтны кодоо оруулж бараа өгсөнөө бүртгүүлнэ.',
               textAlign: TextAlign.center,
               style: GoogleFonts.onest(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: AppTheme.mutedText,
-                height: 1.35,
+                fontSize: 15,
+                fontWeight: FontWeight.w500,
+                color: AppTheme.muted,
+                height: 21 / 15,
               ),
             ),
             const SizedBox(height: 24),
@@ -90,7 +93,7 @@ class _ShopSellerAuthDialogState extends State<_ShopSellerAuthDialog> {
               fit: BoxFit.scaleDown,
               child: EmployeeCodePinField(
                 length: _codeLength,
-                boxSize: 40,
+                boxSize: 44,
                 gap: 8,
                 controller: _codeCtrl,
                 focusNode: _focus,
@@ -107,33 +110,46 @@ class _ShopSellerAuthDialogState extends State<_ShopSellerAuthDialog> {
               _error!,
               textAlign: TextAlign.center,
               style: GoogleFonts.onest(
-                fontSize: 12,
+                fontSize: 14,
                 fontWeight: FontWeight.w700,
-                color: Colors.redAccent,
+                color: AppTheme.danger,
               ),
             ),
             ],
           ],
         ),
       ),
-      actionsAlignment: MainAxisAlignment.spaceBetween,
+      actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
       actions: [
-        TextButton(
-          onPressed: _cancel,
-          child: Text(
-            'Болих',
-            style: GoogleFonts.onest(fontWeight: FontWeight.w700, color: AppTheme.mutedText),
-          ),
-        ),
-        ElevatedButton(
-          onPressed: _submit,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppTheme.neon,
-            foregroundColor: Colors.black,
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          ),
-          child: Text('QR үүсгэх', style: GoogleFonts.onest(fontWeight: FontWeight.w800)),
+        Row(
+          children: [
+            Expanded(
+              child: SecondaryButton(label: 'Болих', height: 48, onPressed: _cancel),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: SizedBox(
+                height: 48,
+                child: FilledButton(
+                  onPressed: _submit,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppTheme.accent,
+                    foregroundColor: AppTheme.onAccent,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      'QR үүсгэх',
+                      style: GoogleFonts.onest(fontSize: 16, fontWeight: FontWeight.w800),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ],
     );

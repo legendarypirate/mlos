@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:skyradio/color/color.dart';
+import 'package:skyradio/widgets/form_fields.dart';
+import 'package:skyradio/widgets/main_button.dart';
 
 import '../../data/meal_order_models.dart';
 
@@ -58,8 +60,8 @@ class _MealFulfillmentSheetState extends State<MealFulfillmentSheet> {
         MediaQuery.viewPaddingOf(context).bottom;
     return Container(
       decoration: BoxDecoration(
-        color: AppTheme.cardBg,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+        color: AppTheme.card,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
       ),
       child: SafeArea(
         top: false,
@@ -72,7 +74,7 @@ class _MealFulfillmentSheetState extends State<MealFulfillmentSheet> {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: AppTheme.borderColor,
+                  color: AppTheme.controlBorder,
                   borderRadius: BorderRadius.circular(99),
                 ),
               ),
@@ -80,17 +82,18 @@ class _MealFulfillmentSheetState extends State<MealFulfillmentSheet> {
               Text(
                 'Хоол авах хэлбэр',
                 style: GoogleFonts.onest(
-                  fontSize: 16,
+                  fontSize: 19,
                   fontWeight: FontWeight.w800,
-                  color: AppTheme.darkText,
+                  color: AppTheme.text,
                 ),
               ),
               const SizedBox(height: 4),
               Text(
                 'Кэмп дээр эсвэл хүргэлтээр сонгоно уу',
+                textAlign: TextAlign.center,
                 style: GoogleFonts.onest(
-                  fontSize: 12,
-                  color: AppTheme.mutedText,
+                  fontSize: 14,
+                  color: AppTheme.muted,
                 ),
               ),
               const SizedBox(height: 14),
@@ -115,14 +118,7 @@ class _MealFulfillmentSheetState extends State<MealFulfillmentSheet> {
                 const SizedBox(height: 14),
                 Align(
                   alignment: Alignment.centerLeft,
-                  child: Text(
-                    'Хаана',
-                    style: GoogleFonts.onest(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w800,
-                      color: AppTheme.darkText,
-                    ),
-                  ),
+                  child: const FieldLabel('Хаана'),
                 ),
                 const SizedBox(height: 6),
                 TextField(
@@ -131,27 +127,16 @@ class _MealFulfillmentSheetState extends State<MealFulfillmentSheet> {
                   textInputAction: TextInputAction.done,
                   onChanged: (_) => setState(() {}),
                   onSubmitted: (_) => _submit(),
-                  decoration: AppTheme.inputDecoration(
+                  style: appInputTextStyle,
+                  decoration: appInputDecoration(
                     hint: 'Хүргэлтийн байршил',
                   ),
                 ),
               ],
               const SizedBox(height: 16),
-              SizedBox(
-                width: double.infinity,
-                height: 46,
-                child: ElevatedButton(
-                  style: AppTheme.primaryButtonStyle,
-                  onPressed: _canSubmit ? _submit : null,
-                  child: Text(
-                    'БАТЛАХ',
-                    style: GoogleFonts.onest(
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 0.5,
-                      color: AppTheme.onNeon,
-                    ),
-                  ),
-                ),
+              MainButton(
+                label: 'Батлах',
+                onPressed: _canSubmit ? _submit : null,
               ),
             ],
           ),
@@ -166,37 +151,37 @@ class _MealFulfillmentSheetState extends State<MealFulfillmentSheet> {
   }) {
     final selected = _type == type;
     return Material(
-      color: selected
-          ? AppTheme.neon.withValues(alpha: 0.12)
-          : AppTheme.screenBg,
-      borderRadius: BorderRadius.circular(12),
+      color: selected ? AppTheme.tint : AppTheme.card,
+      borderRadius: BorderRadius.circular(16),
       child: InkWell(
         onTap: () => setState(() => _type = type),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
         child: Container(
+          constraints: const BoxConstraints(minHeight: 96),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: selected ? AppTheme.neon : AppTheme.borderColor,
-              width: selected ? 1.6 : 1,
+              color: selected ? AppTheme.accent : AppTheme.controlBorder,
+              width: selected ? 2 : 1.5,
             ),
           ),
           child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(
                 icon,
-                size: 26,
-                color: selected ? AppTheme.neon : AppTheme.mutedText,
+                size: 30,
+                color: selected ? AppTheme.accent : AppTheme.muted,
               ),
               const SizedBox(height: 8),
               Text(
                 type.labelMn,
                 textAlign: TextAlign.center,
                 style: GoogleFonts.onest(
-                  fontSize: 13,
+                  fontSize: 16,
                   fontWeight: FontWeight.w800,
-                  color: selected ? AppTheme.neon : AppTheme.darkText,
+                  color: AppTheme.text,
                 ),
               ),
             ],

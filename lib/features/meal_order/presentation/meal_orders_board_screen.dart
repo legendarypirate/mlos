@@ -2,7 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:skyradio/color/color.dart';
+import 'package:skyradio/widgets/empty_state.dart';
+import 'package:skyradio/widgets/form_fields.dart';
+import 'package:skyradio/widgets/main_button.dart';
 import 'package:skyradio/widgets/screen_header.dart';
+import 'package:skyradio/widgets/status_text.dart';
 
 import '../data/kitchen_api_client.dart';
 import '../data/meal_order_models.dart';
@@ -79,60 +83,41 @@ class _MealOrdersBoardScreenState extends State<MealOrdersBoardScreen> {
     return Scaffold(
       backgroundColor: AppTheme.screenBg,
       body: SafeArea(
+        bottom: false,
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const ScreenHeader(title: 'Хоолны захиалга', showBack: true),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-              child: InkWell(
-                onTap: _pickDay,
-                borderRadius: BorderRadius.circular(12),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 12,
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Expanded(
+                    child: PickerField(
+                      value: DateFormat('yyyy-MM-dd').format(_day),
+                      hint: '',
+                      icon: Icons.calendar_today_outlined,
+                      onTap: _pickDay,
+                    ),
                   ),
-                  decoration: AppTheme.cardDecoration(),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.calendar_today_outlined,
-                        color: AppTheme.neon,
-                        size: 20,
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              DateFormat('yyyy-MM-dd').format(_day),
-                              style: GoogleFonts.onest(
-                                fontWeight: FontWeight.w800,
-                                color: AppTheme.darkText,
-                              ),
-                            ),
-                            Text(
-                              _loading
-                                  ? 'Ачааллаж байна…'
-                                  : '${_items.length} захиалга',
-                              style: GoogleFonts.onest(
-                                fontSize: 12,
-                                color: AppTheme.mutedText,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Icon(Icons.chevron_right, color: AppTheme.mutedText),
-                    ],
+                  const SizedBox(width: 16),
+                  // The count, big enough to read from across the kitchen.
+                  Text(
+                    _loading ? 'Ачааллаж байна…' : '${_items.length} захиалга',
+                    style: GoogleFonts.onest(
+                      fontSize: _loading ? 16 : 24,
+                      fontWeight: FontWeight.w800,
+                      color: AppTheme.text,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
                   ),
-                ),
+                ],
               ),
             ),
             Expanded(
               child: RefreshIndicator(
-                color: AppTheme.neon,
+                color: AppTheme.accent,
                 onRefresh: _load,
                 child: _buildBody(),
               ),
@@ -146,43 +131,32 @@ class _MealOrdersBoardScreenState extends State<MealOrdersBoardScreen> {
   Widget _buildBody() {
     if (_loading && _items.isEmpty) {
       return Center(
-        child: CircularProgressIndicator(color: AppTheme.neon),
+        child: CircularProgressIndicator(color: AppTheme.accent),
       );
     }
     if (_error != null && _items.isEmpty) {
       return ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        children: [
-          const SizedBox(height: 80),
-          Icon(Icons.error_outline, color: AppTheme.mutedText, size: 36),
-          const SizedBox(height: 12),
-          Text(
-            _error!,
-            textAlign: TextAlign.center,
-            style: GoogleFonts.onest(color: AppTheme.mutedText),
-          ),
-        ],
+        padding: const EdgeInsets.fromLTRB(20, 40, 20, 24),
+        children: [ErrorRetry(message: _error!, onRetry: _load)],
       );
     }
     if (_items.isEmpty) {
       return ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        children: [
-          const SizedBox(height: 80),
-          Icon(Icons.restaurant_outlined, color: AppTheme.mutedText, size: 36),
-          const SizedBox(height: 12),
-          Text(
-            'Захиалга олдсонгүй.',
-            textAlign: TextAlign.center,
-            style: GoogleFonts.onest(color: AppTheme.mutedText),
+        padding: const EdgeInsets.fromLTRB(20, 40, 20, 24),
+        children: const [
+          EmptyState(
+            icon: Icons.restaurant_outlined,
+            title: 'Захиалга олдсонгүй.',
           ),
         ],
       );
     }
-    return ListView.separated(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+    return ListView.builder(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
       itemCount: _items.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 8),
       itemBuilder: (_, i) => _BoardTile(order: _items[i]),
     );
   }
@@ -193,66 +167,102 @@ class _BoardTile extends StatelessWidget {
 
   final KitchenMealBoardOrder order;
 
+  // Status in words, toned in the UI (the model's colours stay as they are).
+  StatusTone get _tone => switch (order.status.toUpperCase()) {
+    'CANCELLED' => StatusTone.danger,
+    'CONSUMED' => StatusTone.muted,
+    'ORDERED' => StatusTone.ok,
+    _ => StatusTone.muted,
+  };
+
   @override
   Widget build(BuildContext context) {
-    final statusColor = order.statusColor();
+    final details = [
+      order.serviceDate,
+      if (order.mealTypeName.isNotEmpty) order.mealTypeName,
+      if (order.employeeCode.isNotEmpty) order.employeeCode,
+    ].join(' · ');
+    final delivery = [
+      if ((order.plateNumber ?? '').isNotEmpty) order.plateNumber!,
+      order.fulfillmentLabel,
+    ].join(' · ');
     return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: AppTheme.cardDecoration(),
+      padding: const EdgeInsets.symmetric(vertical: 16),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: AppTheme.line, width: 1.5)),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
                 child: Text(
                   order.employeeName.isEmpty ? '—' : order.employeeName,
                   style: GoogleFonts.onest(
-                    fontSize: 15,
+                    fontSize: 22,
+                    height: 28 / 22,
                     fontWeight: FontWeight.w800,
-                    color: AppTheme.darkText,
+                    color: AppTheme.text,
                   ),
                 ),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: statusColor.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(
-                  order.statusLabel(),
-                  style: GoogleFonts.onest(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    color: statusColor,
-                  ),
-                ),
+              const SizedBox(width: 12),
+              Padding(
+                padding: const EdgeInsets.only(top: 3),
+                child: _BigStatus(order.statusLabel(), tone: _tone),
               ),
             ],
           ),
-          const SizedBox(height: 6),
-          Text(
-            [
-              order.serviceDate,
-              if (order.mealTypeName.isNotEmpty) order.mealTypeName,
-              if (order.employeeCode.isNotEmpty) order.employeeCode,
-            ].join(' · '),
-            style: GoogleFonts.onest(fontSize: 12, color: AppTheme.mutedText),
-          ),
           const SizedBox(height: 4),
           Text(
-            [
-              if ((order.plateNumber ?? '').isNotEmpty) order.plateNumber!,
-              order.fulfillmentLabel,
-            ].join(' · '),
+            details,
             style: GoogleFonts.onest(
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-              color: AppTheme.darkText,
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+              color: AppTheme.text,
             ),
           ),
+          if (delivery.trim().isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(
+              delivery,
+              style: GoogleFonts.onest(
+                fontSize: 18,
+                fontWeight: FontWeight.w800,
+                color: AppTheme.text,
+              ),
+            ),
+          ],
         ],
+      ),
+    );
+  }
+}
+
+/// A larger status word for the kitchen board (read from a distance).
+class _BigStatus extends StatelessWidget {
+  const _BigStatus(this.text, {required this.tone});
+
+  final String text;
+  final StatusTone tone;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = switch (tone) {
+      StatusTone.ok => AppTheme.ok,
+      StatusTone.defect => AppTheme.defect,
+      StatusTone.warning => AppTheme.late,
+      StatusTone.danger => AppTheme.danger,
+      StatusTone.muted => AppTheme.muted,
+    };
+    return Text(
+      text,
+      style: GoogleFonts.onest(
+        fontSize: 17,
+        fontWeight: FontWeight.w800,
+        color: color,
       ),
     );
   }

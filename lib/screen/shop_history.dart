@@ -5,6 +5,8 @@ import 'package:intl/intl.dart';
 import '../color/color.dart';
 import '../services/shop_service.dart';
 import '../utils/api_error_message.dart';
+import '../widgets/empty_state.dart';
+import '../widgets/main_button.dart';
 
 class ShopHistoryScreen extends StatefulWidget {
   const ShopHistoryScreen({super.key});
@@ -90,40 +92,34 @@ class _ShopHistoryScreenState extends State<ShopHistoryScreen> {
   @override
   Widget build(BuildContext context) {
     if (_loading) {
-      return const Center(child: CircularProgressIndicator());
+      return Center(child: CircularProgressIndicator(color: AppTheme.accent));
     }
     if (_error != null) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Text(_error!, textAlign: TextAlign.center),
-        ),
-      );
+      return ErrorRetry(message: _error!, onRetry: _loadHistory);
     }
     if (_history.isEmpty) {
-      return Center(
-        child: Text(
-          'Түүх хоосон',
-          style: GoogleFonts.onest(color: AppTheme.mutedText, fontWeight: FontWeight.w600),
+      return const Center(
+        child: EmptyState(
+          icon: Icons.receipt_long_outlined,
+          title: 'Түүх хоосон',
         ),
       );
     }
 
     return RefreshIndicator(
+      color: AppTheme.accent,
       onRefresh: _loadHistory,
-      child: ListView.separated(
-        padding: const EdgeInsets.all(12),
+      child: ListView.builder(
+        padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
         itemCount: _history.length,
-        separatorBuilder: (_, __) => const SizedBox(height: 8),
         itemBuilder: (context, index) {
           final row = _history[index];
           final roleLabel = _roleLabel(row);
           return Container(
-            padding: const EdgeInsets.all(12),
+            constraints: const BoxConstraints(minHeight: 64),
+            padding: const EdgeInsets.symmetric(vertical: 12),
             decoration: BoxDecoration(
-              color: AppTheme.cardBg,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppTheme.borderColor),
+              border: Border(bottom: BorderSide(color: AppTheme.line)),
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -134,37 +130,48 @@ class _ShopHistoryScreenState extends State<ShopHistoryScreen> {
                     children: [
                       Text(
                         _participantLabel(row),
-                        style: GoogleFonts.onest(fontWeight: FontWeight.w800, fontSize: 15),
+                        style: GoogleFonts.onest(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 16,
+                          height: 22 / 16,
+                          color: AppTheme.text,
+                        ),
                       ),
                       if (roleLabel.isNotEmpty) ...[
-                        const SizedBox(height: 4),
+                        const SizedBox(height: 2),
                         Text(
                           roleLabel,
                           style: GoogleFonts.onest(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: AppTheme.neon,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: AppTheme.accent,
                           ),
                         ),
                       ],
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 2),
                       Text(
                         _formatDate(row['completedAt'] ?? row['createdAt']),
-                        style: GoogleFonts.onest(fontSize: 12, color: AppTheme.mutedText),
+                        style: GoogleFonts.onest(fontSize: 14, color: AppTheme.muted),
                       ),
                       if (row['number'] != null) ...[
                         const SizedBox(height: 2),
                         Text(
                           row['number'].toString(),
-                          style: GoogleFonts.onest(fontSize: 11, color: AppTheme.mutedText),
+                          style: GoogleFonts.onest(fontSize: 13, color: AppTheme.muted),
                         ),
                       ],
                     ],
                   ),
                 ),
+                const SizedBox(width: 12),
                 Text(
                   '${_amount(row['amount']).toStringAsFixed(0)} ₮',
-                  style: GoogleFonts.onest(fontWeight: FontWeight.w800, color: AppTheme.neon),
+                  style: GoogleFonts.onest(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                    color: AppTheme.text,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
                 ),
               ],
             ),

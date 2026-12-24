@@ -7,6 +7,7 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 import '../color/color.dart';
 import '../services/shop_service.dart';
 import '../utils/api_error_message.dart';
+import '../widgets/main_button.dart';
 
 class ShopBuyerScreen extends StatefulWidget {
   const ShopBuyerScreen({super.key, this.embedded = false});
@@ -103,29 +104,38 @@ class _ShopBuyerScreenState extends State<ShopBuyerScreen> {
             alignment: Alignment.center,
             children: [
               MobileScanner(controller: _scanner, onDetect: _onDetect),
+              // Clear frame: white line only, nothing coloured over the camera.
               Container(
-                width: 220,
-                height: 220,
+                width: 240,
+                height: 240,
                 decoration: BoxDecoration(
-                  border: Border.all(color: AppTheme.neon, width: 2),
-                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: Colors.white, width: 3),
+                  borderRadius: BorderRadius.circular(20),
                 ),
               ),
               if (_handling)
                 Container(
                   color: Colors.black45,
-                  child: const Center(child: CircularProgressIndicator()),
+                  child: const Center(
+                    child: CircularProgressIndicator(color: Colors.white),
+                  ),
                 ),
             ],
           ),
         ),
         if (_scanError != null)
-          Padding(
-            padding: const EdgeInsets.all(12),
+          Container(
+            width: double.infinity,
+            color: AppTheme.screenBg,
+            padding: const EdgeInsets.fromLTRB(20, 14, 20, 16),
             child: Text(
               _scanError!,
               textAlign: TextAlign.center,
-              style: GoogleFonts.onest(color: Colors.red.shade400, fontWeight: FontWeight.w600),
+              style: GoogleFonts.onest(
+                fontSize: 15,
+                color: AppTheme.danger,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
       ],
@@ -134,43 +144,68 @@ class _ShopBuyerScreenState extends State<ShopBuyerScreen> {
 
   Widget _successView() {
     final row = _confirmed!;
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.check_circle_rounded, color: AppTheme.ok, size: 64),
-            const SizedBox(height: 12),
-            Text(
-              'Амжилттай',
-              style: GoogleFonts.onest(fontSize: 20, fontWeight: FontWeight.w800),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              '${_amount(row['amount']).toStringAsFixed(0)} ₮',
-              style: GoogleFonts.onest(fontSize: 24, fontWeight: FontWeight.w800, color: AppTheme.neon),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              _employeeName(_employee(row['seller'] ?? row['sellerEmployee'])),
-              style: GoogleFonts.onest(color: AppTheme.mutedText),
-            ),
-            const SizedBox(height: 16),
-            OutlinedButton(
-              onPressed: () {
-                setState(() {
-                  _confirmed = null;
-                  _handling = false;
-                  _scanError = null;
-                });
-                _scanner.start();
-              },
-              child: const Text('Дахин унших'),
-            ),
-          ],
+    return Column(
+      children: [
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
+            children: [
+              Container(
+                padding: const EdgeInsets.fromLTRB(20, 28, 20, 24),
+                decoration: BoxDecoration(
+                  // Success: neutral box, never the red tint.
+                  color: AppTheme.segmentBg,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Column(
+                  children: [
+                    Icon(Icons.check_circle_rounded, color: AppTheme.ok, size: 64),
+                    const SizedBox(height: 12),
+                    Text(
+                      'Амжилттай',
+                      style: GoogleFonts.onest(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w800,
+                        color: AppTheme.text,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      '${_amount(row['amount']).toStringAsFixed(0)} ₮',
+                      style: GoogleFonts.onest(
+                        fontSize: 34,
+                        fontWeight: FontWeight.w800,
+                        color: AppTheme.text,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      _employeeName(_employee(row['seller'] ?? row['sellerEmployee'])),
+                      textAlign: TextAlign.center,
+                      style: GoogleFonts.onest(fontSize: 16, color: AppTheme.muted),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
-      ),
+        BottomActionBar(
+          child: MainButton(
+            label: 'Дахин унших',
+            icon: Icons.qr_code_scanner_rounded,
+            onPressed: () {
+              setState(() {
+                _confirmed = null;
+                _handling = false;
+                _scanError = null;
+              });
+              _scanner.start();
+            },
+          ),
+        ),
+      ],
     );
   }
 }

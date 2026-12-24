@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:skyradio/color/color.dart';
+import 'package:skyradio/widgets/main_button.dart';
+import 'package:skyradio/widgets/status_text.dart';
 
 import '../../data/meal_order_models.dart';
 
@@ -23,8 +25,10 @@ class MealMenuTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: AppTheme.cardDecoration(),
+      padding: const EdgeInsets.symmetric(vertical: 16),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: AppTheme.line)),
+      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -32,12 +36,12 @@ class MealMenuTile extends StatelessWidget {
             width: 56,
             height: 56,
             decoration: BoxDecoration(
-              color: AppTheme.lightTeal,
-              borderRadius: BorderRadius.circular(12),
+              color: AppTheme.tint,
+              borderRadius: BorderRadius.circular(14),
             ),
-            child: Icon(Icons.restaurant, color: AppTheme.neon),
+            child: Icon(Icons.restaurant, color: AppTheme.accent),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -45,9 +49,9 @@ class MealMenuTile extends StatelessWidget {
                 Text(
                   item.categoryName,
                   style: GoogleFonts.onest(
-                    fontSize: 11,
+                    fontSize: 13,
                     fontWeight: FontWeight.w700,
-                    color: AppTheme.neon,
+                    color: AppTheme.muted,
                   ),
                 ),
                 Text(
@@ -55,9 +59,10 @@ class MealMenuTile extends StatelessWidget {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: GoogleFonts.onest(
-                    fontSize: 16,
+                    fontSize: 17,
+                    height: 23 / 17,
                     fontWeight: FontWeight.w800,
-                    color: AppTheme.darkText,
+                    color: AppTheme.text,
                   ),
                 ),
                 if (item.desc.isNotEmpty &&
@@ -69,49 +74,26 @@ class MealMenuTile extends StatelessWidget {
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
                     style: GoogleFonts.onest(
-                      fontSize: 12,
-                      color: AppTheme.mutedText,
+                      fontSize: 14,
+                      height: 19 / 14,
+                      color: AppTheme.muted,
                     ),
                   ),
                 ],
                 if (canOrder) ...[
-                  const SizedBox(height: 10),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 40,
-                    child: ElevatedButton(
-                      style: AppTheme.primaryButtonStyle,
-                      onPressed: ordering ? null : onOrder,
-                      child: ordering
-                          ? SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: AppTheme.onNeon,
-                              ),
-                            )
-                          : Text(
-                              'ЗАХИАЛАХ',
-                              style: GoogleFonts.onest(
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: 0.5,
-                                color: AppTheme.onNeon,
-                              ),
-                            ),
-                    ),
+                  const SizedBox(height: 12),
+                  // One per dish; the page has no other filled button.
+                  MainButton(
+                    label: 'Захиалах',
+                    loading: ordering,
+                    onPressed: ordering ? null : onOrder,
                   ),
                 ] else ...[
                   const SizedBox(height: 8),
-                  Text(
+                  StatusText(
                     (orderWindowLabel ?? '').isEmpty
                         ? 'Одоо захиалах боломжгүй'
                         : 'Захиалгын цонх: $orderWindowLabel',
-                    style: GoogleFonts.onest(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: AppTheme.mutedText,
-                    ),
                   ),
                 ],
               ],

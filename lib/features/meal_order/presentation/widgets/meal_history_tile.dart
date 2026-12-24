@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:skyradio/color/color.dart';
+import 'package:skyradio/widgets/status_text.dart';
 
 import '../../data/meal_order_models.dart';
 
@@ -28,115 +29,101 @@ class MealHistoryTile extends StatelessWidget {
     return '$when$slotPart · $qtyPart';
   }
 
+  // Status in words, toned in the UI (the model's colours stay as they are).
+  StatusTone _tone(String status) => switch (status) {
+    'READY' => StatusTone.ok,
+    'CANCELLED' => StatusTone.danger,
+    'AWAITING_PAYMENT' || 'PENDING' || 'PREPARING' => StatusTone.warning,
+    _ => StatusTone.muted,
+  };
+
   @override
   Widget build(BuildContext context) {
     final thumb = order.lines.isNotEmpty ? order.lines.first.imageUrl : '';
-    final statusColor = order.statusColor();
+    final placeholder = ColoredBox(
+      color: AppTheme.tint,
+      child: Icon(Icons.restaurant, color: AppTheme.accent),
+    );
 
     return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: AppTheme.cardDecoration(),
-      child: Column(
+      padding: const EdgeInsets.symmetric(vertical: 14),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: AppTheme.line)),
+      ),
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(10),
-                child: SizedBox(
-                  width: 56,
-                  height: 56,
-                  child: thumb.isEmpty
-                      ? ColoredBox(
-                          color: AppTheme.lightTeal,
-                          child: Icon(Icons.restaurant, color: AppTheme.neon),
-                        )
-                      : Image.network(
-                          thumb,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => ColoredBox(
-                            color: AppTheme.lightTeal,
-                            child: Icon(
-                              Icons.restaurant,
-                              color: AppTheme.neon,
-                            ),
-                          ),
-                        ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
+          ClipRRect(
+            borderRadius: BorderRadius.circular(14),
+            child: SizedBox(
+              width: 56,
+              height: 56,
+              child: thumb.isEmpty
+                  ? placeholder
+                  : Image.network(
+                      thumb,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => placeholder,
+                    ),
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            order.title,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.onest(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w800,
-                              color: AppTheme.darkText,
-                            ),
-                          ),
-                        ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 3,
-                          ),
-                          decoration: BoxDecoration(
-                            color: statusColor.withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Text(
-                            order.statusLabel(),
-                            style: GoogleFonts.onest(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              color: statusColor,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      _historySubtitle(order, money),
-                      style: GoogleFonts.onest(
-                        fontSize: 12,
-                        color: AppTheme.mutedText,
-                      ),
-                    ),
-                    if (order.fulfillmentLabel.isNotEmpty) ...[
-                      const SizedBox(height: 2),
-                      Text(
-                        order.fulfillmentLabel,
+                    Expanded(
+                      child: Text(
+                        order.title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.onest(
-                          fontSize: 12,
+                          fontSize: 16,
+                          height: 22 / 16,
                           fontWeight: FontWeight.w700,
-                          color: AppTheme.darkText,
+                          color: AppTheme.text,
                         ),
                       ),
-                    ],
-                    if (order.note.isNotEmpty) ...[
-                      const SizedBox(height: 2),
-                      Text(
-                        order.note,
-                        style: GoogleFonts.onest(
-                          fontSize: 12,
-                          color: AppTheme.mutedText,
-                        ),
-                      ),
-                    ],
+                    ),
+                    const SizedBox(width: 8),
+                    StatusText(order.statusLabel(), tone: _tone(order.status)),
                   ],
                 ),
-              ),
-            ],
+                const SizedBox(height: 2),
+                Text(
+                  _historySubtitle(order, money),
+                  style: GoogleFonts.onest(
+                    fontSize: 14,
+                    height: 19 / 14,
+                    color: AppTheme.muted,
+                  ),
+                ),
+                if (order.fulfillmentLabel.isNotEmpty) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    order.fulfillmentLabel,
+                    style: GoogleFonts.onest(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: AppTheme.text,
+                    ),
+                  ),
+                ],
+                if (order.note.isNotEmpty) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    order.note,
+                    style: GoogleFonts.onest(
+                      fontSize: 14,
+                      color: AppTheme.muted,
+                    ),
+                  ),
+                ],
+              ],
+            ),
           ),
         ],
       ),

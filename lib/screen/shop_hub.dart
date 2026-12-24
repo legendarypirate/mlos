@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../color/color.dart';
 import '../services/api_client.dart';
+import '../widgets/empty_state.dart';
 import '../widgets/screen_header.dart';
+import '../widgets/segmented_tabs.dart';
 import 'shop_buyer.dart';
 import 'shop_history.dart';
 import 'shop_seller.dart';
@@ -64,17 +65,21 @@ class _ShopHubScreenState extends State<ShopHubScreen> {
           child: Column(
             children: [
               ScreenHeader(title: 'Дэлгүүр', showBack: widget.showBack),
-              const Expanded(child: Center(child: CircularProgressIndicator())),
+              Expanded(
+                child: Center(
+                  child: CircularProgressIndicator(color: AppTheme.accent),
+                ),
+              ),
             ],
           ),
         ),
       );
     }
 
-    final tabs = <Tab>[
-      if (_canSell) const Tab(text: 'Худалдагч'),
-      if (_canBuy) const Tab(text: 'Худалдан авагч'),
-      const Tab(text: 'Түүх'),
+    final tabs = <String>[
+      if (_canSell) 'Худалдагч',
+      if (_canBuy) 'Худалдан авагч',
+      'Түүх',
     ];
     final tabIds = <ShopTab>[
       if (_canSell) ShopTab.seller,
@@ -94,19 +99,12 @@ class _ShopHubScreenState extends State<ShopHubScreen> {
           child: Column(
             children: [
               ScreenHeader(title: 'Дэлгүүр', showBack: widget.showBack),
-              Expanded(
+              const Expanded(
                 child: Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Text(
-                      'Дэлгүүрийн эрх олгогдоогүй байна.\nАдмин Roles → Mobile permissions-оос тохируулна уу.',
-                      textAlign: TextAlign.center,
-                      style: GoogleFonts.onest(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: AppTheme.mutedText,
-                      ),
-                    ),
+                  child: EmptyState(
+                    icon: Icons.lock_outline_rounded,
+                    title:
+                        'Дэлгүүрийн эрх олгогдоогүй байна.\nАдмин Roles → Mobile permissions-оос тохируулна уу.',
                   ),
                 ),
               ),
@@ -129,17 +127,24 @@ class _ShopHubScreenState extends State<ShopHubScreen> {
           child: Column(
             children: [
               ScreenHeader(title: 'Дэлгүүр', showBack: widget.showBack),
-              Container(
-                color: AppTheme.cardBg,
-                child: TabBar(
-                  labelColor: AppTheme.neon,
-                  unselectedLabelColor: AppTheme.mutedText,
-                  indicatorColor: AppTheme.neon,
-                  indicatorSize: TabBarIndicatorSize.tab,
-                  indicatorWeight: 3,
-                  dividerColor: Colors.transparent,
-                  tabs: tabs,
-                ),
+              // 2-3 tabs: segmented control on the same tab controller.
+              Builder(
+                builder: (context) {
+                  final controller = DefaultTabController.of(context);
+                  return Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 14, 20, 6),
+                    child: AnimatedBuilder(
+                      animation: controller,
+                      builder: (context, _) => SegmentedTabs<int>(
+                        segments: [
+                          for (var i = 0; i < tabs.length; i++) (i, tabs[i]),
+                        ],
+                        selected: controller.index,
+                        onChanged: (i) => controller.animateTo(i),
+                      ),
+                    ),
+                  );
+                },
               ),
               Expanded(
                 child: TabBarView(

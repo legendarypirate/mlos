@@ -6,6 +6,8 @@ import '../color/color.dart';
 import '../services/shop_service.dart';
 import 'shop_seller_auth_dialog.dart';
 import '../utils/api_error_message.dart';
+import '../widgets/form_fields.dart';
+import '../widgets/main_button.dart';
 
 class ShopSellerScreen extends StatefulWidget {
   const ShopSellerScreen({super.key, this.embedded = false});
@@ -59,11 +61,7 @@ class _ShopSellerScreenState extends State<ShopSellerScreen> {
     }
   }
 
-  void _snack(String msg) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(msg, style: GoogleFonts.onest(fontWeight: FontWeight.w700))),
-    );
-  }
+  void _snack(String msg) => showAppSnack(context, msg);
 
   String _qrPayload(Map<String, dynamic> row) {
     final payload = row['qrPayload'] ?? row['qr_payload'];
@@ -84,42 +82,29 @@ class _ShopSellerScreenState extends State<ShopSellerScreen> {
       return _qrView(_qr!);
     }
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+    return FormPageBody(
+      button: MainButton(
+        label: 'QR үүсгэх',
+        icon: Icons.qr_code_2_rounded,
+        loading: _submitting,
+        onPressed: _submitting ? null : _generate,
+      ),
       children: [
         Text(
           'Дүн оруулаад QR үүсгэнэ. Худалдан авагч уншуулна.',
           style: GoogleFonts.onest(
-            fontSize: 13,
+            fontSize: 15,
+            height: 21 / 15,
             fontWeight: FontWeight.w600,
-            color: AppTheme.mutedText,
+            color: AppTheme.muted,
           ),
         ),
-        const SizedBox(height: 14),
-        Text('Дүн (₮)', style: AppTheme.labelStyle),
-        const SizedBox(height: 8),
-        TextFormField(
-          controller: _amountCtrl,
-          keyboardType: TextInputType.number,
-          decoration: AppTheme.inputDecoration(hint: '15000'),
-        ),
-        const SizedBox(height: 20),
-        SizedBox(
-          height: 50,
-          child: ElevatedButton(
-            onPressed: _submitting ? null : _generate,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppTheme.neon,
-              foregroundColor: Colors.black,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-            ),
-            child: _submitting
-                ? const SizedBox(
-                    width: 22,
-                    height: 22,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : Text('QR үүсгэх', style: GoogleFonts.onest(fontWeight: FontWeight.w800)),
+        LabeledField(
+          label: 'Дүн (₮)',
+          child: BigNumberField(
+            controller: _amountCtrl,
+            hint: '15000',
+            unit: '₮',
           ),
         ),
       ],
@@ -128,47 +113,67 @@ class _ShopSellerScreenState extends State<ShopSellerScreen> {
 
   Widget _qrView(Map<String, dynamic> row) {
     final amount = _amountOf(row);
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+    return Column(
       children: [
-        Text(
-          row['number']?.toString() ?? '',
-          textAlign: TextAlign.center,
-          style: GoogleFonts.onest(
-            fontSize: 16,
-            fontWeight: FontWeight.w800,
-            color: AppTheme.darkText,
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+            children: [
+              Text(
+                row['number']?.toString() ?? '',
+                textAlign: TextAlign.center,
+                style: GoogleFonts.onest(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  color: AppTheme.muted,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                '${amount.toStringAsFixed(0)} ₮',
+                textAlign: TextAlign.center,
+                style: GoogleFonts.onest(
+                  fontSize: 34,
+                  fontWeight: FontWeight.w800,
+                  color: AppTheme.text,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+              const SizedBox(height: 20),
+              // QR: always black on white with a white margin (both modes).
+              Center(
+                child: Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: AppTheme.line),
+                  ),
+                  child: QrImageView(
+                    data: _qrPayload(row),
+                    version: QrVersions.auto,
+                    size: 240,
+                    backgroundColor: Colors.white,
+                    eyeStyle: const QrEyeStyle(
+                      eyeShape: QrEyeShape.square,
+                      color: Colors.black,
+                    ),
+                    dataModuleStyle: const QrDataModuleStyle(
+                      dataModuleShape: QrDataModuleShape.square,
+                      color: Colors.black,
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
-        const SizedBox(height: 6),
-        Text(
-          '${amount.toStringAsFixed(0)} ₮',
-          textAlign: TextAlign.center,
-          style: GoogleFonts.onest(
-            fontSize: 28,
-            fontWeight: FontWeight.w800,
-            color: AppTheme.neon,
+        BottomActionBar(
+          child: SecondaryButton(
+            label: 'Шинэ QR',
+            icon: Icons.refresh_rounded,
+            onPressed: () => setState(() => _qr = null),
           ),
-        ),
-        const SizedBox(height: 20),
-        Center(
-          child: Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: QrImageView(
-              data: _qrPayload(row),
-              version: QrVersions.auto,
-              size: 220,
-            ),
-          ),
-        ),
-        const SizedBox(height: 20),
-        OutlinedButton(
-          onPressed: () => setState(() => _qr = null),
-          child: Text('Шинэ QR', style: GoogleFonts.onest(fontWeight: FontWeight.w700)),
         ),
       ],
     );

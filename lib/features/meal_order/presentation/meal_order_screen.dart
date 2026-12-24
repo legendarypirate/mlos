@@ -4,7 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:skyradio/color/color.dart';
+import 'package:skyradio/widgets/empty_state.dart';
+import 'package:skyradio/widgets/list_row.dart';
+import 'package:skyradio/widgets/main_button.dart';
 import 'package:skyradio/widgets/screen_header.dart';
+import 'package:skyradio/widgets/segmented_tabs.dart';
 
 import 'package:skyradio/utils/api_error_message.dart';
 
@@ -247,20 +251,7 @@ class _MealOrderScreenState extends State<MealOrderScreen>
 
   void _snack(String msg) {
     ScaffoldMessenger.of(context).clearSnackBars();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          msg,
-          style: GoogleFonts.onest(
-            fontWeight: FontWeight.w700,
-            color: Colors.white, // on hero (neonDark) fill
-          ),
-        ),
-        behavior: SnackBarBehavior.floating,
-        backgroundColor: AppTheme.neonDark,
-        margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-      ),
-    );
+    showAppSnack(context, msg);
   }
 
   @override
@@ -268,7 +259,9 @@ class _MealOrderScreenState extends State<MealOrderScreen>
     return Scaffold(
       backgroundColor: AppTheme.screenBg,
       body: SafeArea(
+        bottom: false,
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const ScreenHeader(
               title: 'Хоол захиалга',
@@ -276,46 +269,35 @@ class _MealOrderScreenState extends State<MealOrderScreen>
             ),
             if (_employeeName != null || _employeeCode != null)
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    _employeeName == null
-                        ? 'Код: $_employeeCode'
-                        : _employeeCode == null
-                            ? _employeeName!
-                            : '$_employeeName · $_employeeCode',
-                    style: GoogleFonts.onest(
-                      fontSize: 12,
-                      color: AppTheme.mutedText,
-                      fontWeight: FontWeight.w600,
-                    ),
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+                child: Text(
+                  _employeeName == null
+                      ? 'Код: $_employeeCode'
+                      : _employeeCode == null
+                          ? _employeeName!
+                          : '$_employeeName · $_employeeCode',
+                  style: GoogleFonts.onest(
+                    fontSize: 14,
+                    color: AppTheme.muted,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
-            Container(
-              color: AppTheme.cardBg,
-              child: TabBar(
-                controller: _tabs,
-                labelColor: AppTheme.neon,
-                unselectedLabelColor: AppTheme.mutedText,
-                indicatorColor: AppTheme.neon,
-                indicatorSize: TabBarIndicatorSize.tab,
-                indicatorWeight: 3,
-                dividerColor: AppTheme.borderColor,
-                labelStyle: GoogleFonts.onest(
-                  fontWeight: FontWeight.w800,
-                  fontSize: 13,
+            // 2 tabs: segmented control on the same TabController.
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
+              child: AnimatedBuilder(
+                animation: _tabs,
+                builder: (context, _) => SegmentedTabs<int>(
+                  segments: const [(0, 'Захиалах'), (1, 'Түүх')],
+                  selected: _tabs.index,
+                  onChanged: (i) => _tabs.animateTo(i),
                 ),
-                tabs: const [
-                  Tab(text: 'Захиалах'),
-                  Tab(text: 'Түүх'),
-                ],
               ),
             ),
             Expanded(
               child: _loading
-                  ? const Center(child: CircularProgressIndicator())
+                  ? Center(child: CircularProgressIndicator(color: AppTheme.accent))
                   : TabBarView(
                       controller: _tabs,
                       children: [_orderTab(), _historyTab()],
@@ -329,6 +311,7 @@ class _MealOrderScreenState extends State<MealOrderScreen>
 
   Widget _orderTab() {
     return RefreshIndicator(
+      color: AppTheme.accent,
       onRefresh: () async {
         setState(() => _loading = true);
         await Future.wait([_loadMenu(), _loadSchedules()]);
@@ -339,55 +322,27 @@ class _MealOrderScreenState extends State<MealOrderScreen>
         slivers: [
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(
-                    'Өнөөдрийн цэс',
-                    style: GoogleFonts.onest(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w800,
-                      color: AppTheme.darkText,
-                    ),
-                  ),
+                  const SectionTitle('Өнөөдрийн цэс'),
                   const SizedBox(height: 10),
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      children: KitchenMealType.values.map((t) {
-                        final selected = _mealType == t;
-                        return Padding(
-                          padding: const EdgeInsets.only(right: 8),
-                          child: ChoiceChip(
-                            label: Text(t.labelMn),
-                            selected: selected,
-                            onSelected: (_) => _changeMealType(t),
-                            selectedColor: AppTheme.neon.withValues(alpha: 0.2),
-                            labelStyle: GoogleFonts.onest(
-                              fontWeight: FontWeight.w700,
-                              fontSize: 12,
-                              color: selected ? AppTheme.neon : AppTheme.mutedText,
-                            ),
-                            side: BorderSide(
-                              color: selected
-                                  ? AppTheme.neon
-                                  : AppTheme.borderColor,
-                            ),
-                            backgroundColor: AppTheme.cardBg,
-                            showCheckmark: false,
-                          ),
-                        );
-                      }).toList(),
-                    ),
+                  SegmentedTabs<KitchenMealType>(
+                    segments: [
+                      for (final t in KitchenMealType.values) (t, t.labelMn),
+                    ],
+                    selected: _mealType,
+                    onChanged: _changeMealType,
                   ),
                   if (_error != null) ...[
                     const SizedBox(height: 12),
                     Text(
                       _error!,
                       style: GoogleFonts.onest(
-                        fontSize: 12,
-                        color: Colors.redAccent,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: AppTheme.danger,
                       ),
                     ),
                   ],
@@ -399,19 +354,16 @@ class _MealOrderScreenState extends State<MealOrderScreen>
             SliverFillRemaining(
               hasScrollBody: false,
               child: Center(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 32),
-                  child: Text(
-                    'Өнөөдөр ${_mealType.labelMn.toLowerCase()} нийтлэгдээгүй байна',
-                    textAlign: TextAlign.center,
-                    style: GoogleFonts.onest(color: AppTheme.mutedText),
-                  ),
+                child: EmptyState(
+                  icon: Icons.restaurant_outlined,
+                  title:
+                      'Өнөөдөр ${_mealType.labelMn.toLowerCase()} нийтлэгдээгүй байна',
                 ),
               ),
             )
           else
             SliverPadding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
               sliver: SliverList(
                 delegate: SliverChildBuilderDelegate(
                   (context, i) {
@@ -421,17 +373,12 @@ class _MealOrderScreenState extends State<MealOrderScreen>
                     final windowLabel = item.orderWindowLabel.isNotEmpty
                         ? item.orderWindowLabel
                         : schedule?.orderWindowLabel;
-                    return Padding(
-                      padding: EdgeInsets.only(
-                        bottom: i == _menu.length - 1 ? 0 : 12,
-                      ),
-                      child: MealMenuTile(
-                        item: item,
-                        ordering: _orderingMenuId == item.id,
-                        canOrder: canOrder,
-                        orderWindowLabel: windowLabel,
-                        onOrder: canOrder ? () => _orderItem(item) : null,
-                      ),
+                    return MealMenuTile(
+                      item: item,
+                      ordering: _orderingMenuId == item.id,
+                      canOrder: canOrder,
+                      orderWindowLabel: windowLabel,
+                      onOrder: canOrder ? () => _orderItem(item) : null,
                     );
                   },
                   childCount: _menu.length,
@@ -445,27 +392,23 @@ class _MealOrderScreenState extends State<MealOrderScreen>
 
   Widget _historyTab() {
     return RefreshIndicator(
+      color: AppTheme.accent,
       onRefresh: _loadHistory,
       child: _history.isEmpty
           ? ListView(
               physics: const AlwaysScrollableScrollPhysics(),
-              children: [
-                SizedBox(
-                  height: MediaQuery.sizeOf(context).height * 0.4,
-                  child: Center(
-                    child: Text(
-                      'Захиалгын түүх хоосон',
-                      style: GoogleFonts.onest(color: AppTheme.mutedText),
-                    ),
-                  ),
+              padding: const EdgeInsets.fromLTRB(20, 40, 20, 24),
+              children: const [
+                EmptyState(
+                  icon: Icons.receipt_long_outlined,
+                  title: 'Захиалгын түүх хоосон',
                 ),
               ],
             )
-          : ListView.separated(
+          : ListView.builder(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
               itemCount: _history.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 10),
               itemBuilder: (context, i) {
                 return MealHistoryTile(order: _history[i], money: NumberFormat('#,###'));
               },
