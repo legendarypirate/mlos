@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:skyradio/color/color.dart';
 import 'package:skyradio/inspection/screens/inspection_hub_screen.dart';
 import 'package:skyradio/services/api_client.dart';
@@ -8,14 +10,23 @@ import 'package:skyradio/tab/home.dart';
 import 'package:skyradio/screen/fuel_hub.dart';
 import 'package:skyradio/screen/fuel_permissions.dart';
 import 'package:skyradio/screen/modules_hub.dart';
-import 'package:skyradio/screen/shop_hub.dart';
 import 'package:skyradio/theme/theme_provider.dart';
+import 'package:skyradio/widgets/hero_header.dart';
 
 class _NavDest {
-  const _NavDest({required this.icon, required this.child});
+  const _NavDest({
+    required this.icon,
+    required this.label,
+    required this.child,
+    this.heroHeader = false,
+  });
 
   final IconData icon;
+  final String label;
   final Widget child;
+
+  /// The tab draws a green hero under the status bar.
+  final bool heroHeader;
 }
 
 class Home extends StatefulWidget {
@@ -39,32 +50,39 @@ class _HomeState extends State<Home> {
     final canHandover = await ApiClient.hasAnyExactPermission([
       'equipment.handover',
     ]);
-    final canShop = await ApiClient.hasAnyExactPermission([
-      'shop.sell',
-      'shop.buy',
-    ]);
     final canFuel = await FuelPermissions.canAny();
     if (!mounted) return;
 
+    // Shop moved into Модуль (same shop.sell / shop.buy check there).
     final destinations = <_NavDest>[
       _NavDest(
-        icon: Icons.home_rounded,
+        icon: Icons.home_outlined,
+        label: 'Нүүр',
+        heroHeader: true,
         child: HomeScreen(key: _homeKey, username: ''),
       ),
       if (canHandover)
         const _NavDest(
-          icon: Icons.fact_check_rounded,
+          icon: Icons.assignment_turned_in_outlined,
+          label: 'Хүлээлцэх',
           child: InspectionHubScreen(),
         ),
-      if (canShop)
-        const _NavDest(icon: Icons.storefront_outlined, child: ShopHubScreen()),
       if (canFuel)
         const _NavDest(
           icon: Icons.local_gas_station_outlined,
+          label: 'Шатахуун',
           child: FuelHubScreen(),
         ),
-      const _NavDest(icon: Icons.apps_rounded, child: ModulesHubScreen()),
-      const _NavDest(icon: Icons.person_outline, child: Member(username: '')),
+      const _NavDest(
+        icon: Icons.grid_view_outlined,
+        label: 'Модуль',
+        child: ModulesHubScreen(),
+      ),
+      const _NavDest(
+        icon: Icons.person_outline,
+        label: 'Профайл',
+        child: Member(username: ''),
+      ),
     ];
 
     setState(() {
@@ -85,9 +103,6 @@ class _HomeState extends State<Home> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final navBg = theme.colorScheme.surfaceContainerHighest;
-    final navBorder = theme.colorScheme.outline;
-    final navInactive = theme.colorScheme.onSurfaceVariant;
 
     if (!_navReady) {
       return Scaffold(
@@ -102,25 +117,35 @@ class _HomeState extends State<Home> {
       body: IndexedStack(
         key: ValueKey(themeProvider.mode),
         index: _selectedIndex,
-        children: _destinations.map((d) => d.child).toList(),
+        children: [
+          for (final d in _destinations)
+            d.heroHeader
+                ? d.child
+                : AnnotatedRegion<SystemUiOverlayStyle>(
+                  value: defaultOverlayStyle(),
+                  child: d.child,
+                ),
+        ],
       ),
       bottomNavigationBar: Material(
-        color: navBg,
-        child: SafeArea(
-          top: false,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              border: Border(top: BorderSide(color: navBorder)),
-            ),
-            child: SizedBox(
-              height: 56,
-              child: Row(
-                children: [
-                  for (var i = 0; i < _destinations.length; i++)
-                    Expanded(
-                      child: _navItem(i, _destinations[i].icon, navInactive),
-                    ),
-                ],
+        color: AppTheme.navBg,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            border: Border(top: BorderSide(color: AppTheme.line)),
+          ),
+          child: SafeArea(
+            top: false,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 75),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(6, 6, 6, 10),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (var i = 0; i < _destinations.length; i++)
+                      Expanded(child: _navItem(i, _destinations[i])),
+                  ],
+                ),
               ),
             ),
           ),
@@ -129,31 +154,51 @@ class _HomeState extends State<Home> {
     );
   }
 
-  Widget _navItem(int index, IconData icon, Color inactiveColor) {
+  Widget _navItem(int index, _NavDest dest) {
     final selected = _selectedIndex == index;
+    final color = selected ? AppTheme.accent : AppTheme.muted;
 
-    return InkWell(
-      onTap: () => _onItemTapped(index),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            width: 42,
-            height: 42,
-            decoration: BoxDecoration(
-              color:
-                  selected
-                      ? AppTheme.neon.withValues(alpha: 0.22)
-                      : Colors.transparent,
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              icon,
-              color: selected ? AppTheme.neon : inactiveColor,
-              size: 22,
-            ),
+    return Semantics(
+      selected: selected,
+      button: true,
+      label: dest.label,
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: () => _onItemTapped(index),
+        borderRadius: BorderRadius.circular(16),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 59),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 180),
+                width: 52,
+                height: 30,
+                decoration: BoxDecoration(
+                  color: selected ? AppTheme.navPill : Colors.transparent,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Icon(dest.icon, color: color, size: 23),
+              ),
+              const SizedBox(height: 4),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  dest.label,
+                  maxLines: 1,
+                  style: GoogleFonts.onest(
+                    fontSize: 12,
+                    height: 16 / 12,
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                    color: color,
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

@@ -101,7 +101,12 @@ class AppTheme {
   static Color get mutedText => muted;
   static Color get labelColor => mutedText;
   static Color get borderColor => line;
-  static Color get navBg => cardBg;
+  static Color get navBg =>
+      isDark ? neo.AppTheme.navBarDark : neo.AppTheme.navBarLight;
+  static Color get blockedBg =>
+      isDark ? neo.AppTheme.blockedBgDark : neo.AppTheme.blockedBgLight;
+  static Color get blockedFg =>
+      isDark ? neo.AppTheme.blockedFgDark : neo.AppTheme.blockedFgLight;
   static Color get navInactive => mutedText;
   static Color get lightGrey => cardBg;
   static Color get logoutBg => cardBg;

@@ -24,6 +24,10 @@ class AppTheme {
   static const Color controlBorderLight = Color(0xFF82948A);
   static const Color dangerLight = Color(0xFFB3261E);
   static const Color lateLight = Color(0xFF9A5B00);
+  // Bottom nav background and blocked attendance buttons (design/html).
+  static const Color navBarLight = Color(0xFFFFFFFF);
+  static const Color blockedBgLight = Color(0xFFE9EEEB);
+  static const Color blockedFgLight = Color(0xFF5B6B62);
 
   // ── Redesign tokens: dark ────────────────────────────────────────────────
   static const Color heroDark = Color(0xFF083D20);
@@ -39,6 +43,10 @@ class AppTheme {
   static const Color controlBorderDark = Color(0xFF73857A);
   static const Color dangerDark = Color(0xFFFF9A8F);
   static const Color lateDark = Color(0xFFFFC24B);
+  static const Color navBarDark = Color(0xFF141C17);
+  // Not in the mockups: dark variant of the blocked attendance buttons.
+  static const Color blockedBgDark = Color(0xFF232D27);
+  static const Color blockedFgDark = Color(0xFFA9B7AE);
 
   // ── Redesign tokens: same in both modes ──────────────────────────────────
   static const Color heroDeep = Color(0xFF05331A);

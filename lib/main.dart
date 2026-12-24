@@ -5,6 +5,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'package:skyradio/color/color.dart';
@@ -14,6 +15,7 @@ import 'package:skyradio/navigation/app_navigator.dart';
 import 'package:skyradio/screen/auth_gate.dart';
 import 'package:skyradio/services/push_notification_service.dart';
 import 'package:skyradio/theme/theme_provider.dart';
+import 'package:skyradio/widgets/hero_header.dart';
 
 /// In debug builds only, trust the configured API host even if its TLS
 /// certificate can't be verified (self-signed / incomplete chain on a
@@ -89,11 +91,16 @@ class _MyAppState extends State<MyApp> {
         return AnimatedTheme(
           data: theme,
           duration: const Duration(milliseconds: 220),
-          child: ColoredBox(
-            color: theme.scaffoldBackgroundColor,
-            child: DefaultTextStyle(
-              style: GoogleFonts.onest(color: theme.colorScheme.onSurface),
-              child: child ?? const SizedBox.shrink(),
+          // Fallback status bar style for screens without their own (the
+          // green hero screens set light icons themselves).
+          child: AnnotatedRegion<SystemUiOverlayStyle>(
+            value: defaultOverlayStyle(),
+            child: ColoredBox(
+              color: theme.scaffoldBackgroundColor,
+              child: DefaultTextStyle(
+                style: GoogleFonts.onest(color: theme.colorScheme.onSurface),
+                child: child ?? const SizedBox.shrink(),
+              ),
             ),
           ),
         );

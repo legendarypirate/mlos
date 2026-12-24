@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:skyradio/color/color.dart';
 import 'package:skyradio/features/gps_live/gps_live.dart';
 import 'package:skyradio/features/operations/operations.dart';
+import 'package:skyradio/screen/shop_hub.dart';
 import 'package:skyradio/services/api_client.dart';
 import 'package:skyradio/widgets/screen_header.dart';
 
@@ -50,6 +51,7 @@ class _ModulesGridPageState extends State<_ModulesGridPage> {
   bool _loading = true;
   bool _canGps = false;
   bool _canOperations = false;
+  bool _canShop = false;
   int _operationsMenuCount = 0;
 
   @override
@@ -61,9 +63,15 @@ class _ModulesGridPageState extends State<_ModulesGridPage> {
   Future<void> _loadPermissions() async {
     final canGps = await ApiClient.hasExactPermission('gps.live');
     final opsMenuCount = await OperationsPermissions.enabledMenuCount();
+    // Same check the removed bottom-nav shop tab used.
+    final canShop = await ApiClient.hasAnyExactPermission([
+      'shop.sell',
+      'shop.buy',
+    ]);
     if (!mounted) return;
     setState(() {
       _canGps = canGps;
+      _canShop = canShop;
       _canOperations = opsMenuCount > 0;
       _operationsMenuCount = opsMenuCount;
       _loading = false;
@@ -83,7 +91,7 @@ class _ModulesGridPageState extends State<_ModulesGridPage> {
               child:
                   _loading
                       ? const Center(child: CircularProgressIndicator())
-                      : !_canGps && !_canOperations
+                      : !_canGps && !_canOperations && !_canShop
                       ? Center(
                         child: Padding(
                           padding: const EdgeInsets.all(24),
@@ -116,6 +124,24 @@ class _ModulesGridPageState extends State<_ModulesGridPage> {
                                 Navigator.of(context).push(
                                   MaterialPageRoute<void>(
                                     builder: (_) => const _GpsFolderPage(),
+                                  ),
+                                );
+                              },
+                            ),
+                          if (_canShop)
+                            _ModuleFolderCard(
+                              title: 'Дэлгүүр',
+                              description: 'Худалдагч, худалдан авагч, түүх',
+                              icon: Icons.storefront_outlined,
+                              color: AppTheme.accent,
+                              menuCount: 3,
+                              onTap: () {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder:
+                                        (_) => const ShopHubScreen(
+                                          showBack: true,
+                                        ),
                                   ),
                                 );
                               },

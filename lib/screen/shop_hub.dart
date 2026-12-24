@@ -10,7 +10,10 @@ import 'shop_seller.dart';
 
 /// Bottom-nav shop module — seller QR + buyer scan + shared history.
 class ShopHubScreen extends StatefulWidget {
-  const ShopHubScreen({super.key});
+  const ShopHubScreen({super.key, this.showBack = false});
+
+  /// Opened from Модуль: show a back button in the header.
+  final bool showBack;
 
   @override
   State<ShopHubScreen> createState() => _ShopHubScreenState();
@@ -50,11 +53,11 @@ class _ShopHubScreenState extends State<ShopHubScreen> {
     if (_loading) {
       return ColoredBox(
         color: AppTheme.screenBg,
-        child: const SafeArea(
+        child: SafeArea(
           child: Column(
             children: [
-              ScreenHeader(title: 'ДЭЛГҮҮР'),
-              Expanded(child: Center(child: CircularProgressIndicator())),
+              ScreenHeader(title: 'ДЭЛГҮҮР', showBack: widget.showBack),
+              const Expanded(child: Center(child: CircularProgressIndicator())),
             ],
           ),
         ),
@@ -78,7 +81,7 @@ class _ShopHubScreenState extends State<ShopHubScreen> {
         child: SafeArea(
           child: Column(
             children: [
-              const ScreenHeader(title: 'ДЭЛГҮҮР'),
+              ScreenHeader(title: 'ДЭЛГҮҮР', showBack: widget.showBack),
               Expanded(
                 child: Center(
                   child: Padding(
@@ -109,7 +112,7 @@ class _ShopHubScreenState extends State<ShopHubScreen> {
           bottom: false,
           child: Column(
             children: [
-              const ScreenHeader(title: 'ДЭЛГҮҮР'),
+              ScreenHeader(title: 'ДЭЛГҮҮР', showBack: widget.showBack),
               Container(
                 color: AppTheme.cardBg,
                 child: TabBar(

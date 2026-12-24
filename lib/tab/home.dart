@@ -3,20 +3,24 @@ import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart' hide TextDirection;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../assist/assist_map_screen.dart';
 import '../color/color.dart';
+import '../constants/work_shift.dart';
 import '../features/attendance_correction/attendance_correction.dart';
 import '../features/attendance_history/attendance_history.dart';
 import '../features/leave_request/leave_request.dart';
 import '../inspection/screens/inspection_hub_screen.dart';
+import '../screen/profile.dart';
 import '../services/api_client.dart';
 import '../services/device_settings_service.dart';
 import '../services/location_service.dart';
 import '../services/mobile_session_store.dart';
+import '../widgets/hero_header.dart';
 import '../widgets/notification_bell_button.dart';
 import '../widgets/top_alert.dart';
 
@@ -45,9 +49,6 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   static Color get _primaryTeal => AppTheme.neon;
   static Color get _darkText => AppTheme.darkText;
   static Color get _mutedText => AppTheme.mutedText;
-  static Color get _lightGrey => AppTheme.cardBg;
-  static const _lightBlue = Color(0xFF0D3D32);
-  static Color get _lightBlueAccent => AppTheme.neon;
 
   @override
   void initState() {
@@ -65,6 +66,7 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     _loadAttendance();
     _loadRecentHistory();
     _loadAssistPermission();
+    _scheduleMinuteTick();
   }
 
   Future<void> refreshProfileState() async {
@@ -92,6 +94,8 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
+      _syncClock();
+      _scheduleMinuteTick();
       _loadDeviceStatus(notifyOnApproval: true);
       mobileSessionStore.refreshProfile(force: true);
       _loadAttendance();
@@ -142,6 +146,9 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     mobileSessionStore.removeListener(_handleSessionStoreChanged);
     _deviceStatusTimer?.cancel();
+    _minuteTimer?.cancel();
+    _minuteNow.dispose();
+    _today.dispose();
     super.dispose();
   }
 
@@ -205,8 +212,6 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       return empty;
     }
   }
-
-  bool get _isWorking => checkInTime != null && checkOutTime == null;
 
   Future<Map<String, double>?> _getLocationCoords() async {
     try {
@@ -418,66 +423,147 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     }
   }
 
+  // ── Clock: ticks when the minute changes, rebuilds only time and road ──
+
+  static const _weekdaysMn = [
+    'Даваа',
+    'Мягмар',
+    'Лхагва',
+    'Пүрэв',
+    'Баасан',
+    'Бямба',
+    'Ням',
+  ];
+
+  final ValueNotifier<DateTime> _minuteNow = ValueNotifier(_minuteOf(DateTime.now()));
+  final ValueNotifier<DateTime> _today = ValueNotifier(_dateOnly(DateTime.now()));
+  Timer? _minuteTimer;
+
+  static DateTime _minuteOf(DateTime t) =>
+      DateTime(t.year, t.month, t.day, t.hour, t.minute);
+
+  static DateTime _dateOnly(DateTime t) => DateTime(t.year, t.month, t.day);
+
+  void _scheduleMinuteTick() {
+    _minuteTimer?.cancel();
+    final now = DateTime.now();
+    final next = _minuteOf(now).add(const Duration(minutes: 1));
+    _minuteTimer = Timer(next.difference(now), () {
+      if (!mounted) return;
+      _syncClock();
+      _scheduleMinuteTick();
+    });
+  }
+
+  void _syncClock() {
+    final now = DateTime.now();
+    _minuteNow.value = _minuteOf(now);
+    final day = _dateOnly(now);
+    if (day != _today.value) _today.value = day;
+  }
+
+  String _mnDate(DateTime d) =>
+      '${d.month}-р сарын ${d.day}, ${_weekdaysMn[d.weekday - 1]}';
+
+  DateTime? _parseLocal(String? iso) {
+    if (iso == null) return null;
+    try {
+      return DateTime.parse(iso).toLocal();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  String get _statusText {
+    if (checkInTime == null) return 'Ирц бүртгээгүй';
+    if (checkOutTime == null) return 'Ажиллаж байна';
+    return 'Өдөр дууссан';
+  }
+
+  /// Share of the shift that has passed: 0 before check-in, frozen at the
+  /// check-out time after check-out.
+  double _shiftProgress(DateTime now) {
+    final checkIn = _parseLocal(checkInTime);
+    if (checkIn == null) return 0;
+    final at = _parseLocal(checkOutTime) ?? now;
+    final start = WorkShift.startOn(at);
+    final end = WorkShift.endOn(at);
+    final total = end.difference(start).inSeconds;
+    if (total <= 0) return 0;
+    final done = at.difference(start).inSeconds / total;
+    return done.clamp(0.0, 1.0).toDouble();
+  }
+
+  // ── Layout ───────────────────────────────────────────────────────────────
+
   @override
   Widget build(BuildContext context) {
-    return ColoredBox(
-      color: AppTheme.screenBg,
-      child: SafeArea(
-        bottom: false,
+    final topInset = MediaQuery.paddingOf(context).top;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: heroOverlayStyle(),
+      child: ColoredBox(
+        color: AppTheme.screenBg,
         child: Column(
           children: [
-            _buildHeader(),
+            // Status bar strip stays green while the page scrolls under it.
+            Container(height: topInset, color: AppTheme.hero),
             Expanded(
               child: Stack(
                 children: [
-                  SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 250),
-                          switchInCurve: Curves.easeOut,
-                          switchOutCurve: Curves.easeIn,
-                          child:
-                              !deviceCanAccess
-                                  ? Padding(
-                                    key: ValueKey(deviceMessage ?? 'pending-device'),
-                                    padding: const EdgeInsets.only(bottom: 12),
-                                    child: _buildDeviceBanner(),
-                                  )
-                                  : const SizedBox.shrink(
-                                    key: ValueKey('no-banner'),
-                                  ),
+                  Column(
+                    children: [
+                      Expanded(
+                        child: SingleChildScrollView(
+                          physics: const ClampingScrollPhysics(),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              _buildHero(),
+                              Padding(
+                                padding: const EdgeInsets.fromLTRB(20, 6, 20, 12),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                                  children: [
+                                    _buildWarning(),
+                                    _buildRow(
+                                      icon: Icons.schedule_rounded,
+                                      title: 'Ирцийн нөхөлт',
+                                      onTap: () async {
+                                        await Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder:
+                                                (_) =>
+                                                    const AttendanceCorrectionScreen(),
+                                          ),
+                                        );
+                                        if (mounted) await _loadRecentHistory();
+                                      },
+                                    ),
+                                    _buildRow(
+                                      icon: Icons.event_available_outlined,
+                                      title: 'Чөлөөний хүсэлт',
+                                      onTap: () {
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder:
+                                                (_) => const LeaveRequestScreen(),
+                                          ),
+                                        );
+                                      },
+                                    ),
+                                    const SizedBox(height: 6),
+                                    _buildRecentHistorySection(),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                        if (deviceCanAccess && !canUseAttendance) ...[
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 12),
-                            child: _buildAnketBanner(),
-                          ),
-                        ] else if (deviceCanAccess && !hasValidBankAccount) ...[
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 12),
-                            child: _buildBankAccountBanner(),
-                          ),
-                        ],
-                        LiveClockCard(isWorking: _isWorking),
-                        const SizedBox(height: 16),
-                        _buildShiftCard(),
-                        const SizedBox(height: 16),
-                        _buildTodayAttendanceCard(),
-                        const SizedBox(height: 12),
-                        _buildHrQuickActions(),
-                        const SizedBox(height: 20),
-                        _buildRecentHistorySection(),
-                      ],
-                    ),
-                  ),
-                  Positioned(
-                    left: 20,
-                    right: 20,
-                    bottom: 16,
-                    child: _buildActionButtons(),
+                      ),
+                      _buildActionButtons(),
+                    ],
                   ),
                   if (attendanceLoading) _buildLoadingOverlay(),
                 ],
@@ -489,198 +575,545 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
   }
 
-  Widget _buildDeviceBanner() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: const Color(0xFFFFF3E0),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFFFCC80)),
-      ),
-      child: Row(
+  Widget _buildHero() {
+    final name = mobileSessionStore.userName;
+    return HeroHeader(
+      includeTopInset: false,
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.phonelink_lock, color: Color(0xFFEF6C00), size: 22),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              deviceMessage ?? ApiClient.devicePendingMessage,
-              style: GoogleFonts.onest(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: const Color(0xFF5D4037),
-                height: 1.4,
+          Row(
+            children: [
+              HeroAvatar(name: name, imageUrl: profileImageUrl),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      name.isNotEmpty ? name : 'Хэрэглэгч',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.onest(
+                        fontSize: 17,
+                        height: 23 / 17,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                      ),
+                    ),
+                    ValueListenableBuilder<DateTime>(
+                      valueListenable: _today,
+                      builder:
+                          (context, day, _) => Text(
+                            _mnDate(day),
+                            style: GoogleFonts.onest(
+                              fontSize: 14,
+                              height: 19 / 14,
+                              color: AppTheme.heroMuted,
+                            ),
+                          ),
+                    ),
+                  ],
+                ),
               ),
+              const SizedBox(width: 12),
+              const NotificationBellButton(onHero: true),
+            ],
+          ),
+          const SizedBox(height: 30),
+          ValueListenableBuilder<DateTime>(
+            valueListenable: _minuteNow,
+            builder:
+                (context, now, _) => FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    DateFormat('HH:mm').format(now),
+                    style: GoogleFonts.onest(
+                      fontSize: 84,
+                      height: 80 / 84,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -4,
+                      color: Colors.white,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            _statusText,
+            style: GoogleFonts.onest(
+              fontSize: 18,
+              height: 25 / 18,
+              fontWeight: FontWeight.w600,
+              color: Colors.white,
             ),
+          ),
+          const SizedBox(height: 18),
+          ValueListenableBuilder<DateTime>(
+            valueListenable: _minuteNow,
+            builder: (context, now, _) {
+              final progress = _shiftProgress(now);
+              return Semantics(
+                label: 'Ээлжийн явц ${(progress * 100).round()}%',
+                image: true,
+                child: AspectRatio(
+                  aspectRatio: ShiftRoadPainter.viewWidth /
+                      ShiftRoadPainter.viewHeight,
+                  child: CustomPaint(
+                    painter: ShiftRoadPainter(
+                      progress: progress,
+                      ringColor: AppTheme.hero,
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+          const SizedBox(height: 4),
+          Row(
+            children: [
+              Text(WorkShift.startLabel, style: _shiftEdgeStyle),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  WorkShift.description,
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.onest(
+                    fontSize: 14,
+                    height: 20 / 14,
+                    fontWeight: FontWeight.w500,
+                    color: AppTheme.heroMuted,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(WorkShift.endLabel, style: _shiftEdgeStyle),
+            ],
           ),
         ],
       ),
     );
   }
 
-  Widget _buildAnketBanner() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: const Color(0xFFFFF8E1),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFFFE082)),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Icon(
-            Icons.assignment_late_outlined,
-            color: Color(0xFFEF6C00),
-            size: 22,
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              'Анкет бөглөлт $anketPercent%. Ирсэн Явсан цаг ашиглахын тулд профайлаа 90%-аас дээш бөглөнө үү.',
-              style: GoogleFonts.onest(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: const Color(0xFF5D4037),
-                height: 1.4,
-              ),
-            ),
-          ),
-        ],
-      ),
+  TextStyle get _shiftEdgeStyle => GoogleFonts.onest(
+    fontSize: 14,
+    height: 20 / 14,
+    fontWeight: FontWeight.w700,
+    color: Colors.white,
+    fontFeatures: const [FontFeature.tabularFigures()],
+  );
+
+  // ── Warning box: same conditions, order and texts as the old banners ────
+
+  Widget _buildWarning() {
+    Widget box;
+    if (!deviceCanAccess) {
+      box = _warningBox(
+        key: ValueKey(deviceMessage ?? 'pending-device'),
+        text: deviceMessage ?? ApiClient.devicePendingMessage,
+      );
+    } else if (!canUseAttendance) {
+      box = _warningBox(
+        key: const ValueKey('anket-banner'),
+        text:
+            'Анкет бөглөлт $anketPercent%. Ирсэн Явсан цаг ашиглахын тулд профайлаа 90%-аас дээш бөглөнө үү.',
+        actionLabel: 'Профайл бөглөх',
+      );
+    } else if (!hasValidBankAccount) {
+      box = _warningBox(
+        key: const ValueKey('bank-banner'),
+        text:
+            'Ирсэн Явсан цаг ашиглахын тулд профайл дээр 10 оронтой банкны дансаа бөглөнө үү.',
+        actionLabel: 'Данс нэмэх',
+      );
+    } else {
+      box = const SizedBox.shrink(key: ValueKey('no-banner'));
+    }
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 250),
+      switchInCurve: Curves.easeOut,
+      switchOutCurve: Curves.easeIn,
+      child: box,
     );
   }
 
-  Widget _buildBankAccountBanner() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: const Color(0xFFE8F5E9),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFA5D6A7)),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Icon(Icons.account_balance_outlined, color: Color(0xFF2E7D32), size: 22),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              'Ирсэн Явсан цаг ашиглахын тулд профайл дээр 10 оронтой банкны дансаа бөглөнө үү.',
-              style: GoogleFonts.onest(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: const Color(0xFF1B5E20),
-                height: 1.4,
-              ),
-            ),
-          ),
-        ],
-      ),
+  Future<void> _openProfileForm() async {
+    final updated = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(builder: (context) => const ProfileScreen()),
     );
+    if (updated == true) {
+      await mobileSessionStore.refreshProfile(force: true);
+    }
   }
 
-  Widget _buildHeader() {
-    return Container(
-      color: AppTheme.cardBg,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      child: Row(
-        children: [
-          CircleAvatar(
-            radius: 20,
-            backgroundColor: AppTheme.neon.withValues(alpha: 0.16),
-            backgroundImage:
-                profileImageUrl != null && profileImageUrl!.isNotEmpty
-                    ? NetworkImage(profileImageUrl!)
-                    : null,
-            child:
-                profileImageUrl == null || profileImageUrl!.isEmpty
-                    ? Icon(
-                      Icons.person_outline,
-                      color: AppTheme.neon,
-                      size: 22,
-                    )
-                    : null,
-          ),
-          Expanded(
-            child: Text(
-              'Ирц бүртгэл',
-              textAlign: TextAlign.center,
-              style: GoogleFonts.onest(
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-                color: _darkText,
-              ),
-            ),
-          ),
-          const NotificationBellButton(),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildShiftCard() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: AppTheme.cardDecoration(),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Column(
+  Widget _warningBox({
+    required Key key,
+    required String text,
+    String? actionLabel,
+  }) {
+    return Padding(
+      key: key,
+      padding: const EdgeInsets.only(top: 10, bottom: 4),
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: AppTheme.warningBg,
+          borderRadius: BorderRadius.circular(18),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'Өглөөний ээлж',
-                  style: GoogleFonts.onest(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                    color: _darkText,
+                const Icon(
+                  Icons.warning_amber_rounded,
+                  color: AppTheme.warningIcon,
+                  size: 26,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    text,
+                    style: GoogleFonts.onest(
+                      fontSize: 15,
+                      height: 21 / 15,
+                      fontWeight: FontWeight.w500,
+                      color: AppTheme.warningText,
+                    ),
                   ),
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  'Таны ажлын цагийн хуваарь',
-                  style: GoogleFonts.onest(fontSize: 12, color: _mutedText),
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  '09:00 – 18:00',
-                  style: GoogleFonts.onest(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w800,
-                    color: _darkText,
+              ],
+            ),
+            if (actionLabel != null) ...[
+              const SizedBox(height: 12),
+              ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: FilledButton(
+                  onPressed: _openProfileForm,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppTheme.hero,
+                    foregroundColor: Colors.white,
+                    minimumSize: const Size.fromHeight(48),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                  child: Text(
+                    actionLabel,
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.onest(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
-                const SizedBox(height: 10),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 5,
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  // ── Rows ─────────────────────────────────────────────────────────────────
+
+  Widget _buildRow({
+    required IconData icon,
+    required String title,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 56),
+          decoration: BoxDecoration(
+            border: Border(bottom: BorderSide(color: AppTheme.line)),
+          ),
+          child: Row(
+            children: [
+              Icon(icon, color: AppTheme.accent, size: 24),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Text(
+                    title,
+                    style: GoogleFonts.onest(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: AppTheme.text,
+                    ),
                   ),
-                  decoration: BoxDecoration(
-                    color: _lightBlue,
-                    borderRadius: BorderRadius.circular(20),
+                ),
+              ),
+              Icon(Icons.chevron_right_rounded, color: AppTheme.muted, size: 22),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  // ── Сүүлийн түүх: the latest day before today ────────────────────────────
+
+  AttendanceHistoryItem? get _latestPastDay {
+    final today = _dateOnly(DateTime.now());
+    AttendanceHistoryItem? best;
+    DateTime? bestDay;
+    for (final item in _recentHistory) {
+      final day = item.workDay;
+      if (day == null || !day.isBefore(today)) continue;
+      if (bestDay == null || day.isAfter(bestDay)) {
+        best = item;
+        bestDay = day;
+      }
+    }
+    return best;
+  }
+
+  Color _historyStatusColor(AttendanceHistoryItem item) {
+    switch (item.status) {
+      case 'present':
+        return AppTheme.accent;
+      case 'late':
+        return AppTheme.late;
+      case 'absent':
+        return AppTheme.danger;
+      default:
+        return item.statusColor();
+    }
+  }
+
+  Widget _buildRecentHistorySection() {
+    final item = _latestPastDay;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                'Сүүлийн түүх',
+                style: GoogleFonts.onest(
+                  fontSize: 14,
+                  height: 20 / 14,
+                  fontWeight: FontWeight.w600,
+                  color: AppTheme.muted,
+                ),
+              ),
+            ),
+            TextButton(
+              onPressed: _openFullHistory,
+              style: TextButton.styleFrom(
+                foregroundColor: AppTheme.accent,
+                minimumSize: const Size(48, 48),
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+              ),
+              child: Text(
+                'Бүгдийг харах',
+                style: GoogleFonts.onest(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
+        ),
+        if (item == null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Text(
+              'Ирцийн түүх байхгүй',
+              style: GoogleFonts.onest(fontSize: 14, color: AppTheme.muted),
+            ),
+          )
+        else
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        item.dateLabel(),
+                        style: GoogleFonts.onest(
+                          fontSize: 16,
+                          height: 21 / 16,
+                          fontWeight: FontWeight.w600,
+                          color: AppTheme.text,
+                        ),
+                      ),
+                      Text(
+                        item.totalLabel(),
+                        style: GoogleFonts.onest(
+                          fontSize: 14,
+                          height: 19 / 14,
+                          color: AppTheme.muted,
+                        ),
+                      ),
+                    ],
                   ),
-                  child: Row(
+                ),
+                const SizedBox(width: 12),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      item.shiftRange(),
+                      style: GoogleFonts.onest(
+                        fontSize: 16,
+                        height: 21 / 16,
+                        fontWeight: FontWeight.w600,
+                        color: AppTheme.text,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                    Text(
+                      item.statusLabel(),
+                      style: GoogleFonts.onest(
+                        fontSize: 14,
+                        height: 19 / 14,
+                        fontWeight: FontWeight.w600,
+                        color: _historyStatusColor(item),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
+  // ── Fixed attendance buttons ─────────────────────────────────────────────
+
+  Widget _buildActionButtons() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: _attendanceButton(
+              label: 'Ирсэн',
+              icon: Icons.login_rounded,
+              time: _formatTime(checkInTime),
+              highlighted: checkInTime == null,
+              loading: attendanceLoading && attendanceAction == 'checkIn',
+              onTap: _checkIn,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: _attendanceButton(
+              label: 'Явсан',
+              icon: Icons.logout_rounded,
+              time: _formatTime(checkOutTime),
+              highlighted: checkInTime != null && checkOutTime == null,
+              loading: attendanceLoading && attendanceAction == 'checkOut',
+              onTap: _checkOut,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Yellow marks the next step only. Taps follow the same rules as before:
+  /// both buttons work whenever [canTapAttendance] is true and nothing is
+  /// loading.
+  Widget _attendanceButton({
+    required String label,
+    required IconData icon,
+    required String time,
+    required bool highlighted,
+    required bool loading,
+    required Future<void> Function() onTap,
+  }) {
+    final enabled = !attendanceLoading && canTapAttendance;
+    final Color bg;
+    final Color fg;
+    final Color border;
+    if (!canTapAttendance) {
+      bg = AppTheme.blockedBg;
+      fg = AppTheme.blockedFg;
+      border = AppTheme.blockedBg;
+    } else if (highlighted) {
+      bg = AppTheme.action;
+      fg = AppTheme.onAction;
+      border = AppTheme.action;
+    } else {
+      bg = AppTheme.card;
+      fg = AppTheme.text;
+      border = AppTheme.controlBorder;
+    }
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(20),
+      side: BorderSide(color: border, width: 2),
+    );
+
+    return Material(
+      color: bg,
+      shape: shape,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: enabled ? onTap : null,
+        customBorder: shape,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 70),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: Row(
+              children: [
+                SizedBox(
+                  width: 26,
+                  height: 26,
+                  child:
+                      loading
+                          ? Padding(
+                            padding: const EdgeInsets.all(3),
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.4,
+                              color: fg,
+                            ),
+                          )
+                          : Icon(icon, color: fg, size: 26),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(
-                        Icons.location_on_outlined,
-                        size: 16,
-                        color: _lightBlueAccent,
-                      ),
-                      const SizedBox(width: 4),
                       Text(
-                        'Төв оффис, Улаанбаатар',
+                        label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.onest(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          color: _lightBlueAccent,
+                          fontSize: 18,
+                          height: 23 / 18,
+                          fontWeight: FontWeight.w700,
+                          color: fg,
+                        ),
+                      ),
+                      Text(
+                        time,
+                        maxLines: 1,
+                        style: GoogleFonts.onest(
+                          fontSize: 15,
+                          height: 20 / 15,
+                          fontWeight: FontWeight.w500,
+                          color: fg,
+                          fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),
                     ],
@@ -689,20 +1122,7 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               ],
             ),
           ),
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: _lightBlue,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(
-              Icons.schedule_outlined,
-              color: _lightBlueAccent,
-              size: 22,
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -855,336 +1275,6 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
   }
 
-  Widget _buildTodayAttendanceCard() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: AppTheme.cardDecoration(),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Өнөөдрийн ирц',
-            style: GoogleFonts.onest(
-              fontSize: 15,
-              fontWeight: FontWeight.w700,
-              color: _darkText,
-            ),
-          ),
-          const SizedBox(height: 14),
-          _buildAttendanceRow(
-            icon: Icons.login_rounded,
-            iconBg: _lightBlue,
-            iconColor: _lightBlueAccent,
-            label: 'Ирсэн',
-            time: _formatTime(checkInTime),
-          ),
-          const SizedBox(height: 10),
-          _buildAttendanceRow(
-            icon: Icons.logout_rounded,
-            iconBg: _lightGrey,
-            iconColor: _mutedText,
-            label: 'Явсан',
-            time: _formatTime(checkOutTime),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildAttendanceRow({
-    required IconData icon,
-    required Color iconBg,
-    required Color iconColor,
-    required String label,
-    required String time,
-  }) {
-    return Row(
-      children: [
-        Container(
-          width: 36,
-          height: 36,
-          decoration: BoxDecoration(color: iconBg, shape: BoxShape.circle),
-          child: Icon(icon, color: iconColor, size: 18),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Text(
-            label,
-            style: GoogleFonts.onest(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: _darkText,
-            ),
-          ),
-        ),
-        Text(
-          time,
-          style: GoogleFonts.onest(
-            fontSize: 15,
-            fontWeight: FontWeight.w700,
-            color: time == '--:--' ? _mutedText : _darkText,
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildHrQuickActions() {
-    return Container(
-      decoration: AppTheme.cardDecoration(radius: 14),
-      child: IntrinsicHeight(
-        child: Row(
-          children: [
-            Expanded(
-              child: _hrActionTile(
-                icon: Icons.access_time_rounded,
-                title: 'Ирцийн нөхөлт',
-                onTap: () async {
-                  await Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const AttendanceCorrectionScreen(),
-                    ),
-                  );
-                  if (mounted) await _loadRecentHistory();
-                },
-              ),
-            ),
-            VerticalDivider(
-              width: 1,
-              thickness: 1,
-              color: AppTheme.borderColor,
-            ),
-            Expanded(
-              child: _hrActionTile(
-                icon: Icons.event_available_outlined,
-                title: 'Чөлөөний хүсэлт',
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const LeaveRequestScreen(),
-                    ),
-                  );
-                },
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _hrActionTile({
-    required IconData icon,
-    required String title,
-    required VoidCallback onTap,
-  }) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
-          child: Column(
-            children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: AppTheme.lightTeal,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(icon, color: _primaryTeal, size: 20),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                title,
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.onest(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  color: _darkText,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildRecentHistorySection() {
-    return Column(
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              'Сүүлийн түүх',
-              style: GoogleFonts.onest(
-                fontSize: 15,
-                fontWeight: FontWeight.w700,
-                color: _darkText,
-              ),
-            ),
-            GestureDetector(
-              onTap: _openFullHistory,
-              child: Text(
-                'Бүгдийг харах',
-                style: GoogleFonts.onest(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: _primaryTeal,
-                ),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        if (_recentHistory.isEmpty)
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(vertical: 22, horizontal: 14),
-            decoration: AppTheme.cardDecoration(radius: 14),
-            child: Text(
-              'Ирцийн түүх байхгүй',
-              textAlign: TextAlign.center,
-              style: GoogleFonts.onest(
-                fontSize: 13,
-                color: _mutedText,
-              ),
-            ),
-          )
-        else
-          Column(
-            children: [
-              for (var i = 0; i < _recentHistory.length; i++) ...[
-                if (i > 0) const SizedBox(height: 10),
-                AttendanceHistoryTile(item: _recentHistory[i]),
-              ],
-            ],
-          ),
-      ],
-    );
-  }
-
-  Widget _buildActionButtons() {
-    return Row(
-      children: [
-        Expanded(child: _buildCheckInButton()),
-        const SizedBox(width: 12),
-        Expanded(child: _buildCheckOutButton()),
-      ],
-    );
-  }
-
-  Widget _buildCheckInButton() {
-    final isLoading = attendanceLoading && attendanceAction == 'checkIn';
-    final enabled = !attendanceLoading && canTapAttendance;
-
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: enabled ? _checkIn : null,
-        borderRadius: BorderRadius.circular(14),
-        child: Ink(
-          height: 42,
-          decoration: BoxDecoration(
-            color:
-                enabled ? AppTheme.neon : AppTheme.neon.withValues(alpha: 0.35),
-            borderRadius: BorderRadius.circular(12),
-            boxShadow: [
-              BoxShadow(
-                color: AppTheme.neon.withValues(alpha: enabled ? 0.28 : 0.1),
-                blurRadius: 10,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              if (isLoading)
-                SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: AppTheme.onNeon,
-                  ),
-                )
-              else
-                Icon(Icons.login_rounded, color: AppTheme.onNeon, size: 17),
-              const SizedBox(width: 8),
-              Text(
-                'Ирсэн',
-                style: GoogleFonts.onest(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                  color: AppTheme.onNeon,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildCheckOutButton() {
-    final isLoading = attendanceLoading && attendanceAction == 'checkOut';
-    final enabled = !attendanceLoading && canTapAttendance;
-
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: enabled ? _checkOut : null,
-        borderRadius: BorderRadius.circular(14),
-        child: Ink(
-          height: 42,
-          decoration: BoxDecoration(
-            color: AppTheme.cardBg,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppTheme.neon.withValues(alpha: 0.4)),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              if (isLoading)
-                SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: _primaryTeal,
-                  ),
-                )
-              else
-                Icon(Icons.logout_rounded, color: _primaryTeal, size: 18),
-              const SizedBox(width: 8),
-              Text(
-                'Явсан',
-                style: GoogleFonts.onest(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                  color:
-                      enabled
-                          ? _primaryTeal
-                          : _primaryTeal.withValues(alpha: 0.45),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
   Widget _buildLoadingOverlay() {
     return Positioned.fill(
       child: IgnorePointer(
@@ -1242,268 +1332,104 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 }
 
-/// Self-contained clock so the 1s tick only rebuilds this card (not the whole home screen).
-class LiveClockCard extends StatefulWidget {
-  final bool isWorking;
+/// The road in the Home hero (design/html/2-home.html). Drawn in the mockup's
+/// 350 x 112 box and scaled to the available width.
+class ShiftRoadPainter extends CustomPainter {
+  ShiftRoadPainter({required this.progress, required this.ringColor});
 
-  const LiveClockCard({super.key, required this.isWorking});
+  /// 0..1 along the road, by length.
+  final double progress;
 
-  @override
-  State<LiveClockCard> createState() => _LiveClockCardState();
-}
+  /// Ring around the truck: the hero color, so it cuts out of the road.
+  final Color ringColor;
 
-class _LiveClockCardState extends State<LiveClockCard> {
-  static const _clockLabelColor = AppTheme.lightMuted;
-  static const _clockTimeColor = AppTheme.ink;
-  static const _clockSecondsColor = Color(0xFF6B7580);
-  // TODO(redesign phase 2): this badge is removed with the shift card.
-  // Light green on the fixed dark-green pill, readable in both modes.
-  static const _statusGreen = Color(0xFF7FD3A2);
-  static const _statusGreenBg = Color(0xFF0D3D32);
+  static const double viewWidth = 350;
+  static const double viewHeight = 112;
+  static const Color _dashColor = Color(0xFF7FB593);
 
-  DateTime _now = DateTime.now();
-  Timer? _timer;
+  static Path _road() =>
+      Path()
+        ..moveTo(18, 86)
+        ..cubicTo(120, -20, 220, 158, 332, 34);
 
-  @override
-  void initState() {
-    super.initState();
-    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (mounted) setState(() => _now = DateTime.now());
-    });
-  }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final timeStr = DateFormat('HH:mm').format(_now);
-    final secondsStr = DateFormat('ss').format(_now);
-    final dateStr = DateFormat('MMMM d, yyyy').format(_now);
-
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors:
-              AppTheme.isDark
-                  ? const [Color(0xFF1A2420), Color(0xFF151C22)]
-                  : const [Color(0xFFE8EEF7), Color(0xFFDDE8F5)],
-        ),
-        borderRadius: BorderRadius.circular(18),
-      ),
-      child: Row(
-        children: [
-          SizedBox(
-            width: 116,
-            height: 116,
-            child: CustomPaint(
-              painter: _AnalogClockPainter(_now),
-              child: const SizedBox.expand(),
-            ),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.baseline,
-                  textBaseline: TextBaseline.alphabetic,
-                  children: [
-                    Text(
-                      timeStr,
-                      style: GoogleFonts.onest(
-                        fontSize: 34,
-                        fontWeight: FontWeight.w800,
-                        color: AppTheme.isDark ? Colors.white : _clockTimeColor,
-                        height: 1,
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      secondsStr,
-                      style: GoogleFonts.onest(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                        color: _clockSecondsColor,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  dateStr,
-                  style: GoogleFonts.onest(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: _clockLabelColor,
-                  ),
-                ),
-                if (widget.isWorking) ...[
-                  const SizedBox(height: 10),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 5,
-                    ),
-                    decoration: BoxDecoration(
-                      color: _statusGreenBg,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          width: 8,
-                          height: 8,
-                          decoration: const BoxDecoration(
-                            color: _statusGreen,
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          'Ажиллаж байна',
-                          style: GoogleFonts.onest(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: _statusGreen,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _AnalogClockPainter extends CustomPainter {
-  final DateTime time;
-
-  _AnalogClockPainter(this.time);
+  static final Path _truckBody =
+      Path()
+        ..addRect(const Rect.fromLTRB(-11, -7, 2, 5))
+        ..moveTo(2, -3)
+        ..lineTo(7, -3)
+        ..lineTo(11, 1)
+        ..lineTo(11, 5)
+        ..lineTo(2, 5)
+        ..close();
 
   @override
   void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-    final radius = size.width / 2;
+    final scale = size.width / viewWidth;
+    canvas.save();
+    canvas.scale(scale);
 
-    final facePaint =
-        Paint()
-          ..color = Colors.white
-          ..style = PaintingStyle.fill;
-    canvas.drawCircle(center, radius - 2, facePaint);
+    final road = _road();
+    final metric = road.computeMetrics().first;
+    final length = metric.length;
+    final t = progress.clamp(0.0, 1.0).toDouble();
 
-    final borderPaint =
+    final roadPaint =
         Paint()
-          ..color = const Color(0xFFE8E8E8)
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 2;
-    canvas.drawCircle(center, radius - 2, borderPaint);
+          ..strokeWidth = 26
+          ..strokeCap = StrokeCap.round
+          ..color = AppTheme.heroDeep;
+    canvas.drawPath(road, roadPaint);
 
-    final tickPaint =
-        Paint()
-          ..color = const Color(0xFFCCCCCC)
-          ..strokeWidth = 1.5
-          ..strokeCap = StrokeCap.round;
-
-    final numPaint = TextPainter(textDirection: TextDirection.ltr);
-
-    for (var i = 1; i <= 12; i++) {
-      final angle = (i * 30 - 90) * math.pi / 180;
-      final outer = Offset(
-        center.dx + (radius - 14) * math.cos(angle),
-        center.dy + (radius - 14) * math.sin(angle),
+    if (t > 0) {
+      canvas.drawPath(
+        metric.extractPath(0, length * t),
+        roadPaint..color = Colors.white,
       );
-      final inner = Offset(
-        center.dx + (radius - 22) * math.cos(angle),
-        center.dy + (radius - 22) * math.sin(angle),
-      );
-      canvas.drawLine(inner, outer, tickPaint);
-
-      numPaint.text = TextSpan(
-        text: '$i',
-        style: GoogleFonts.onest(
-          fontSize: 11,
-          fontWeight: FontWeight.w600,
-          color: const Color(0xFF555555),
-        ),
-      );
-      numPaint.layout();
-      final textOffset = Offset(
-        center.dx + (radius - 34) * math.cos(angle) - numPaint.width / 2,
-        center.dy + (radius - 34) * math.sin(angle) - numPaint.height / 2,
-      );
-      numPaint.paint(canvas, textOffset);
     }
 
-    final hour = time.hour % 12 + time.minute / 60.0;
-    final minute = time.minute + time.second / 60.0;
-    final second = time.second.toDouble();
-
-    _drawHand(
-      canvas,
-      center,
-      hour * 30,
-      radius * 0.45,
-      3.5,
-      const Color(0xFF1A1A1A),
-    );
-    _drawHand(
-      canvas,
-      center,
-      minute * 6,
-      radius * 0.62,
-      2.5,
-      const Color(0xFF1A1A1A),
-    );
-    _drawHand(
-      canvas,
-      center,
-      second * 6,
-      radius * 0.68,
-      1.2,
-      const Color(0xFFE53935),
-    );
-
-    canvas.drawCircle(center, 4, Paint()..color = const Color(0xFF1A1A1A));
-  }
-
-  void _drawHand(
-    Canvas canvas,
-    Offset center,
-    double degrees,
-    double length,
-    double width,
-    Color color,
-  ) {
-    final angle = (degrees - 90) * math.pi / 180;
-    final end = Offset(
-      center.dx + length * math.cos(angle),
-      center.dy + length * math.sin(angle),
-    );
-    final paint =
+    final dashPaint =
         Paint()
-          ..color = color
-          ..strokeWidth = width
-          ..strokeCap = StrokeCap.round;
-    canvas.drawLine(center, end, paint);
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.5
+          ..color = _dashColor;
+    for (double d = 0; d < length; d += 18) {
+      canvas.drawPath(
+        metric.extractPath(d, math.min(d + 9, length)),
+        dashPaint,
+      );
+    }
+
+    final at = metric.getTangentForOffset(length * t)?.position ??
+        const Offset(18, 86);
+    canvas.save();
+    canvas.translate(at.dx, at.dy);
+    canvas.drawCircle(Offset.zero, 21, Paint()..color = AppTheme.action);
+    canvas.drawCircle(
+      Offset.zero,
+      21,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 4
+        ..color = ringColor,
+    );
+    final ink = Paint()..color = AppTheme.onAction;
+    canvas.drawPath(_truckBody, ink);
+    final wheelRim =
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.5
+          ..color = AppTheme.action;
+    for (final x in const [-6.0, 6.0]) {
+      canvas.drawCircle(Offset(x, 6), 3, ink);
+      canvas.drawCircle(Offset(x, 6), 3, wheelRim);
+    }
+    canvas.restore();
+
+    canvas.restore();
   }
 
   @override
-  bool shouldRepaint(covariant _AnalogClockPainter oldDelegate) =>
-      oldDelegate.time != time;
+  bool shouldRepaint(covariant ShiftRoadPainter oldDelegate) =>
+      oldDelegate.progress != progress || oldDelegate.ringColor != ringColor;
 }
