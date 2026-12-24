@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../color/color.dart';
 import '../services/mobile_app_config.dart';
+import '../widgets/main_button.dart';
 
 class ForceUpdateScreen extends StatelessWidget {
   const ForceUpdateScreen({super.key, required this.config});
@@ -36,7 +37,7 @@ class ForceUpdateScreen extends StatelessWidget {
         backgroundColor: AppTheme.screenBg,
         body: SafeArea(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(24, 40, 24, 24),
+            padding: const EdgeInsets.fromLTRB(20, 40, 20, 16),
             child: Column(
               children: [
                 const Spacer(),
@@ -44,14 +45,13 @@ class ForceUpdateScreen extends StatelessWidget {
                   width: 88,
                   height: 88,
                   decoration: BoxDecoration(
-                    color: AppTheme.lightTeal,
+                    color: AppTheme.tint,
                     borderRadius: BorderRadius.circular(24),
-                    border: Border.all(color: AppTheme.borderColor),
                   ),
                   child: Icon(
                     Icons.system_update_alt_rounded,
                     size: 40,
-                    color: AppTheme.neon,
+                    color: AppTheme.accent,
                   ),
                 ),
                 const SizedBox(height: 28),
@@ -61,7 +61,7 @@ class ForceUpdateScreen extends StatelessWidget {
                   style: GoogleFonts.onest(
                     fontSize: 24,
                     fontWeight: FontWeight.w800,
-                    color: AppTheme.darkText,
+                    color: AppTheme.text,
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -69,9 +69,9 @@ class ForceUpdateScreen extends StatelessWidget {
                   'Аппыг үргэлжлүүлэн ашиглахын тулд дэлгүүрээс шинэчлэнэ үү.',
                   textAlign: TextAlign.center,
                   style: GoogleFonts.onest(
-                    fontSize: 15,
+                    fontSize: 16,
                     height: 1.45,
-                    color: AppTheme.mutedText,
+                    color: AppTheme.muted,
                   ),
                 ),
                 if (config.installedVersion.isNotEmpty ||
@@ -86,34 +86,21 @@ class ForceUpdateScreen extends StatelessWidget {
                     ].join('\n'),
                     textAlign: TextAlign.center,
                     style: GoogleFonts.onest(
-                      fontSize: 14,
+                      fontSize: 15,
                       height: 1.5,
                       fontWeight: FontWeight.w700,
-                      color: AppTheme.darkText,
+                      color: AppTheme.text,
+                      fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
                 ],
                 const Spacer(),
-                SizedBox(
-                  width: double.infinity,
-                  height: 52,
-                  child: FilledButton(
-                    onPressed: _openStore,
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppTheme.neon,
-                      foregroundColor: AppTheme.onNeon,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                    ),
-                    child: Text(
-                      Platform.isIOS ? 'App Store-оос шинэчлэх' : 'Play Store-оос шинэчлэх',
-                      style: GoogleFonts.onest(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
+                MainButton(
+                  label: Platform.isIOS
+                      ? 'App Store-оос шинэчлэх'
+                      : 'Play Store-оос шинэчлэх',
+                  icon: Icons.system_update_alt_rounded,
+                  onPressed: _openStore,
                 ),
               ],
             ),

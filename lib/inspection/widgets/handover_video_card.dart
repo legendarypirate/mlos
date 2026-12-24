@@ -344,7 +344,7 @@ class _HandoverVideoPreviewDialogState
   Widget build(BuildContext context) {
     return Dialog(
       insetPadding: const EdgeInsets.all(16),
-      backgroundColor: AppTheme.cardBg,
+      backgroundColor: AppTheme.card,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       child: Padding(
         padding: const EdgeInsets.all(12),
@@ -359,13 +359,13 @@ class _HandoverVideoPreviewDialogState
                     style: GoogleFonts.onest(
                       fontSize: 19,
                       fontWeight: FontWeight.w800,
-                      color: AppTheme.darkText,
+                      color: AppTheme.text,
                     ),
                   ),
                 ),
                 IconButton(
                   onPressed: () => Navigator.pop(context),
-                  icon: Icon(Icons.close_rounded, color: AppTheme.mutedText),
+                  icon: Icon(Icons.close_rounded, color: AppTheme.muted),
                 ),
               ],
             ),
@@ -375,7 +375,7 @@ class _HandoverVideoPreviewDialogState
                 padding: const EdgeInsets.all(24),
                 child: Text(
                   'Бичлэгийг нээж чадсангүй',
-                  style: GoogleFonts.onest(color: AppTheme.mutedText),
+                  style: GoogleFonts.onest(color: AppTheme.muted),
                 ),
               )
             else if (!_ready)

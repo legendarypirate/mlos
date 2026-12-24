@@ -80,7 +80,7 @@ class _InspectionSummaryScreenState extends State<InspectionSummaryScreen> {
             'Хүлээлцэх бичлэг оруулна уу',
             style: GoogleFonts.onest(fontWeight: FontWeight.w700),
           ),
-          backgroundColor: Colors.orange.shade800,
+          backgroundColor: AppTheme.warningSnack,
         ),
       );
       return;
@@ -132,7 +132,7 @@ class _InspectionSummaryScreenState extends State<InspectionSummaryScreen> {
             'Серверт хадгалахад алдаа гарлаа. Дахин оролдоно уу.',
             style: GoogleFonts.onest(fontWeight: FontWeight.w700),
           ),
-          backgroundColor: Colors.orange.shade900,
+          backgroundColor: AppTheme.warningSnack,
         ),
       );
       return;
@@ -324,7 +324,7 @@ class _InspectionSummaryScreenState extends State<InspectionSummaryScreen> {
                     textAlign: TextAlign.center,
                     style: GoogleFonts.onest(
                       fontSize: 14,
-                      color: AppTheme.mutedText,
+                      color: AppTheme.muted,
                       fontWeight: FontWeight.w600,
                     ),
                   ),

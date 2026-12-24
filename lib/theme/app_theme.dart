@@ -84,9 +84,12 @@ class AppTheme {
   static const Color plateBg = Color(0xFFFFFFFF);
   static const Color plateInk = Color(0xFF211715);
   // Snackbars (unchanged values, moved here from the pages).
-  static const Color snackBg = Color(0xFF1F2937);
+  // Plain message: warm dark neutral (white text 12:1), never red.
+  static const Color snackBg = Color(0xFF3A2E2D);
   static const Color snackSuccess = Color(0xFF211715);
   static const Color dangerSnack = Color(0xFFB42318);
+  // Warning snack / alert: amber dark enough for white text (5.3:1).
+  static const Color warningSnack = Color(0xFF9A5B00);
 
   // ── Legacy surface names, remapped to the redesign tokens ────────────────
   static const Color ink = textLight;
@@ -339,6 +342,11 @@ class AppTheme {
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: BorderSide(color: Colors.white.withValues(alpha: 0.14)),
+        ),
         // Neutral, not the red hero: a plain message must not look like
         // an error.
         backgroundColor: snackSuccess,

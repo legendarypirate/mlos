@@ -23,6 +23,7 @@ import '../services/mobile_session_store.dart';
 import '../widgets/hero_header.dart';
 import '../widgets/list_row.dart';
 import '../widgets/notification_bell_button.dart';
+import '../widgets/confirm_dialog.dart';
 import '../widgets/top_alert.dart';
 import '../widgets/warning_box.dart';
 
@@ -48,9 +49,9 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   bool _canAssistCall = false;
   bool _deviceStatusLoading = false;
 
-  static Color get _primaryTeal => AppTheme.neon;
-  static Color get _darkText => AppTheme.darkText;
-  static Color get _mutedText => AppTheme.mutedText;
+  static Color get _primaryTeal => AppTheme.accent;
+  static Color get _darkText => AppTheme.text;
+  static Color get _mutedText => AppTheme.muted;
 
   @override
   void initState() {
@@ -240,29 +241,21 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     await showDialog<void>(
       context: context,
       builder:
-          (ctx) => AlertDialog(
-            title: Text(
-              'Байршлын тохиргоо шаардлагатай',
-              style: GoogleFonts.onest(fontWeight: FontWeight.w800),
-            ),
-            content: Text(error.message, style: GoogleFonts.onest()),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(ctx),
-                child: const Text('Хаах'),
-              ),
-              FilledButton(
-                onPressed: () async {
-                  Navigator.pop(ctx);
-                  if (error.issue == LocationIssue.serviceDisabled) {
-                    await DeviceSettingsService.openLocationSettings();
-                  } else {
-                    await DeviceSettingsService.openAppSettings();
-                  }
-                },
-                child: Text(openActionLabel),
-              ),
-            ],
+          (ctx) => AppDialog(
+            icon: Icons.location_off_outlined,
+            title: 'Байршлын тохиргоо шаардлагатай',
+            text: error.message,
+            cancel: 'Хаах',
+            onCancel: () => Navigator.pop(ctx),
+            confirm: openActionLabel,
+            onConfirm: () async {
+              Navigator.pop(ctx);
+              if (error.issue == LocationIssue.serviceDisabled) {
+                await DeviceSettingsService.openLocationSettings();
+              } else {
+                await DeviceSettingsService.openAppSettings();
+              }
+            },
           ),
     );
   }
@@ -1209,14 +1202,9 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   vertical: 20,
                 ),
                 decoration: BoxDecoration(
-                  color: AppTheme.cardBg,
-                  borderRadius: BorderRadius.circular(16),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.12),
-                      blurRadius: 16,
-                    ),
-                  ],
+                  color: AppTheme.card,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: AppTheme.line),
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,

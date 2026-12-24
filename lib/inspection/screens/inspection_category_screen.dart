@@ -72,7 +72,7 @@ class _InspectionCategoryScreenState extends State<InspectionCategoryScreen> {
       builder:
           (ctx) => Dialog(
             insetPadding: const EdgeInsets.all(16),
-            backgroundColor: AppTheme.cardBg,
+            backgroundColor: AppTheme.card,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(20),
             ),
@@ -87,7 +87,7 @@ class _InspectionCategoryScreenState extends State<InspectionCategoryScreen> {
                     style: GoogleFonts.onest(
                       fontSize: 19,
                       fontWeight: FontWeight.w800,
-                      color: AppTheme.darkText,
+                      color: AppTheme.text,
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -102,7 +102,7 @@ class _InspectionCategoryScreenState extends State<InspectionCategoryScreen> {
                             child: Text(
                               'Зургийг нээж чадсангүй',
                               style: GoogleFonts.onest(
-                                color: AppTheme.mutedText,
+                                color: AppTheme.muted,
                               ),
                             ),
                           ),
@@ -119,7 +119,7 @@ class _InspectionCategoryScreenState extends State<InspectionCategoryScreen> {
     if (_uploadingId != null) return;
     final source = await showModalBottomSheet<ImageSource>(
       context: context,
-      backgroundColor: AppTheme.cardBg,
+      backgroundColor: AppTheme.card,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
@@ -134,7 +134,7 @@ class _InspectionCategoryScreenState extends State<InspectionCategoryScreen> {
                     width: 36,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: AppTheme.borderColor,
+                      color: AppTheme.line,
                       borderRadius: BorderRadius.circular(99),
                     ),
                   ),
@@ -144,7 +144,7 @@ class _InspectionCategoryScreenState extends State<InspectionCategoryScreen> {
                     style: GoogleFonts.onest(
                       fontSize: 19,
                       fontWeight: FontWeight.w800,
-                      color: AppTheme.darkText,
+                      color: AppTheme.text,
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -228,7 +228,7 @@ class _InspectionCategoryScreenState extends State<InspectionCategoryScreen> {
       context: context,
       builder:
           (ctx) => AlertDialog(
-            backgroundColor: AppTheme.cardBg,
+            backgroundColor: AppTheme.card,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(20),
             ),
@@ -247,7 +247,7 @@ class _InspectionCategoryScreenState extends State<InspectionCategoryScreen> {
                       style: GoogleFonts.onest(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
-                        color: AppTheme.mutedText,
+                        color: AppTheme.muted,
                       ),
                     ),
                     const SizedBox(height: 6),
@@ -257,7 +257,7 @@ class _InspectionCategoryScreenState extends State<InspectionCategoryScreen> {
                         fontSize: 15,
                         height: 1.45,
                         fontWeight: FontWeight.w600,
-                        color: AppTheme.darkText,
+                        color: AppTheme.text,
                       ),
                     ),
                     const SizedBox(height: 14),
@@ -919,7 +919,7 @@ class _Thumb extends StatelessWidget {
                 child: Icon(
                   Icons.broken_image_outlined,
                   size: 18,
-                  color: AppTheme.mutedText,
+                  color: AppTheme.muted,
                 ),
               ),
         ),

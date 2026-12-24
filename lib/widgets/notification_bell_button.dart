@@ -30,7 +30,7 @@ class NotificationBellButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final iconColor = color ?? AppTheme.darkText;
+    final iconColor = color ?? AppTheme.text;
     return ValueListenableBuilder<int>(
       valueListenable: NotificationInboxStore.instance.unreadCount,
       builder: (context, unread, _) {

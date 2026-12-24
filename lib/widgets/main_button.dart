@@ -270,9 +270,14 @@ void showAppSnack(
         ),
       ),
       behavior: SnackBarBehavior.floating,
+      elevation: 0,
       backgroundColor:
           ok ? AppTheme.snackSuccess : (error ? AppTheme.dangerSnack : AppTheme.snackBg),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      // Thin light edge keeps the dark snack apart from dark pages.
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: BorderSide(color: Colors.white.withValues(alpha: 0.14)),
+      ),
       margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
     ),
   );

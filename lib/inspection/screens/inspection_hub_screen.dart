@@ -242,7 +242,7 @@ class _SectionLabel extends StatelessWidget {
         fontSize: 14,
         height: 20 / 14,
         fontWeight: FontWeight.w600,
-        color: AppTheme.mutedText,
+        color: AppTheme.muted,
       ),
     );
   }

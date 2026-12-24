@@ -136,7 +136,7 @@ class _MemberState extends State<Member> {
       context: context,
       useRootNavigator: true,
       backgroundColor: AppTheme.card,
-      barrierColor: const Color(0x9905140C),
+      barrierColor: Colors.black.withValues(alpha: 0.6),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),

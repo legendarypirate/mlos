@@ -94,7 +94,7 @@ class _CheckAuthState extends State<CheckAuth> {
         return Scaffold(
           backgroundColor: Theme.of(context).scaffoldBackgroundColor,
           body: Center(
-            child: CircularProgressIndicator(color: AppTheme.neon),
+            child: CircularProgressIndicator(color: AppTheme.accent),
           ),
         );
       case _AuthRoute.home:

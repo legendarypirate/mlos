@@ -18,6 +18,7 @@ import 'package:skyradio/services/biometric_service.dart';
 import 'package:skyradio/services/device_settings_service.dart';
 import 'package:skyradio/services/mobile_session_store.dart';
 import 'package:skyradio/theme/theme_provider.dart';
+import 'package:skyradio/widgets/confirm_dialog.dart';
 import 'package:skyradio/widgets/top_alert.dart';
 
 class Login extends StatefulWidget {
@@ -630,33 +631,12 @@ class _LoginState extends State<Login> {
           await showDialog<void>(
             context: context,
             barrierDismissible: false,
-            builder: (ctx) => AlertDialog(
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-              title: Row(
-                children: [
-                  Icon(Icons.phonelink_lock, color: AppTheme.neon, size: 26),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      'Төхөөрөмж баталгаажуулах',
-                      style: GoogleFonts.onest(fontWeight: FontWeight.w800, fontSize: 18),
-                    ),
-                  ),
-                ],
-              ),
-              content: Text(
-                pendingMessage,
-                style: GoogleFonts.onest(fontSize: 14, height: 1.45),
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(ctx),
-                  child: Text(
-                    'Ойлголоо',
-                    style: GoogleFonts.onest(fontWeight: FontWeight.w800, color: AppTheme.neon),
-                  ),
-                ),
-              ],
+            builder: (ctx) => AppDialog(
+              icon: Icons.phonelink_lock,
+              title: 'Төхөөрөмж баталгаажуулах',
+              text: pendingMessage,
+              confirm: 'Ойлголоо',
+              onConfirm: () => Navigator.pop(ctx),
             ),
           );
         } else {
@@ -713,30 +693,19 @@ class _LoginState extends State<Login> {
       await showDialog<void>(
         context: context,
         builder:
-            (ctx) => AlertDialog(
-              title: Text(
-                BiometricService.disabledDialogTitle,
-                style: GoogleFonts.onest(fontWeight: FontWeight.w800),
-              ),
-              content: Text(
-                availability == BiometricAvailability.noEnrollment
-                    ? BiometricService.noEnrollmentMessage
-                    : BiometricService.disabledDialogMessage,
-                style: GoogleFonts.onest(),
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(ctx),
-                  child: const Text('Хаах'),
-                ),
-                FilledButton(
-                  onPressed: () async {
-                    Navigator.pop(ctx);
-                    await DeviceSettingsService.openBiometricSettings();
-                  },
-                  child: const Text('Тохиргоо нээх'),
-                ),
-              ],
+            (ctx) => AppDialog(
+              icon: Icons.fingerprint_rounded,
+              title: BiometricService.disabledDialogTitle,
+              text: availability == BiometricAvailability.noEnrollment
+                  ? BiometricService.noEnrollmentMessage
+                  : BiometricService.disabledDialogMessage,
+              cancel: 'Хаах',
+              onCancel: () => Navigator.pop(ctx),
+              confirm: 'Тохиргоо нээх',
+              onConfirm: () async {
+                Navigator.pop(ctx);
+                await DeviceSettingsService.openBiometricSettings();
+              },
             ),
       );
       return;
@@ -748,28 +717,17 @@ class _LoginState extends State<Login> {
       await showDialog<void>(
         context: context,
         builder:
-            (ctx) => AlertDialog(
-              title: Text(
-                BiometricService.unavailableDialogTitle,
-                style: GoogleFonts.onest(fontWeight: FontWeight.w800),
-              ),
-              content: Text(
-                BiometricService.unavailableMessage,
-                style: GoogleFonts.onest(),
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(ctx),
-                  child: const Text('Хаах'),
-                ),
-                FilledButton(
-                  onPressed: () async {
-                    Navigator.pop(ctx);
-                    await DeviceSettingsService.openBiometricSettings();
-                  },
-                  child: const Text('Тохиргоо нээх'),
-                ),
-              ],
+            (ctx) => AppDialog(
+              icon: Icons.fingerprint_rounded,
+              title: BiometricService.unavailableDialogTitle,
+              text: BiometricService.unavailableMessage,
+              cancel: 'Хаах',
+              onCancel: () => Navigator.pop(ctx),
+              confirm: 'Тохиргоо нээх',
+              onConfirm: () async {
+                Navigator.pop(ctx);
+                await DeviceSettingsService.openBiometricSettings();
+              },
             ),
       );
       return;
@@ -816,25 +774,14 @@ class _LoginState extends State<Login> {
     final enable = await showDialog<bool>(
       context: context,
       builder:
-          (ctx) => AlertDialog(
-            title: Text(
-              BiometricService.setupPromptTitle,
-              style: GoogleFonts.onest(fontWeight: FontWeight.w800),
-            ),
-            content: Text(
-              BiometricService.setupPromptMessage,
-              style: GoogleFonts.onest(),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(ctx, false),
-                child: const Text('Үгүй'),
-              ),
-              FilledButton(
-                onPressed: () => Navigator.pop(ctx, true),
-                child: const Text('Тийм'),
-              ),
-            ],
+          (ctx) => AppDialog(
+            icon: Icons.fingerprint_rounded,
+            title: BiometricService.setupPromptTitle,
+            text: BiometricService.setupPromptMessage,
+            cancel: 'Үгүй',
+            onCancel: () => Navigator.pop(ctx, false),
+            confirm: 'Тийм',
+            onConfirm: () => Navigator.pop(ctx, true),
           ),
     );
 

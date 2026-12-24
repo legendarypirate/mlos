@@ -736,19 +736,19 @@ class _InspectionSetupScreenState extends State<InspectionSetupScreen> {
                 child: DropdownButton<String>(
                   isExpanded: true,
                   value: _route,
-                  dropdownColor: AppTheme.cardBg,
+                  dropdownColor: AppTheme.card,
                   borderRadius: BorderRadius.circular(14),
                   hint: Text(
                     'Сонгох…',
                     style: GoogleFonts.onest(
                       fontSize: 16,
                       fontWeight: FontWeight.w500,
-                      color: AppTheme.mutedText,
+                      color: AppTheme.muted,
                     ),
                   ),
                   icon: Icon(
                     Icons.expand_more_rounded,
-                    color: AppTheme.mutedText,
+                    color: AppTheme.muted,
                   ),
                   items:
                       _routes
@@ -760,7 +760,7 @@ class _InspectionSetupScreenState extends State<InspectionSetupScreen> {
                                 style: GoogleFonts.onest(
                                   fontWeight: FontWeight.w600,
                                   fontSize: 16,
-                                  color: AppTheme.darkText,
+                                  color: AppTheme.text,
                                 ),
                               ),
                             ),
@@ -1138,7 +1138,7 @@ class _EquipmentPicker extends StatelessWidget {
     final chosen = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppTheme.cardBg,
+      backgroundColor: AppTheme.card,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
@@ -1290,7 +1290,7 @@ class _EquipmentSearchSheetState extends State<_EquipmentSearchSheet> {
                   fontSize: 19,
                   height: 26 / 19,
                   fontWeight: FontWeight.w800,
-                  color: AppTheme.darkText,
+                  color: AppTheme.text,
                 ),
               ),
               const SizedBox(height: 12),
@@ -1301,7 +1301,7 @@ class _EquipmentSearchSheetState extends State<_EquipmentSearchSheet> {
                 style: appInputTextStyle,
                 decoration: appInputDecoration(
                   hint: 'Улсын дугаар хайх…',
-                  prefixIcon: Icon(Icons.search_rounded, color: AppTheme.mutedText),
+                  prefixIcon: Icon(Icons.search_rounded, color: AppTheme.muted),
                 ),
               ),
               const SizedBox(height: 8),
@@ -1315,7 +1315,7 @@ class _EquipmentSearchSheetState extends State<_EquipmentSearchSheet> {
                           style: GoogleFonts.onest(
                             fontSize: 15,
                             fontWeight: FontWeight.w600,
-                            color: AppTheme.mutedText,
+                            color: AppTheme.muted,
                           ),
                         ),
                       )
@@ -1339,7 +1339,7 @@ class _EquipmentSearchSheetState extends State<_EquipmentSearchSheet> {
                                   : Icons.local_shipping_outlined,
                               color: selected
                                   ? AppTheme.accent
-                                  : AppTheme.mutedText,
+                                  : AppTheme.muted,
                             ),
                             title: Text(
                               _equipmentPlate(row).isEmpty
@@ -1348,7 +1348,7 @@ class _EquipmentSearchSheetState extends State<_EquipmentSearchSheet> {
                               style: GoogleFonts.onest(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w800,
-                                color: AppTheme.darkText,
+                                color: AppTheme.text,
                               ),
                             ),
                             subtitle: makeModel.isEmpty
@@ -1358,7 +1358,7 @@ class _EquipmentSearchSheetState extends State<_EquipmentSearchSheet> {
                                     style: GoogleFonts.onest(
                                       fontSize: 14,
                                       fontWeight: FontWeight.w500,
-                                      color: AppTheme.mutedText,
+                                      color: AppTheme.muted,
                                     ),
                                   ),
                             onTap: id.isEmpty
@@ -1407,7 +1407,7 @@ class _DriverPicker extends StatelessWidget {
     final chosen = await showModalBottomSheet<String?>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppTheme.cardBg,
+      backgroundColor: AppTheme.card,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
@@ -1488,7 +1488,7 @@ class _DriverSearchSheetState extends State<_DriverSearchSheet> {
                   fontSize: 19,
                   height: 26 / 19,
                   fontWeight: FontWeight.w800,
-                  color: AppTheme.darkText,
+                  color: AppTheme.text,
                 ),
               ),
               const SizedBox(height: 12),
@@ -1498,7 +1498,7 @@ class _DriverSearchSheetState extends State<_DriverSearchSheet> {
                 style: appInputTextStyle,
                 decoration: appInputDecoration(
                   hint: 'Нэр, утас хайх…',
-                  prefixIcon: Icon(Icons.search_rounded, color: AppTheme.mutedText),
+                  prefixIcon: Icon(Icons.search_rounded, color: AppTheme.muted),
                 ),
               ),
               const SizedBox(height: 8),
@@ -1525,7 +1525,7 @@ class _DriverSearchSheetState extends State<_DriverSearchSheet> {
                           style: GoogleFonts.onest(
                             fontSize: 15,
                             fontWeight: FontWeight.w600,
-                            color: AppTheme.mutedText,
+                            color: AppTheme.muted,
                           ),
                         ),
                       )
@@ -1549,14 +1549,14 @@ class _DriverSearchSheetState extends State<_DriverSearchSheet> {
                                   : Icons.person_outline_rounded,
                               color: selected
                                   ? AppTheme.accent
-                                  : AppTheme.mutedText,
+                                  : AppTheme.muted,
                             ),
                             title: Text(
                               widget.nameOf(row),
                               style: GoogleFonts.onest(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w800,
-                                color: AppTheme.darkText,
+                                color: AppTheme.text,
                               ),
                             ),
                             subtitle: Text(
@@ -1564,7 +1564,7 @@ class _DriverSearchSheetState extends State<_DriverSearchSheet> {
                               style: GoogleFonts.onest(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w500,
-                                color: AppTheme.mutedText,
+                                color: AppTheme.muted,
                               ),
                             ),
                             onTap: () => Navigator.pop(context, id),

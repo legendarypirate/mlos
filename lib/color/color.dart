@@ -93,6 +93,7 @@ class AppTheme {
   static const Color snackBg = neo.AppTheme.snackBg;
   static const Color snackSuccess = neo.AppTheme.snackSuccess;
   static const Color dangerSnack = neo.AppTheme.dangerSnack;
+  static const Color warningSnack = neo.AppTheme.warningSnack;
 
   /// Progress track drawn on a tint box (light: nav pill, dark: page).
   static Color get trackOnTint => isDark ? screenBg : navPill;
