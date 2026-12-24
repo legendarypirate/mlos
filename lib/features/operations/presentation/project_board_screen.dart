@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:skyradio/color/color.dart';
 import 'package:skyradio/utils/api_error_message.dart';
+import 'package:skyradio/widgets/form_fields.dart';
 import 'package:skyradio/widgets/screen_header.dart';
 
 import '../data/operations_models.dart';
@@ -84,92 +85,66 @@ class _ProjectBoardScreenState extends State<ProjectBoardScreen> {
             Expanded(
               child:
                   _loading
-                      ? const Center(child: CircularProgressIndicator())
+                      ? Center(
+                        child: CircularProgressIndicator(
+                          color: AppTheme.accent,
+                        ),
+                      )
                       : _error != null
                       ? OpsError(message: _error!, onRetry: _load)
                       : RefreshIndicator(
+                        color: AppTheme.accent,
                         onRefresh: _load,
                         child: ListView(
-                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                          padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
                           children: [
                             Text(
                               'Бүх төслийн тоо, гүйцэтгэл, тээврийн статистик.',
                               style: GoogleFonts.onest(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
-                                color: AppTheme.mutedText,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w500,
+                                color: AppTheme.muted,
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            // The one number that matters most: total progress.
+                            _progressBox(totals),
+                            const SizedBox(height: 8),
+                            _stat(
+                              'Төсөл',
+                              '${totals?.projectCount ?? 0}',
+                              '${totals?.longCount ?? 0} урт · ${totals?.shortCount ?? 0} богино · ${totals?.combinedCount ?? 0} хосолсон',
+                            ),
+                            _stat(
+                              'Хугацаа хэтэрсэн',
+                              '${totals?.overdueCount ?? 0}',
+                              null,
+                              danger: (totals?.overdueCount ?? 0) > 0,
+                            ),
+                            _stat(
+                              'Рейс',
+                              '${totals?.tripCount ?? 0}',
+                              '${totals?.openHaulCount ?? 0} нээлттэй ачилт',
+                            ),
+                            _stat(
+                              'Техник / ажилтан',
+                              '${totals?.equipmentCount ?? 0} / ${totals?.employeeCount ?? 0}',
+                              null,
+                            ),
+                            const SizedBox(height: 20),
+                            TextField(
+                              onChanged: (value) => setState(() => _search = value),
+                              textInputAction: TextInputAction.search,
+                              style: appInputTextStyle,
+                              decoration: appInputDecoration(
+                                hint: 'Төсөл хайх…',
+                                prefixIcon: const Icon(Icons.search, size: 22),
                               ),
                             ),
                             const SizedBox(height: 12),
                             Wrap(
                               spacing: 8,
                               runSpacing: 8,
-                              children: [
-                                _stat(
-                                  'Төсөл',
-                                  '${totals?.projectCount ?? 0}',
-                                  '${totals?.longCount ?? 0} урт · ${totals?.shortCount ?? 0} богино · ${totals?.combinedCount ?? 0} хосолсон',
-                                ),
-                                _stat(
-                                  'Хугацаа хэтэрсэн',
-                                  '${totals?.overdueCount ?? 0}',
-                                  null,
-                                ),
-                                _stat(
-                                  'Рейс',
-                                  '${totals?.tripCount ?? 0}',
-                                  '${totals?.openHaulCount ?? 0} нээлттэй ачилт',
-                                ),
-                                _stat(
-                                  'Техник / ажилтан',
-                                  '${totals?.equipmentCount ?? 0} / ${totals?.employeeCount ?? 0}',
-                                  null,
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 12),
-                            _stat(
-                              'Нийт гүйцэтгэл',
-                              '${(totals?.progressPercent ?? 0).toStringAsFixed(1)}%',
-                              '${formatTonnes(totals?.measuredVolume)} / ${formatTonnes(totals?.contractedVolume)}',
-                            ),
-                            const SizedBox(height: 8),
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: OpsMetric(
-                                    label: 'Ачсан',
-                                    value: formatTonnes(totals?.loadedVolume),
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: OpsMetric(
-                                    label: 'Буулгасан',
-                                    value: formatTonnes(totals?.unloadedVolume),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 12),
-                            TextField(
-                              onChanged: (value) => setState(() => _search = value),
-                              decoration: InputDecoration(
-                                hintText: 'Төсөл хайх…',
-                                prefixIcon: const Icon(Icons.search, size: 20),
-                                filled: true,
-                                fillColor: AppTheme.cardBg,
-                                contentPadding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                ),
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 10),
-                            Wrap(
-                              spacing: 8,
                               children: [
                                 for (final item in const [
                                   ('all', 'Бүгд'),
@@ -178,15 +153,15 @@ class _ProjectBoardScreenState extends State<ProjectBoardScreen> {
                                   ('combined', 'Хосолсон'),
                                   ('overdue', 'Хугацаа хэтэрсэн'),
                                 ])
-                                  ChoiceChip(
-                                    label: Text(item.$2),
+                                  OpsFilterChip(
+                                    label: item.$2,
                                     selected: _filter == item.$1,
-                                    onSelected:
-                                        (_) => setState(() => _filter = item.$1),
+                                    onTap:
+                                        () => setState(() => _filter = item.$1),
                                   ),
                               ],
                             ),
-                            const SizedBox(height: 12),
+                            const SizedBox(height: 8),
                             if (_visible.isEmpty)
                               const OpsEmpty(title: 'Төсөл олдсонгүй')
                             else
@@ -201,44 +176,123 @@ class _ProjectBoardScreenState extends State<ProjectBoardScreen> {
     );
   }
 
-  Widget _stat(String title, String value, String? description) {
+  Widget _progressBox(OpsBoardTotals? totals) {
+    final pct = totals?.progressPercent ?? 0;
     return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 18),
       decoration: BoxDecoration(
-        color: AppTheme.cardBg,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppTheme.borderColor),
+        color: AppTheme.tint,
+        borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            title,
+            'Нийт гүйцэтгэл',
             style: GoogleFonts.onest(
-              fontSize: 12,
+              fontSize: 15,
               fontWeight: FontWeight.w700,
-              color: AppTheme.mutedText,
+              color: AppTheme.text,
             ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 2),
+          Text(
+            '${pct.toStringAsFixed(1)}%',
+            style: GoogleFonts.onest(
+              fontSize: 36,
+              fontWeight: FontWeight.w800,
+              color: AppTheme.text,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+          Text(
+            '${formatTonnes(totals?.measuredVolume)} / ${formatTonnes(totals?.contractedVolume)}',
+            style: GoogleFonts.onest(
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+              color: AppTheme.text,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: _boxMetric('Ачсан', formatTonnes(totals?.loadedVolume)),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _boxMetric(
+                  'Буулгасан',
+                  formatTonnes(totals?.unloadedVolume),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _boxMetric(String label, String value) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: GoogleFonts.onest(fontSize: 14, color: AppTheme.muted),
+        ),
+        Text(
+          value,
+          style: GoogleFonts.onest(
+            fontSize: 17,
+            fontWeight: FontWeight.w800,
+            color: AppTheme.text,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _stat(
+    String title,
+    String value,
+    String? description, {
+    bool danger = false,
+  }) {
+    return Container(
+      constraints: const BoxConstraints(minHeight: 56),
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      decoration: opsListCardDecoration(),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: GoogleFonts.onest(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: AppTheme.text,
+                  ),
+                ),
+                if (description != null)
+                  Text(description, style: opsListMetaStyle()),
+              ],
+            ),
+          ),
+          const SizedBox(width: 12),
           Text(
             value,
             style: GoogleFonts.onest(
-              fontSize: 20,
+              fontSize: 22,
               fontWeight: FontWeight.w800,
-              color: AppTheme.darkText,
+              color: danger ? AppTheme.danger : AppTheme.text,
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
-          if (description != null)
-            Text(
-              description,
-              style: GoogleFonts.onest(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: AppTheme.mutedText,
-              ),
-            ),
         ],
       ),
     );
@@ -246,82 +300,76 @@ class _ProjectBoardScreenState extends State<ProjectBoardScreen> {
 
   Widget _boardCard(OpsBoardItem row) {
     final overdue = isOverdue(row.endDate);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Material(
-        color: AppTheme.cardBg,
-        borderRadius: BorderRadius.circular(16),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(16),
-          onTap: () {
-            Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => ProjectDetailScreen(projectId: row.id),
-              ),
-            );
-          },
-          child: Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppTheme.borderColor),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+    return InkWell(
+      onTap: () {
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => ProjectDetailScreen(projectId: row.id),
+          ),
+        );
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        decoration: opsListCardDecoration(),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Wrap(
+              spacing: 12,
+              runSpacing: 6,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Wrap(
-                  spacing: 6,
-                  children: [
-                    TypeBadge(type: row.type),
-                    if (overdue) TypeBadge(type: row.type, overdue: true),
-                    Text(
-                      row.contractNo,
-                      style: GoogleFonts.onest(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        color: AppTheme.mutedText,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 6),
+                TypeBadge(type: row.type),
+                if (overdue) TypeBadge(type: row.type, overdue: true),
                 Text(
-                  row.name,
+                  row.contractNo,
                   style: GoogleFonts.onest(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w800,
-                    color: AppTheme.darkText,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                LinearProgressIndicator(
-                  value: (row.progressPercent / 100).clamp(0, 1),
-                  minHeight: 6,
-                  borderRadius: BorderRadius.circular(8),
-                  color: AppTheme.neon,
-                  backgroundColor: AppTheme.neon.withValues(alpha: 0.12),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  '${row.progressPercent.toStringAsFixed(1)}% · ${formatTonnes(row.measuredVolume)} / ${formatTonnes(row.contractedVolume)}',
-                  style: GoogleFonts.onest(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    color: AppTheme.mutedText,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Рейс ${row.tripCount} · нээлттэй ${row.openHaulCount} · техник ${row.equipmentCount}',
-                  style: GoogleFonts.onest(
-                    fontSize: 12,
+                    fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: AppTheme.mutedText,
+                    color: AppTheme.muted,
                   ),
                 ),
               ],
             ),
-          ),
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    row.name,
+                    style: GoogleFonts.onest(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w800,
+                      color: AppTheme.text,
+                    ),
+                  ),
+                ),
+                Icon(Icons.chevron_right_rounded, color: AppTheme.muted),
+              ],
+            ),
+            const SizedBox(height: 10),
+            LinearProgressIndicator(
+              value: (row.progressPercent / 100).clamp(0, 1),
+              minHeight: 8,
+              borderRadius: BorderRadius.circular(8),
+              color: AppTheme.accent,
+              backgroundColor: AppTheme.segmentBg,
+            ),
+            const SizedBox(height: 6),
+            Text(
+              '${row.progressPercent.toStringAsFixed(1)}% · ${formatTonnes(row.measuredVolume)} / ${formatTonnes(row.contractedVolume)}',
+              style: GoogleFonts.onest(
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                color: AppTheme.text,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              'Рейс ${row.tripCount} · нээлттэй ${row.openHaulCount} · техник ${row.equipmentCount}',
+              style: opsListMetaStyle(),
+            ),
+          ],
         ),
       ),
     );

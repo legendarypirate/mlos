@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:skyradio/color/color.dart';
 import 'package:skyradio/utils/api_error_message.dart';
+import 'package:skyradio/widgets/app_tab_bar.dart';
+import 'package:skyradio/widgets/form_fields.dart';
 import 'package:skyradio/widgets/screen_header.dart';
+import 'package:skyradio/widgets/segmented_tabs.dart';
 
 import '../data/operations_models.dart';
 import '../data/operations_repository.dart';
@@ -182,37 +185,21 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen>
               showBack: true,
             ),
             if (_loading)
-              const Expanded(child: Center(child: CircularProgressIndicator()))
+              Expanded(
+                child: Center(
+                  child: CircularProgressIndicator(color: AppTheme.accent),
+                ),
+              )
             else if (_error != null)
               Expanded(child: OpsError(message: _error!, onRetry: _load))
             else if (project == null)
               const Expanded(child: OpsEmpty(title: 'Төсөл олдсонгүй'))
             else ...[
               if (_visibleTabs.length > 1 && _tabs != null)
-                Material(
-                  color: AppTheme.cardBg,
-                  child: TabBar(
-                    controller: _tabs,
-                    isScrollable: true,
-                    tabAlignment: TabAlignment.start,
-                    labelColor: AppTheme.neon,
-                    unselectedLabelColor: AppTheme.mutedText,
-                    indicatorColor: AppTheme.neon,
-                    indicatorSize: TabBarIndicatorSize.tab,
-                    indicatorWeight: 2,
-                    dividerHeight: 0,
-                    dividerColor: Colors.transparent,
-                    labelStyle: GoogleFonts.onest(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                    ),
-                    unselectedLabelStyle: GoogleFonts.onest(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                    ),
-                    labelPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    tabs: _visibleTabs.map(_tabLabel).toList(),
-                  ),
+                // Up to 6 tabs: scrollable bar with an accent underline.
+                AppTabBar(
+                  controller: _tabs,
+                  tabs: _visibleTabs.map(_tabLabel).toList(),
                 ),
               Expanded(
                 child: _visibleTabs.length == 1 || _tabs == null
@@ -234,17 +221,17 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen>
   Tab _tabLabel(_ProjectDetailTab tab) {
     switch (tab) {
       case _ProjectDetailTab.overview:
-        return const Tab(height: 40, text: 'Тойм');
+        return const Tab(height: 48, text: 'Тойм');
       case _ProjectDetailTab.employees:
-        return const Tab(height: 40, text: 'Ажилтнууд');
+        return const Tab(height: 48, text: 'Ажилтнууд');
       case _ProjectDetailTab.schedule:
-        return const Tab(height: 40, text: 'Хуваарь');
+        return const Tab(height: 48, text: 'Хуваарь');
       case _ProjectDetailTab.equipment:
-        return const Tab(height: 40, text: 'Техник');
+        return const Tab(height: 48, text: 'Техник');
       case _ProjectDetailTab.haul:
-        return const Tab(height: 40, text: 'Тээвэр');
+        return const Tab(height: 48, text: 'Тээвэр');
       case _ProjectDetailTab.info:
-        return const Tab(height: 40, text: 'Мэдээлэл');
+        return const Tab(height: 48, text: 'Мэдээлэл');
     }
   }
 
@@ -338,199 +325,152 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen>
     final totalTrips = avg > 0 && contracted > 0 ? (contracted / avg).ceil() : null;
 
     return ListView(
-      padding: kOpsListPadding,
+      padding: kOpsListPadding.copyWith(top: 16),
       children: [
-        OpsMetric(
-          dense: true,
-          label: 'Гүйцэтгэл',
-          value:
-              '${percent.toStringAsFixed(1)}% · ${formatTonnes(measured)} / ${formatTonnes(project.contractedVolume)}',
-        ),
-        if (combined) ...[
-          const SizedBox(height: kOpsListSeparator),
-          OpsMetric(
-            dense: true,
-            label: 'Уртын гүйцэтгэл',
-            value:
-                '${contracted > 0 ? ((longLoaded / contracted) * 100).toStringAsFixed(1) : '0.0'}% · ${formatTonnes(longLoaded)} / ${formatTonnes(project.contractedVolume)}',
+        // The one thing that matters most: progress, in the tint box.
+        Container(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 18),
+          decoration: BoxDecoration(
+            color: AppTheme.tint,
+            borderRadius: BorderRadius.circular(20),
           ),
-        ],
-        const SizedBox(height: kOpsListSeparator),
-        Row(
-          children: [
-            Expanded(
-              child: OpsMetric(
-                dense: true,
-                label: 'Нийт төсөв',
-                value: formatMoney(project.totalBudget),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Гүйцэтгэл',
+                style: GoogleFonts.onest(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  color: AppTheme.text,
+                ),
               ),
-            ),
-            const SizedBox(width: kOpsListSeparator),
-            Expanded(
-              child: OpsMetric(
-                dense: true,
-                label: 'Нийт км',
-                value: formatKm(project.totalKm),
+              Text(
+                '${percent.toStringAsFixed(1)}%',
+                style: GoogleFonts.onest(
+                  fontSize: 36,
+                  fontWeight: FontWeight.w800,
+                  color: AppTheme.text,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
               ),
-            ),
-          ],
-        ),
-        const SizedBox(height: kOpsListSeparator),
-        Row(
-          children: [
-            Expanded(
-              child: OpsMetric(dense: true, label: 'Ачсан', value: formatTonnes(loaded)),
-            ),
-            const SizedBox(width: kOpsListSeparator),
-            Expanded(
-              child: OpsMetric(
-                dense: true,
-                label: 'Буулгасан',
-                value: formatTonnes(unloaded),
+              Text(
+                '${formatTonnes(measured)} / ${formatTonnes(project.contractedVolume)}',
+                style: GoogleFonts.onest(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                  color: AppTheme.text,
+                ),
               ),
-            ),
-          ],
+              if (combined) ...[
+                const SizedBox(height: 10),
+                Text(
+                  'Уртын гүйцэтгэл',
+                  style: GoogleFonts.onest(fontSize: 14, color: AppTheme.muted),
+                ),
+                Text(
+                  '${contracted > 0 ? ((longLoaded / contracted) * 100).toStringAsFixed(1) : '0.0'}% · ${formatTonnes(longLoaded)} / ${formatTonnes(project.contractedVolume)}',
+                  style: GoogleFonts.onest(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                    color: AppTheme.text,
+                  ),
+                ),
+              ],
+            ],
+          ),
         ),
-        const SizedBox(height: kOpsListSeparator),
-        Row(
-          children: [
-            Expanded(child: OpsMetric(dense: true, label: 'Рейс', value: '$trips')),
-            const SizedBox(width: kOpsListSeparator),
-            Expanded(child: OpsMetric(dense: true, label: 'Нээлттэй', value: '$open')),
-          ],
-        ),
+        const SizedBox(height: 8),
+        OpsInfoRow(label: 'Нийт төсөв', value: formatMoney(project.totalBudget)),
+        OpsInfoRow(label: 'Нийт км', value: formatKm(project.totalKm)),
+        OpsInfoRow(label: 'Ачсан', value: formatTonnes(loaded)),
+        OpsInfoRow(label: 'Буулгасан', value: formatTonnes(unloaded)),
+        OpsInfoRow(label: 'Рейс', value: '$trips'),
+        OpsInfoRow(label: 'Нээлттэй', value: '$open'),
         if (combined) ...[
-          const SizedBox(height: kOpsListSeparator),
-          OpsMetric(
-            dense: true,
+          OpsInfoRow(
             label: 'Хоосон чингэлэг',
             value: 'Одоо $emptyNow · өнөөдөр $emptyToday · нийт $emptyTotal',
           ),
-          const SizedBox(height: kOpsListSeparator),
-          OpsMetric(
-            dense: true,
+          OpsInfoRow(
             label: 'Ачсан рейс',
             value: 'Одоо $loadedNow · өнөөдөр $loadedToday · нийт $loadedTotal',
           ),
-          const SizedBox(height: kOpsListSeparator),
-          OpsMetric(
-            dense: true,
+          OpsInfoRow(
             label: 'Буулгасан рейс',
             value: 'Өнөөдөр $unloadedToday · нийт $unloadedTotal',
           ),
         ],
-        const SizedBox(height: kOpsListSeparator),
         if (combined)
-          OpsMetric(
-            dense: true,
+          OpsInfoRow(
             label: 'Урт / Богино ачсан',
             value: '${formatTonnes(longLoaded)} / ${formatTonnes(shortLoaded)}',
           )
         else
-          OpsMetric(
-            dense: true,
+          OpsInfoRow(
             label: 'Үндсэн / Туслан / Түншлэл ачсан',
             value:
                 '${formatTonnes(ownLoaded((r) => r.equipmentType != 'SUBC' && r.equipmentType != 'TUNJ'))} / ${formatTonnes(ownLoaded((r) => r.equipmentType == 'SUBC'))} / ${formatTonnes(ownLoaded((r) => r.equipmentType == 'TUNJ'))}',
           ),
-        if (combined) ...[
-          const SizedBox(height: kOpsListSeparator),
-          OpsMetric(
-            dense: true,
+        if (combined)
+          OpsInfoRow(
             label: 'Урт / Богино буулгасан',
             value: '${formatTonnes(longUnloaded)} / ${formatTonnes(shortUnloaded)}',
-          ),
-        ] else ...[
-          const SizedBox(height: kOpsListSeparator),
-          OpsMetric(
-            dense: true,
+          )
+        else
+          OpsInfoRow(
             label: 'Үндсэн / Туслан / Түншлэл буулгасан',
             value:
                 '${formatTonnes(ownUnloaded((r) => r.equipmentType != 'SUBC' && r.equipmentType != 'TUNJ'))} / ${formatTonnes(ownUnloaded((r) => r.equipmentType == 'SUBC'))} / ${formatTonnes(ownUnloaded((r) => r.equipmentType == 'TUNJ'))}',
           ),
-        ],
-        if (totalTrips != null) ...[
-          const SizedBox(height: kOpsListSeparator),
-          OpsMetric(
-            dense: true,
+        if (totalTrips != null)
+          OpsInfoRow(
             label: 'Рейс үлдсэн',
             value: '$remainingTrips / $totalTrips · дундаж ${formatTonnes(avg)}',
           ),
-        ],
       ],
     );
   }
 
   Widget _projectInfoTab(OpsProject project) {
     return ListView(
-      padding: kOpsListPadding,
+      padding: kOpsListPadding.copyWith(top: 16),
       children: [
         Text(
           '${project.contractNo} · ${project.name}',
-          style: opsListTitleStyle().copyWith(fontSize: 15),
+          style: GoogleFonts.onest(
+            fontSize: 19,
+            fontWeight: FontWeight.w800,
+            color: AppTheme.text,
+          ),
         ),
-        const SizedBox(height: kOpsListSeparator),
+        const SizedBox(height: 8),
         TypeBadge(type: project.type),
-        const SizedBox(height: kOpsListSeparator),
-        OpsMetric(
-          dense: true,
+        const SizedBox(height: 4),
+        OpsInfoRow(
           label: 'Хугацаа',
           value: '${formatYmd(project.startDate)} – ${formatYmd(project.endDate)}',
         ),
-        const SizedBox(height: kOpsListSeparator),
-        OpsMetric(
-          dense: true,
+        OpsInfoRow(
           label: 'Тендер / Гэрээт',
           value: '${project.tenderNo ?? '—'} · ${formatTonnes(project.contractedVolume)}',
         ),
-        const SizedBox(height: kOpsListSeparator),
-        Row(
-          children: [
-            Expanded(
-              child: OpsMetric(
-                dense: true,
-                label: 'Дундаж рейс',
-                value: formatTonnes(project.averageTripVolume),
-              ),
-            ),
-            const SizedBox(width: kOpsListSeparator),
-            Expanded(
-              child: OpsMetric(
-                dense: true,
-                label: 'Нийт төсөв',
-                value: formatMoney(project.totalBudget),
-              ),
-            ),
-          ],
+        OpsInfoRow(
+          label: 'Дундаж рейс',
+          value: formatTonnes(project.averageTripVolume),
         ),
-        const SizedBox(height: kOpsListSeparator),
-        Row(
-          children: [
-            Expanded(
-              child: OpsMetric(
-                dense: true,
-                label: 'Нийт км',
-                value: formatKm(project.totalKm),
-              ),
-            ),
-            const SizedBox(width: kOpsListSeparator),
-            Expanded(
-              child: OpsMetric(
-                dense: true,
-                label: 'Техник / Ажилтан',
-                value: '${project.count.equipmentPool} / ${project.count.employees}',
-              ),
-            ),
-          ],
+        OpsInfoRow(label: 'Нийт төсөв', value: formatMoney(project.totalBudget)),
+        OpsInfoRow(label: 'Нийт км', value: formatKm(project.totalKm)),
+        OpsInfoRow(
+          label: 'Техник / Ажилтан',
+          value: '${project.count.equipmentPool} / ${project.count.employees}',
         ),
-        if (project.description != null && project.description!.trim().isNotEmpty) ...[
-          const SizedBox(height: kOpsListSeparator),
-          OpsMetric(
-            dense: true,
+        if (project.description != null && project.description!.trim().isNotEmpty)
+          OpsInfoRow(
             label: 'Тайлбар',
             value: project.description!.trim(),
+            stacked: true,
           ),
-        ],
       ],
     );
   }
@@ -599,7 +539,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen>
               Text(
                 scheduleStatusLabel(row.status),
                 style: opsListMetaStyle(fontWeight: FontWeight.w700).copyWith(
-                  color: AppTheme.neon,
+                  color: AppTheme.text,
                 ),
               ),
             ],
@@ -662,70 +602,43 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen>
       child: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
             child: TextField(
               controller: _haulPlateSearch,
               textCapitalization: TextCapitalization.characters,
               onChanged: (_) => setState(() {}),
-              style: GoogleFonts.onest(
-                fontWeight: FontWeight.w700,
-                color: AppTheme.darkText,
-              ),
-              decoration: InputDecoration(
-                hintText: 'Улсын дугаар хайх…',
-                hintStyle: GoogleFonts.onest(color: AppTheme.mutedText),
-                prefixIcon: Icon(Icons.search, size: 20, color: AppTheme.mutedText),
+              style: appInputTextStyle,
+              decoration: appInputDecoration(
+                hint: 'Улсын дугаар хайх…',
+                prefixIcon: const Icon(Icons.search, size: 22),
                 suffixIcon: _haulPlateSearch.text.isEmpty
                     ? null
                     : IconButton(
-                        icon: Icon(Icons.clear, size: 18, color: AppTheme.mutedText),
+                        icon: const Icon(Icons.clear, size: 20),
                         onPressed: () {
                           _haulPlateSearch.clear();
                           setState(() {});
                         },
                       ),
-                filled: true,
-                fillColor: AppTheme.cardBg,
-                contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: AppTheme.borderColor),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: AppTheme.borderColor),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: AppTheme.neon, width: 1.5),
-                ),
               ),
             ),
           ),
-          Material(
-            color: AppTheme.cardBg,
-            child: TabBar(
-              labelColor: AppTheme.neon,
-              unselectedLabelColor: AppTheme.mutedText,
-              indicatorColor: AppTheme.neon,
-              indicatorSize: TabBarIndicatorSize.tab,
-              indicatorWeight: 2,
-              dividerHeight: 0,
-              dividerColor: Colors.transparent,
-              labelStyle: GoogleFonts.onest(
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-              ),
-              unselectedLabelStyle: GoogleFonts.onest(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-              ),
-              labelPadding: const EdgeInsets.symmetric(vertical: 4),
-              tabs: const [
-                Tab(height: 40, text: 'Бүртгэл'),
-                Tab(height: 40, text: 'Түүх'),
-              ],
-            ),
+          // 2 tabs: segmented control on the same tab controller.
+          Builder(
+            builder: (context) {
+              final controller = DefaultTabController.of(context);
+              return Padding(
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
+                child: AnimatedBuilder(
+                  animation: controller,
+                  builder: (context, _) => SegmentedTabs<int>(
+                    segments: const [(0, 'Бүртгэл'), (1, 'Түүх')],
+                    selected: controller.index,
+                    onChanged: (i) => controller.animateTo(i),
+                  ),
+                ),
+              );
+            },
           ),
           Expanded(
             child: TabBarView(
@@ -799,10 +712,10 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen>
                   TypeBadge(type: row.kind),
                 ],
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 10),
               Wrap(
-                spacing: 6,
-                runSpacing: 4,
+                spacing: 8,
+                runSpacing: 8,
                 children: [
                   if (idle && emptyStep)
                     FilledButton(
@@ -868,7 +781,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen>
                   Text(
                     haulStatusLabel(row.status),
                     style: opsListMetaStyle(fontWeight: FontWeight.w800).copyWith(
-                      color: AppTheme.neon,
+                      color: AppTheme.text,
                     ),
                   ),
                 ],

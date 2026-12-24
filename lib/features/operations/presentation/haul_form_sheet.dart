@@ -3,6 +3,8 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:skyradio/color/color.dart';
 import 'package:skyradio/utils/api_error_message.dart';
+import 'package:skyradio/widgets/form_fields.dart';
+import 'package:skyradio/widgets/main_button.dart';
 
 import '../data/operations_models.dart';
 import '../data/operations_repository.dart';
@@ -20,9 +22,9 @@ Future<bool> showHaulFormSheet({
   final result = await showModalBottomSheet<bool>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: AppTheme.cardBg,
+    backgroundColor: AppTheme.card,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
     ),
     builder: (_) => _HaulFormSheet(
       projectId: projectId,
@@ -295,14 +297,10 @@ class _HaulFormSheetState extends State<_HaulFormSheet> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
+        FieldLabel(
           parts.length > 1
               ? 'Чингэлэгийн дугаар (${parts.length})'
               : 'Чингэлэгийн дугаар',
-          style: GoogleFonts.onest(
-            fontWeight: FontWeight.w700,
-            color: AppTheme.mutedText,
-          ),
         ),
         const SizedBox(height: 8),
         ...parts.asMap().entries.map(
@@ -312,12 +310,13 @@ class _HaulFormSheetState extends State<_HaulFormSheet> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 SizedBox(
-                  width: 22,
+                  width: 26,
                   child: Text(
                     '${entry.key + 1}.',
                     style: GoogleFonts.onest(
+                      fontSize: 16,
                       fontWeight: FontWeight.w700,
-                      color: AppTheme.mutedText,
+                      color: AppTheme.muted,
                     ),
                   ),
                 ),
@@ -325,8 +324,9 @@ class _HaulFormSheetState extends State<_HaulFormSheet> {
                   child: Text(
                     entry.value,
                     style: GoogleFonts.onest(
+                      fontSize: 16,
                       fontWeight: FontWeight.w800,
-                      color: AppTheme.darkText,
+                      color: AppTheme.text,
                     ),
                   ),
                 ),
@@ -338,7 +338,7 @@ class _HaulFormSheetState extends State<_HaulFormSheet> {
           isUnload
               ? 'Энэ рейсийн чингэлэг — зөвхөн харах.'
               : 'Өмнөх алхамд оруулсан — дахин оруулах шаардлагагүй.',
-          style: GoogleFonts.onest(fontSize: 12, color: AppTheme.mutedText),
+          style: GoogleFonts.onest(fontSize: 14, color: AppTheme.muted),
         ),
       ],
     );
@@ -348,14 +348,8 @@ class _HaulFormSheetState extends State<_HaulFormSheet> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          'Чингэлэгийн дугаар',
-          style: GoogleFonts.onest(
-            fontWeight: FontWeight.w700,
-            color: AppTheme.mutedText,
-          ),
-        ),
-        const SizedBox(height: 8),
+        const FieldLabel('Чингэлэгийн дугаар'),
+        const SizedBox(height: 6),
         for (var i = 0; i < _containerNos.length; i++) ...[
           if (i > 0) const SizedBox(height: 8),
           Row(
@@ -365,43 +359,22 @@ class _HaulFormSheetState extends State<_HaulFormSheet> {
                 child: TextField(
                   controller: _containerNos[i],
                   enabled: !_saving,
-                  decoration: const InputDecoration(
-                    labelText: 'Чингэлэгийн дугаар',
-                    border: OutlineInputBorder(),
+                  style: appInputTextStyle,
+                  decoration: appInputDecoration(
+                    hint: 'Чингэлэгийн дугаар',
                   ),
                 ),
               ),
               if (_containerNos.length > 1) ...[
                 const SizedBox(width: 8),
                 Padding(
-                  padding: const EdgeInsets.only(top: 4),
-                  child: Tooltip(
-                    message: 'Чингэлэгийн дугаар хасах',
-                    child: Material(
-                      color: Colors.transparent,
-                      child: InkWell(
-                        onTap: _saving ? null : () => _removeContainerNo(i),
-                        borderRadius: BorderRadius.circular(12),
-                        child: Ink(
-                          width: 48,
-                          height: 48,
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFED085B).withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: const Color(0xFFED085B).withValues(alpha: 0.35),
-                            ),
-                          ),
-                          child: Icon(
-                            Icons.delete_rounded,
-                            color: _saving
-                                ? const Color(0xFFED085B).withValues(alpha: 0.4)
-                                : const Color(0xFFED085B),
-                            size: 22,
-                          ),
-                        ),
-                      ),
-                    ),
+                  padding: const EdgeInsets.only(top: 2),
+                  child: IconButton(
+                    tooltip: 'Чингэлэгийн дугаар хасах',
+                    onPressed: _saving ? null : () => _removeContainerNo(i),
+                    constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                    color: AppTheme.danger,
+                    icon: const Icon(Icons.delete_outline_rounded, size: 24),
                   ),
                 ),
               ],
@@ -411,15 +384,19 @@ class _HaulFormSheetState extends State<_HaulFormSheet> {
         const SizedBox(height: 8),
         Align(
           alignment: Alignment.centerLeft,
-          child: OutlinedButton.icon(
+          child: TextButton.icon(
+            style: TextButton.styleFrom(
+              foregroundColor: AppTheme.accent,
+              minimumSize: const Size(0, 44),
+            ),
             onPressed:
                 _saving || _containerNos.length >= _kHaulContainerNoMax
                     ? null
                     : _addContainerNo,
-            icon: const Icon(Icons.add, size: 18),
+            icon: const Icon(Icons.add, size: 20),
             label: Text(
               'Чингэлэг нэмэх',
-              style: GoogleFonts.onest(fontWeight: FontWeight.w700),
+              style: GoogleFonts.onest(fontSize: 15, fontWeight: FontWeight.w700),
             ),
           ),
         ),
@@ -427,159 +404,207 @@ class _HaulFormSheetState extends State<_HaulFormSheet> {
     );
   }
 
+  Future<void> _pickDate() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _date,
+      firstDate: DateTime(2020),
+      lastDate: DateTime.now().add(const Duration(days: 365)),
+    );
+    if (picked != null) setState(() => _date = picked);
+  }
+
   @override
   Widget build(BuildContext context) {
     final bottom = MediaQuery.of(context).viewInsets.bottom;
+    const gap = SizedBox(height: 16);
     return Padding(
-      padding: EdgeInsets.fromLTRB(16, 12, 16, 16 + bottom),
-      child: SingleChildScrollView(
+      padding: EdgeInsets.only(bottom: bottom),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * 0.92,
+        ),
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              _title,
-              textAlign: TextAlign.center,
-              style: GoogleFonts.onest(
-                fontSize: 16,
-                fontWeight: FontWeight.w800,
-                color: AppTheme.neon,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              '${widget.vehicle.plateNumber} · ${equipmentKindLabel(widget.vehicle.kind)}',
-              textAlign: TextAlign.center,
-              style: GoogleFonts.onest(
-                fontWeight: FontWeight.w700,
-                color: AppTheme.mutedText,
-              ),
-            ),
-            const SizedBox(height: 14),
-            DropdownButtonFormField<String>(
-              value:
-                  widget.employees.any((e) => e.employeeId == _driverId)
-                      ? _driverId
-                      : null,
-              isExpanded: true,
-              decoration: InputDecoration(
-                labelText: _driverOptional ? 'Жолооч' : 'Жолооч *',
-                border: const OutlineInputBorder(),
-              ),
-              items: [
-                for (final row in widget.employees)
-                  DropdownMenuItem(
-                    value: row.employeeId,
-                    child: Text(
-                      row.code == null ? row.name : '${row.name} (${row.code})',
-                    ),
-                  ),
-              ],
-              onChanged: (value) => setState(() => _driverId = value),
-            ),
             const SizedBox(height: 10),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(
-                widget.mode == HaulFormMode.unload
-                    ? 'Буулгасан огноо'
-                    : widget.mode == HaulFormMode.empty
-                    ? 'Хоосон чингэлэг ачсан огноо'
-                    : 'Ачсан огноо',
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: AppTheme.controlBorder,
+                  borderRadius: BorderRadius.circular(99),
+                ),
               ),
-              subtitle: Text(_ymd(_date)),
-              trailing: const Icon(Icons.calendar_today_outlined),
-              onTap: () async {
-                final picked = await showDatePicker(
-                  context: context,
-                  initialDate: _date,
-                  firstDate: DateTime(2020),
-                  lastDate: DateTime.now().add(const Duration(days: 365)),
-                );
-                if (picked != null) setState(() => _date = picked);
-              },
             ),
-            if (widget.mode != HaulFormMode.empty) ...[
-              TextField(
-                controller: _volume,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: InputDecoration(
-                  labelText:
-                      widget.mode == HaulFormMode.unload
-                          ? 'Буулгасан хэмжээ (тн) *'
-                          : 'Ачсан хэмжээ (тн) *',
-                  border: const OutlineInputBorder(),
+            Flexible(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(20, 14, 20, 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      _title,
+                      textAlign: TextAlign.center,
+                      style: GoogleFonts.onest(
+                        fontSize: 19,
+                        fontWeight: FontWeight.w800,
+                        color: AppTheme.text,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '${widget.vehicle.plateNumber} · ${equipmentKindLabel(widget.vehicle.kind)}',
+                      textAlign: TextAlign.center,
+                      style: GoogleFonts.onest(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: AppTheme.muted,
+                      ),
+                    ),
+                    gap,
+                    LabeledField(
+                      label: _driverOptional ? 'Жолооч' : 'Жолооч *',
+                      child: AppDropdown<String>(
+                        value:
+                            widget.employees.any((e) => e.employeeId == _driverId)
+                                ? _driverId
+                                : null,
+                        hint: '',
+                        items: [
+                          for (final row in widget.employees)
+                            DropdownMenuItem(
+                              value: row.employeeId,
+                              child: Text(
+                                row.code == null
+                                    ? row.name
+                                    : '${row.name} (${row.code})',
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                        ],
+                        onChanged: (value) => setState(() => _driverId = value),
+                      ),
+                    ),
+                    gap,
+                    PickerField(
+                      label: widget.mode == HaulFormMode.unload
+                          ? 'Буулгасан огноо'
+                          : widget.mode == HaulFormMode.empty
+                          ? 'Хоосон чингэлэг ачсан огноо'
+                          : 'Ачсан огноо',
+                      value: _ymd(_date),
+                      hint: '',
+                      icon: Icons.calendar_today_outlined,
+                      onTap: _pickDate,
+                    ),
+                    gap,
+                    if (widget.mode != HaulFormMode.empty) ...[
+                      LabeledField(
+                        label: widget.mode == HaulFormMode.unload
+                            ? 'Буулгасан хэмжээ (тн) *'
+                            : 'Ачсан хэмжээ (тн) *',
+                        child: BigNumberField(
+                          controller: _volume,
+                          hint: '0',
+                          unit: 'тн',
+                        ),
+                      ),
+                      gap,
+                    ],
+                    if (widget.mode == HaulFormMode.unload) ...[
+                      if (_tripContainerNo != null) ...[
+                        _containerNosReadOnly(),
+                        gap,
+                      ],
+                    ] else if (widget.mode == HaulFormMode.empty) ...[
+                      _containerNosSection(),
+                      gap,
+                    ] else ...[
+                      _containerLocked
+                          ? _containerNosReadOnly()
+                          : _containerNosSection(),
+                      gap,
+                    ],
+                    if (widget.mode == HaulFormMode.load) ...[
+                      _field('Гэрээний дугаар', _contractNo),
+                      gap,
+                    ],
+                    if (_isLong &&
+                        widget.mode != HaulFormMode.unload &&
+                        !_containerLocked) ...[
+                      _field('Хоосон жин (кг)', _tare, number: true),
+                      gap,
+                    ],
+                    if (_isLong && widget.mode == HaulFormMode.load) ...[
+                      _field(
+                        'Чингэлэгтийн нийт жин (кг)',
+                        _containerWeight,
+                        number: true,
+                      ),
+                      gap,
+                    ],
+                    if (widget.mode == HaulFormMode.unload)
+                      _field('Тайлбар', _notes, maxLines: 3),
+                    if (_error != null) ...[
+                      const SizedBox(height: 12),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Icon(
+                            Icons.error_outline_rounded,
+                            size: 20,
+                            color: AppTheme.danger,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              _error!,
+                              style: GoogleFonts.onest(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                                color: AppTheme.danger,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ],
                 ),
               ),
-              const SizedBox(height: 10),
-            ],
-            if (widget.mode == HaulFormMode.unload) ...[
-              if (_tripContainerNo != null) ...[
-                _containerNosReadOnly(),
-                const SizedBox(height: 10),
-              ],
-            ] else if (widget.mode == HaulFormMode.empty) ...[
-              _containerNosSection(),
-              const SizedBox(height: 10),
-            ] else ...[
-              _containerLocked
-                  ? _containerNosReadOnly()
-                  : _containerNosSection(),
-              const SizedBox(height: 10),
-            ],
-            if (widget.mode == HaulFormMode.load) ...[
-              TextField(
-                controller: _contractNo,
-                decoration: const InputDecoration(
-                  labelText: 'Гэрээний дугаар',
-                  border: OutlineInputBorder(),
-                ),
+            ),
+            // Main button fixed under the form.
+            BottomActionBar(
+              child: MainButton(
+                label: _saving ? 'Хадгалж байна…' : _title,
+                onPressed: _saving ? null : _submit,
               ),
-              const SizedBox(height: 10),
-            ],
-            if (_isLong &&
-                widget.mode != HaulFormMode.unload &&
-                !_containerLocked) ...[
-              TextField(
-                controller: _tare,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(
-                  labelText: 'Хоосон жин (кг)',
-                  border: OutlineInputBorder(),
-                ),
-              ),
-              const SizedBox(height: 10),
-            ],
-            if (_isLong && widget.mode == HaulFormMode.load) ...[
-              TextField(
-                controller: _containerWeight,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(
-                  labelText: 'Чингэлэгтийн нийт жин (кг)',
-                  border: OutlineInputBorder(),
-                ),
-              ),
-              const SizedBox(height: 10),
-            ],
-            if (widget.mode == HaulFormMode.unload)
-              TextField(
-                controller: _notes,
-                maxLines: 3,
-                decoration: const InputDecoration(
-                  labelText: 'Тайлбар',
-                  border: OutlineInputBorder(),
-                ),
-              ),
-            if (_error != null) ...[
-              const SizedBox(height: 8),
-              Text(_error!, style: const TextStyle(color: Colors.redAccent)),
-            ],
-            const SizedBox(height: 12),
-            FilledButton(
-              onPressed: _saving ? null : _submit,
-              child: Text(_saving ? 'Хадгалж байна…' : _title),
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _field(
+    String label,
+    TextEditingController ctrl, {
+    bool number = false,
+    int maxLines = 1,
+  }) {
+    return LabeledField(
+      label: label,
+      child: TextField(
+        controller: ctrl,
+        maxLines: maxLines,
+        keyboardType: number
+            ? const TextInputType.numberWithOptions(decimal: true)
+            : null,
+        style: appInputTextStyle,
+        decoration: appInputDecoration(),
       ),
     );
   }

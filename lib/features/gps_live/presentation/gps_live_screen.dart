@@ -7,6 +7,10 @@ import 'package:latlong2/latlong.dart';
 import 'package:skyradio/color/color.dart';
 import 'package:skyradio/services/api_client.dart';
 import 'package:skyradio/services/realtime_socket.dart';
+import 'package:skyradio/widgets/empty_state.dart';
+import 'package:skyradio/widgets/form_fields.dart';
+import 'package:skyradio/widgets/hero_header.dart';
+import 'package:skyradio/widgets/main_button.dart';
 import 'package:skyradio/widgets/screen_header.dart';
 
 import '../data/gps_live_models.dart';
@@ -171,9 +175,9 @@ class _GpsLiveScreenState extends State<GpsLiveScreen> {
     final selected = await showModalBottomSheet<GpsLiveVehicle>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppTheme.cardBg,
+      backgroundColor: AppTheme.card,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       builder:
           (context) => _VehicleListSheet(
@@ -199,7 +203,11 @@ class _GpsLiveScreenState extends State<GpsLiveScreen> {
           child: Column(
             children: [
               ScreenHeader(title: 'GPS', showBack: widget.showBack),
-              const Expanded(child: Center(child: CircularProgressIndicator())),
+              Expanded(
+                child: Center(
+                  child: CircularProgressIndicator(color: AppTheme.accent),
+                ),
+              ),
             ],
           ),
         ),
@@ -213,19 +221,12 @@ class _GpsLiveScreenState extends State<GpsLiveScreen> {
           child: Column(
             children: [
               ScreenHeader(title: 'GPS', showBack: widget.showBack),
-              Expanded(
+              const Expanded(
                 child: Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Text(
-                      'GPS байршил харах эрх олгогдоогүй байна.\nАдмин Roles → Mobile permissions-оос «GPS байршил»-ыг тохируулна уу.',
-                      textAlign: TextAlign.center,
-                      style: GoogleFonts.onest(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: AppTheme.mutedText,
-                      ),
-                    ),
+                  child: EmptyState(
+                    icon: Icons.lock_outline_rounded,
+                    title:
+                        'GPS байршил харах эрх олгогдоогүй байна.\nАдмин Roles → Mobile permissions-оос «GPS байршил»-ыг тохируулна уу.',
                   ),
                 ),
               ),
@@ -244,28 +245,22 @@ class _GpsLiveScreenState extends State<GpsLiveScreen> {
             ScreenHeader(
               title: 'GPS',
               showBack: widget.showBack,
-              trailing: IconButton(
+              trailing: HeroCircleButton(
+                icon: Icons.refresh_rounded,
                 tooltip: 'Шинэчлэх',
                 onPressed: () => _load(initial: true),
-                icon: const Icon(Icons.refresh_rounded, color: Colors.white),
               ),
             ),
             if (_error != null)
-              _banner(
-                _error!,
-                color: const Color(0xFFB42318),
-                bg: const Color(0x1AB42318),
-              )
+              _banner(_error!, icon: Icons.error_outline_rounded, error: true)
             else if (!_loading)
               _banner(
                 _vehicles.isEmpty
                     ? 'GPS холболт байхгүй. Эхлээд төхөөрөмж синк хийгээд техниктэй холбоно.'
                     : 'GPS live · ${_vehicles.length} техник',
-                color: _vehicles.isEmpty ? AppTheme.mutedText : AppTheme.ok,
-                bg:
-                    _vehicles.isEmpty
-                        ? AppTheme.borderColor.withValues(alpha: 0.35)
-                        : AppTheme.segmentBg,
+                icon: _vehicles.isEmpty
+                    ? Icons.gps_off_rounded
+                    : Icons.gps_fixed_rounded,
               ),
             _statusRow(),
             Expanded(
@@ -288,7 +283,9 @@ class _GpsLiveScreenState extends State<GpsLiveScreen> {
                     ],
                   ),
                   if (_loading)
-                    const Center(child: CircularProgressIndicator()),
+                    Center(
+                      child: CircularProgressIndicator(color: AppTheme.accent),
+                    ),
                   Positioned(
                     right: 12,
                     top: 12,
@@ -315,32 +312,19 @@ class _GpsLiveScreenState extends State<GpsLiveScreen> {
                     ),
                   ),
                   Positioned(
-                    left: 12,
-                    right: 12,
-                    bottom: 16,
+                    left: 16,
+                    right: 16,
+                    bottom: 16 + MediaQuery.paddingOf(context).bottom,
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         if (_selected != null) _selectedCard(_selected!),
                         const SizedBox(height: 8),
-                        SizedBox(
-                          width: double.infinity,
-                          child: FilledButton.icon(
-                            onPressed:
-                                _vehicles.isEmpty ? null : _openVehicleList,
-                            style: FilledButton.styleFrom(
-                              backgroundColor: AppTheme.neon,
-                              foregroundColor: AppTheme.onNeon,
-                              padding: const EdgeInsets.symmetric(vertical: 12),
-                            ),
-                            icon: const Icon(Icons.list_alt_rounded, size: 18),
-                            label: Text(
-                              'Төхөөрөмж (${_vehicles.length})',
-                              style: GoogleFonts.onest(
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                          ),
+                        MainButton(
+                          label: 'Төхөөрөмж (${_vehicles.length})',
+                          icon: Icons.list_alt_rounded,
+                          onPressed:
+                              _vehicles.isEmpty ? null : _openVehicleList,
                         ),
                       ],
                     ),
@@ -368,7 +352,7 @@ class _GpsLiveScreenState extends State<GpsLiveScreen> {
                 angle: (vehicle.position?.heading ?? 0) * 3.1415926535 / 180,
                 child: Icon(
                   Icons.navigation_rounded,
-                  color: _statusColor(vehicle.status),
+                  color: gpsStatusColor(vehicle.status),
                   size: vehicle.equipmentId == _selectedId ? 34 : 28,
                 ),
               ),
@@ -380,47 +364,28 @@ class _GpsLiveScreenState extends State<GpsLiveScreen> {
   Widget _statusRow() {
     final cards = [
       ('Нийт', _vehicles.length, AppTheme.ok),
-      (
-        gpsStatusLabel(GpsLiveStatus.moving),
-        _count(GpsLiveStatus.moving),
-        AppTheme.gpsMoving,
-      ),
-      (
-        gpsStatusLabel(GpsLiveStatus.idle),
-        _count(GpsLiveStatus.idle),
-        const Color(0xFFF59E0B),
-      ),
-      (
-        gpsStatusLabel(GpsLiveStatus.alarm),
-        _count(GpsLiveStatus.alarm),
-        const Color(0xFFEF4444),
-      ),
-      (
-        gpsStatusLabel(GpsLiveStatus.offline),
-        _count(GpsLiveStatus.offline),
-        AppTheme.mutedText,
-      ),
+      for (final st in GpsLiveStatus.values)
+        (gpsStatusLabel(st), _count(st), gpsStatusColor(st)),
     ];
     return SizedBox(
-      height: 54,
+      height: 60,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.fromLTRB(12, 6, 12, 8),
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
         itemCount: cards.length,
         separatorBuilder: (_, _) => const SizedBox(width: 8),
         itemBuilder: (_, i) {
           final card = cards[i];
           return Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 14),
             decoration: BoxDecoration(
-              color: AppTheme.cardBg,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppTheme.borderColor),
+              color: AppTheme.segmentBg,
+              borderRadius: BorderRadius.circular(14),
             ),
             child: Row(
               children: [
                 // Status colour as a dot; the number stays text colour so
-                // it is readable on dark cards too.
+                // it is readable on dark too.
                 Container(
                   width: 10,
                   height: 10,
@@ -429,22 +394,23 @@ class _GpsLiveScreenState extends State<GpsLiveScreen> {
                     shape: BoxShape.circle,
                   ),
                 ),
-                const SizedBox(width: 6),
+                const SizedBox(width: 8),
                 Text(
                   '${card.$2}',
                   style: GoogleFonts.onest(
                     fontWeight: FontWeight.w800,
                     color: AppTheme.text,
-                    fontSize: 16,
+                    fontSize: 17,
+                    fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
                 const SizedBox(width: 6),
                 Text(
                   card.$1,
                   style: GoogleFonts.onest(
-                    fontSize: 11,
+                    fontSize: 14,
                     fontWeight: FontWeight.w600,
-                    color: AppTheme.mutedText,
+                    color: AppTheme.muted,
                   ),
                 ),
               ],
@@ -458,25 +424,27 @@ class _GpsLiveScreenState extends State<GpsLiveScreen> {
   Widget _selectedCard(GpsLiveVehicle vehicle) {
     final status = vehicle.status;
     return Material(
-      color: AppTheme.cardBg,
-      elevation: 6,
-      borderRadius: BorderRadius.circular(16),
+      color: AppTheme.card,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+        side: BorderSide(color: AppTheme.line),
+      ),
       child: InkWell(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
         onTap: () => _showDetail(vehicle),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
+          padding: const EdgeInsets.fromLTRB(16, 12, 4, 12),
           child: Row(
             children: [
               Container(
-                width: 10,
-                height: 10,
+                width: 12,
+                height: 12,
                 decoration: BoxDecoration(
-                  color: _statusColor(status),
+                  color: gpsStatusColor(status),
                   shape: BoxShape.circle,
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -486,23 +454,26 @@ class _GpsLiveScreenState extends State<GpsLiveScreen> {
                           ? vehicle.title
                           : vehicle.plateNumber,
                       style: GoogleFonts.onest(
+                        fontSize: 17,
                         fontWeight: FontWeight.w800,
-                        color: AppTheme.darkText,
+                        color: AppTheme.text,
                       ),
                     ),
+                    const SizedBox(height: 2),
                     Text(
                       '${gpsStatusLabel(status)} · ${(vehicle.position?.speed ?? 0).round()} км/ц · ${formatGpsAgo(vehicle.lastUpdateSec)}',
                       style: GoogleFonts.onest(
-                        fontSize: 11,
-                        color: AppTheme.mutedText,
+                        fontSize: 14,
+                        color: AppTheme.muted,
                       ),
                     ),
                   ],
                 ),
               ),
               IconButton(
+                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                 onPressed: () => setState(() => _selectedId = null),
-                icon: Icon(Icons.close, color: AppTheme.mutedText, size: 18),
+                icon: Icon(Icons.close, color: AppTheme.muted, size: 22),
               ),
             ],
           ),
@@ -514,73 +485,86 @@ class _GpsLiveScreenState extends State<GpsLiveScreen> {
   void _showDetail(GpsLiveVehicle vehicle) {
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: AppTheme.cardBg,
+      isScrollControlled: true,
+      backgroundColor: AppTheme.card,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       builder: (context) {
         final pos = vehicle.position;
         return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  vehicle.title,
-                  style: GoogleFonts.onest(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 18,
-                    color: AppTheme.darkText,
-                  ),
-                ),
-                Text(
-                  vehicle.plateNumber,
-                  style: GoogleFonts.onest(color: AppTheme.mutedText),
-                ),
-                const SizedBox(height: 12),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    _metric('Төлөв', gpsStatusLabel(vehicle.status)),
-                    _metric('Хурд', '${(pos?.speed ?? 0).round()} км/ц'),
-                    _metric('Жолооч', vehicle.driverName),
-                    _metric(
-                      'Түлш',
-                      pos?.fuelPercent == null
-                          ? '—'
-                          : '${pos!.fuelPercent!.round()}%',
-                    ),
-                    _metric(
-                      'ACC',
-                      pos?.accOn == null
-                          ? '—'
-                          : (pos!.accOn! ? 'Ассан' : 'Унтсан'),
-                    ),
-                    _metric('Шинэчлэлт', formatGpsAgo(vehicle.lastUpdateSec)),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  vehicle.address,
-                  style: GoogleFonts.onest(
-                    color: AppTheme.darkText,
-                    height: 1.35,
-                  ),
-                ),
-                if (vehicle.isOverspeed) ...[
-                  const SizedBox(height: 10),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.sizeOf(context).height * 0.85,
+            ),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const _SheetHandle(),
+                  const SizedBox(height: 14),
                   Text(
-                    'Хурд хэтрүүлсэн: ${(pos?.speed ?? 0).round()} км/ц (хязгаар $gpsOverspeedLimitKmh)',
+                    vehicle.title,
                     style: GoogleFonts.onest(
-                      color: const Color(0xFFEF4444),
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 19,
+                      color: AppTheme.text,
                     ),
                   ),
+                  Text(
+                    vehicle.plateNumber,
+                    style: GoogleFonts.onest(fontSize: 15, color: AppTheme.muted),
+                  ),
+                  const SizedBox(height: 8),
+                  _metric('Төлөв', gpsStatusLabel(vehicle.status)),
+                  _metric('Хурд', '${(pos?.speed ?? 0).round()} км/ц'),
+                  _metric('Жолооч', vehicle.driverName),
+                  _metric(
+                    'Түлш',
+                    pos?.fuelPercent == null
+                        ? '—'
+                        : '${pos!.fuelPercent!.round()}%',
+                  ),
+                  _metric(
+                    'ACC',
+                    pos?.accOn == null
+                        ? '—'
+                        : (pos!.accOn! ? 'Ассан' : 'Унтсан'),
+                  ),
+                  _metric('Шинэчлэлт', formatGpsAgo(vehicle.lastUpdateSec)),
+                  const SizedBox(height: 12),
+                  Text(
+                    vehicle.address,
+                    style: GoogleFonts.onest(
+                      fontSize: 15,
+                      color: AppTheme.text,
+                      height: 1.4,
+                    ),
+                  ),
+                  if (vehicle.isOverspeed) ...[
+                    const SizedBox(height: 12),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(Icons.speed_rounded, color: AppTheme.danger, size: 20),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'Хурд хэтрүүлсэн: ${(pos?.speed ?? 0).round()} км/ц (хязгаар $gpsOverspeedLimitKmh)',
+                            style: GoogleFonts.onest(
+                              fontSize: 15,
+                              color: AppTheme.danger,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         );
@@ -590,24 +574,29 @@ class _GpsLiveScreenState extends State<GpsLiveScreen> {
 
   Widget _metric(String label, String value) {
     return Container(
-      width: 150,
-      padding: const EdgeInsets.all(10),
+      constraints: const BoxConstraints(minHeight: 48),
+      padding: const EdgeInsets.symmetric(vertical: 10),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppTheme.borderColor),
+        border: Border(bottom: BorderSide(color: AppTheme.line)),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
         children: [
-          Text(
-            label,
-            style: GoogleFonts.onest(fontSize: 11, color: AppTheme.mutedText),
+          Expanded(
+            child: Text(
+              label,
+              style: GoogleFonts.onest(fontSize: 15, color: AppTheme.muted),
+            ),
           ),
-          Text(
-            value,
-            style: GoogleFonts.onest(
-              fontWeight: FontWeight.w800,
-              color: AppTheme.darkText,
+          const SizedBox(width: 12),
+          Flexible(
+            child: Text(
+              value,
+              textAlign: TextAlign.right,
+              style: GoogleFonts.onest(
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+                color: AppTheme.text,
+              ),
             ),
           ),
         ],
@@ -615,18 +604,27 @@ class _GpsLiveScreenState extends State<GpsLiveScreen> {
     );
   }
 
-  Widget _banner(String text, {required Color color, required Color bg}) {
+  Widget _banner(String text, {required IconData icon, bool error = false}) {
+    final color = error ? AppTheme.danger : AppTheme.muted;
     return Container(
       width: double.infinity,
-      color: bg,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-      child: Text(
-        text,
-        style: GoogleFonts.onest(
-          fontSize: 12,
-          fontWeight: FontWeight.w600,
-          color: color,
-        ),
+      padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 18, color: error ? AppTheme.danger : AppTheme.ok),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              text,
+              style: GoogleFonts.onest(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: error ? color : AppTheme.text,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -637,15 +635,18 @@ class _GpsLiveScreenState extends State<GpsLiveScreen> {
     String? tooltip,
   }) {
     final chip = Material(
-      color: AppTheme.cardBg,
-      elevation: 3,
-      borderRadius: BorderRadius.circular(12),
+      color: AppTheme.card,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: BorderSide(color: AppTheme.controlBorder),
+      ),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: Padding(
-          padding: const EdgeInsets.all(10),
-          child: Icon(icon, size: 20, color: AppTheme.darkText),
+        borderRadius: BorderRadius.circular(14),
+        child: SizedBox(
+          width: 48,
+          height: 48,
+          child: Icon(icon, size: 22, color: AppTheme.text),
         ),
       ),
     );
@@ -653,17 +654,38 @@ class _GpsLiveScreenState extends State<GpsLiveScreen> {
     return Tooltip(message: tooltip, child: chip);
   }
 
-  Color _statusColor(GpsLiveStatus status) {
-    switch (status) {
-      case GpsLiveStatus.moving:
-        return AppTheme.gpsMoving;
-      case GpsLiveStatus.idle:
-        return const Color(0xFFF59E0B);
-      case GpsLiveStatus.alarm:
-        return const Color(0xFFEF4444);
-      case GpsLiveStatus.offline:
-        return AppTheme.mutedText;
-    }
+}
+
+/// Map/status colours carry meaning and stay fixed (moving is blue so it never
+/// reads as the red alarm).
+Color gpsStatusColor(GpsLiveStatus status) {
+  switch (status) {
+    case GpsLiveStatus.moving:
+      return AppTheme.gpsMoving;
+    case GpsLiveStatus.idle:
+      return const Color(0xFFF59E0B);
+    case GpsLiveStatus.alarm:
+      return const Color(0xFFEF4444);
+    case GpsLiveStatus.offline:
+      return AppTheme.muted;
+  }
+}
+
+class _SheetHandle extends StatelessWidget {
+  const _SheetHandle();
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Container(
+        width: 40,
+        height: 4,
+        decoration: BoxDecoration(
+          color: AppTheme.controlBorder,
+          borderRadius: BorderRadius.circular(99),
+        ),
+      ),
+    );
   }
 }
 
@@ -706,73 +728,91 @@ class _VehicleListSheetState extends State<_VehicleListSheet> {
         return Column(
           children: [
             const SizedBox(height: 10),
-            Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: AppTheme.borderColor,
-                borderRadius: BorderRadius.circular(99),
-              ),
-            ),
+            const _SheetHandle(),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+              padding: const EdgeInsets.fromLTRB(20, 14, 20, 8),
               child: TextField(
                 controller: widget.searchCtrl,
                 onChanged: (_) {
                   widget.onQueryChanged();
                   setState(() {});
                 },
-                decoration: InputDecoration(
-                  hintText: 'Улсын дугаар, нэрээр хайх…',
-                  prefixIcon: const Icon(Icons.search, size: 20),
-                  filled: true,
-                  fillColor: AppTheme.screenBg,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(color: AppTheme.borderColor),
-                  ),
+                style: appInputTextStyle,
+                decoration: appInputDecoration(
+                  hint: 'Улсын дугаар, нэрээр хайх…',
+                  prefixIcon: const Icon(Icons.search, size: 22),
                 ),
               ),
             ),
             Expanded(
               child:
                   items.isEmpty
-                      ? Center(
-                        child: Text(
-                          'Ажилтан / техник олдсонгүй',
-                          style: GoogleFonts.onest(color: AppTheme.mutedText),
+                      ? const Center(
+                        child: EmptyState(
+                          icon: Icons.search_off_rounded,
+                          title: 'Ажилтан / техник олдсонгүй',
                         ),
                       )
-                      : ListView.separated(
+                      : ListView.builder(
                         controller: controller,
+                        padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
                         itemCount: items.length,
-                        separatorBuilder:
-                            (_, _) =>
-                                Divider(height: 1, color: AppTheme.borderColor),
                         itemBuilder: (_, i) {
                           final v = items[i];
                           final selected = v.equipmentId == widget.selectedId;
-                          return ListTile(
-                            selected: selected,
-                            leading: Icon(
-                              Icons.navigation_rounded,
-                              color: _dot(v.status),
-                            ),
-                            title: Text(
-                              v.plateNumber.isEmpty ? v.title : v.plateNumber,
-                              style: GoogleFonts.onest(
-                                fontWeight: FontWeight.w800,
-                                color: AppTheme.darkText,
-                              ),
-                            ),
-                            subtitle: Text(
-                              '${v.title} · ${gpsStatusLabel(v.status)} · ${(v.position?.speed ?? 0).round()} км/ц',
-                              style: GoogleFonts.onest(
-                                fontSize: 12,
-                                color: AppTheme.mutedText,
-                              ),
-                            ),
+                          return InkWell(
                             onTap: () => Navigator.pop(context, v),
+                            child: Container(
+                              constraints: const BoxConstraints(minHeight: 64),
+                              padding: const EdgeInsets.symmetric(vertical: 10),
+                              decoration: BoxDecoration(
+                                border: Border(
+                                  bottom: BorderSide(color: AppTheme.line),
+                                ),
+                              ),
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    Icons.navigation_rounded,
+                                    color: gpsStatusColor(v.status),
+                                  ),
+                                  const SizedBox(width: 14),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          v.plateNumber.isEmpty
+                                              ? v.title
+                                              : v.plateNumber,
+                                          style: GoogleFonts.onest(
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.w800,
+                                            color: selected
+                                                ? AppTheme.accent
+                                                : AppTheme.text,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          '${v.title} · ${gpsStatusLabel(v.status)} · ${(v.position?.speed ?? 0).round()} км/ц',
+                                          style: GoogleFonts.onest(
+                                            fontSize: 14,
+                                            color: AppTheme.muted,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  if (selected)
+                                    Icon(
+                                      Icons.check_rounded,
+                                      color: AppTheme.accent,
+                                    ),
+                                ],
+                              ),
+                            ),
                           );
                         },
                       ),
@@ -781,18 +821,5 @@ class _VehicleListSheetState extends State<_VehicleListSheet> {
         );
       },
     );
-  }
-
-  Color _dot(GpsLiveStatus status) {
-    switch (status) {
-      case GpsLiveStatus.moving:
-        return AppTheme.gpsMoving;
-      case GpsLiveStatus.idle:
-        return const Color(0xFFF59E0B);
-      case GpsLiveStatus.alarm:
-        return const Color(0xFFEF4444);
-      case GpsLiveStatus.offline:
-        return AppTheme.mutedText;
-    }
   }
 }

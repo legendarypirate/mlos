@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:skyradio/color/color.dart';
 import 'package:skyradio/utils/api_error_message.dart';
+import 'package:skyradio/widgets/form_fields.dart';
 import 'package:skyradio/widgets/screen_header.dart';
 
 import '../data/operations_models.dart';
@@ -88,42 +89,34 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
           children: [
             const ScreenHeader(title: 'Төсөл', showBack: true),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
               child: TextField(
                 controller: _search,
                 onSubmitted: (_) => _load(),
-                decoration: InputDecoration(
-                  hintText: 'Нэр, гэрээний дугаар…',
-                  prefixIcon: const Icon(Icons.search, size: 20),
+                textInputAction: TextInputAction.search,
+                style: appInputTextStyle,
+                decoration: appInputDecoration(
+                  hint: 'Нэр, гэрээний дугаар…',
+                  prefixIcon: const Icon(Icons.search, size: 22),
                   suffixIcon: IconButton(
-                    icon: const Icon(Icons.tune, size: 20),
+                    icon: const Icon(Icons.tune, size: 22),
                     onPressed: () => _load(),
-                  ),
-                  filled: true,
-                  fillColor: AppTheme.cardBg,
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(color: AppTheme.borderColor),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(color: AppTheme.borderColor),
                   ),
                 ),
               ),
             ),
+            // 4 type filters with short names: scrollable chips, one tap each.
             SizedBox(
-              height: 48,
+              height: 60,
               child: ListView(
                 scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
                 children: [
                   for (final item in _types) ...[
-                    ChoiceChip(
-                      label: Text(item.$2),
+                    OpsFilterChip(
+                      label: item.$2,
                       selected: _type == item.$1,
-                      onSelected: (_) {
+                      onTap: () {
                         setState(() => _type = item.$1);
                         _load();
                       },
@@ -136,7 +129,11 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
             Expanded(
               child:
                   _loading
-                      ? const Center(child: CircularProgressIndicator())
+                      ? Center(
+                        child: CircularProgressIndicator(
+                          color: AppTheme.accent,
+                        ),
+                      )
                       : _error != null
                       ? OpsError(message: _error!, onRetry: _load)
                       : _items.isEmpty
@@ -145,17 +142,25 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
                         subtitle: 'Одоогоор бүртгэгдсэн төсөл байхгүй.',
                       )
                       : RefreshIndicator(
+                        color: AppTheme.accent,
                         onRefresh: _load,
-                        child: ListView.separated(
-                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                        child: ListView.builder(
+                          padding: kOpsListPadding,
                           itemCount: _items.length + (_totalPages > 1 ? 1 : 0),
-                          separatorBuilder: (_, __) => const SizedBox(height: 12),
                           itemBuilder: (context, index) {
                             if (index == _items.length) {
-                              return Row(
+                              return Padding(
+                                padding: const EdgeInsets.only(top: 12),
+                                child: Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   IconButton(
+                                    tooltip: 'Өмнөх',
+                                    iconSize: 28,
+                                    constraints: const BoxConstraints(
+                                      minWidth: 48,
+                                      minHeight: 48,
+                                    ),
                                     onPressed:
                                         _page > 1
                                             ? () => _load(page: _page - 1)
@@ -165,11 +170,18 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
                                   Text(
                                     '$_page / $_totalPages',
                                     style: GoogleFonts.onest(
+                                      fontSize: 16,
                                       fontWeight: FontWeight.w700,
-                                      color: AppTheme.mutedText,
+                                      color: AppTheme.text,
                                     ),
                                   ),
                                   IconButton(
+                                    tooltip: 'Дараах',
+                                    iconSize: 28,
+                                    constraints: const BoxConstraints(
+                                      minWidth: 48,
+                                      minHeight: 48,
+                                    ),
                                     onPressed:
                                         _page < _totalPages
                                             ? () => _load(page: _page + 1)
@@ -177,6 +189,7 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
                                     icon: const Icon(Icons.chevron_right),
                                   ),
                                 ],
+                              ),
                               );
                             }
                             final project = _items[index];

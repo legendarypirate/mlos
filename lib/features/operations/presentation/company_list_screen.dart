@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:skyradio/color/color.dart';
 import 'package:skyradio/utils/api_error_message.dart';
+import 'package:skyradio/widgets/form_fields.dart';
+import 'package:skyradio/widgets/list_row.dart';
 import 'package:skyradio/widgets/screen_header.dart';
 
 import '../data/operations_models.dart';
@@ -71,84 +72,43 @@ class _CompanyListScreenState extends State<CompanyListScreen> {
           children: [
             const ScreenHeader(title: 'Компаниуд', showBack: true),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
               child: TextField(
                 controller: _search,
                 onSubmitted: (_) => _load(),
-                decoration: InputDecoration(
-                  hintText: 'Нэр, регистрийн дугаар…',
-                  prefixIcon: const Icon(Icons.search, size: 20),
-                  filled: true,
-                  fillColor: AppTheme.cardBg,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
+                textInputAction: TextInputAction.search,
+                style: appInputTextStyle,
+                decoration: appInputDecoration(
+                  hint: 'Нэр, регистрийн дугаар…',
+                  prefixIcon: const Icon(Icons.search, size: 22),
                 ),
               ),
             ),
             Expanded(
               child:
                   _loading
-                      ? const Center(child: CircularProgressIndicator())
+                      ? Center(
+                        child: CircularProgressIndicator(
+                          color: AppTheme.accent,
+                        ),
+                      )
                       : _error != null
                       ? OpsError(message: _error!, onRetry: _load)
                       : _items.isEmpty
                       ? const OpsEmpty(title: 'Компани олдсонгүй')
                       : RefreshIndicator(
+                        color: AppTheme.accent,
                         onRefresh: _load,
-                        child: ListView.separated(
-                          padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                        child: ListView.builder(
+                          padding: kOpsListPadding,
                           itemCount: _items.length,
-                          separatorBuilder: (_, __) => const SizedBox(height: 8),
                           itemBuilder: (context, index) {
                             final row = _items[index];
-                            return Container(
-                              padding: const EdgeInsets.all(14),
-                              decoration: BoxDecoration(
-                                color: AppTheme.cardBg,
-                                borderRadius: BorderRadius.circular(14),
-                                border: Border.all(color: AppTheme.borderColor),
-                              ),
-                              child: Row(
-                                children: [
-                                  Container(
-                                    width: 42,
-                                    height: 42,
-                                    decoration: BoxDecoration(
-                                      color: AppTheme.neon.withValues(alpha: 0.16),
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                    child: Icon(
-                                      Icons.apartment_outlined,
-                                      color: AppTheme.neon,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 12),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          row.name,
-                                          style: GoogleFonts.onest(
-                                            fontSize: 15,
-                                            fontWeight: FontWeight.w800,
-                                            color: AppTheme.darkText,
-                                          ),
-                                        ),
-                                        Text(
-                                          'Регистр · ${row.registrationNumber}',
-                                          style: GoogleFonts.onest(
-                                            fontSize: 12,
-                                            fontWeight: FontWeight.w600,
-                                            color: AppTheme.mutedText,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ],
-                              ),
+                            return ListRow(
+                              icon: Icons.apartment_outlined,
+                              title: row.name,
+                              subtitle: 'Регистр · ${row.registrationNumber}',
+                              showChevron: false,
                             );
                           },
                         ),

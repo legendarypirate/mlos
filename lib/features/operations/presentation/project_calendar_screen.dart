@@ -117,10 +117,14 @@ class _ProjectCalendarScreenState extends State<ProjectCalendarScreen> {
           children: [
             const ScreenHeader(title: 'Календар', showBack: true),
             Padding(
-              padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
+              padding: const EdgeInsets.fromLTRB(8, 10, 8, 4),
               child: Row(
                 children: [
                   IconButton(
+                    tooltip: 'Өмнөх сар',
+                    iconSize: 28,
+                    constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                    color: AppTheme.text,
                     onPressed: () => _shiftMonth(-1),
                     icon: const Icon(Icons.chevron_left),
                   ),
@@ -129,13 +133,17 @@ class _ProjectCalendarScreenState extends State<ProjectCalendarScreen> {
                       '${_cursor.year} оны ${_cursor.month}-р сар',
                       textAlign: TextAlign.center,
                       style: GoogleFonts.onest(
-                        fontSize: 16,
+                        fontSize: 19,
                         fontWeight: FontWeight.w800,
-                        color: AppTheme.darkText,
+                        color: AppTheme.text,
                       ),
                     ),
                   ),
                   IconButton(
+                    tooltip: 'Дараагийн сар',
+                    iconSize: 28,
+                    constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                    color: AppTheme.text,
                     onPressed: () => _shiftMonth(1),
                     icon: const Icon(Icons.chevron_right),
                   ),
@@ -143,7 +151,7 @@ class _ProjectCalendarScreenState extends State<ProjectCalendarScreen> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Row(
                 children: [
                   for (final label in const ['Да', 'Мя', 'Лх', 'Пү', 'Ба', 'Бя', 'Ня'])
@@ -152,9 +160,9 @@ class _ProjectCalendarScreenState extends State<ProjectCalendarScreen> {
                         label,
                         textAlign: TextAlign.center,
                         style: GoogleFonts.onest(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w800,
-                          color: AppTheme.mutedText,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: AppTheme.muted,
                         ),
                       ),
                     ),
@@ -164,11 +172,15 @@ class _ProjectCalendarScreenState extends State<ProjectCalendarScreen> {
             Expanded(
               child:
                   _loading
-                      ? const Center(child: CircularProgressIndicator())
+                      ? Center(
+                        child: CircularProgressIndicator(
+                          color: AppTheme.accent,
+                        ),
+                      )
                       : _error != null
                       ? OpsError(message: _error!, onRetry: _load)
                       : ListView(
-                        padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                         children: [
                           GridView.builder(
                             shrinkWrap: true,
@@ -191,20 +203,14 @@ class _ProjectCalendarScreenState extends State<ProjectCalendarScreen> {
                                   selected.day == date.day;
                               return InkWell(
                                 onTap: () => setState(() => _selected = date),
-                                borderRadius: BorderRadius.circular(10),
+                                borderRadius: BorderRadius.circular(12),
                                 child: Container(
                                   decoration: BoxDecoration(
                                     color:
                                         isSelected
-                                            ? AppTheme.neon.withValues(alpha: 0.18)
-                                            : AppTheme.cardBg,
-                                    borderRadius: BorderRadius.circular(10),
-                                    border: Border.all(
-                                      color:
-                                          isSelected
-                                              ? AppTheme.neon
-                                              : AppTheme.borderColor,
-                                    ),
+                                            ? AppTheme.accent
+                                            : Colors.transparent,
+                                    borderRadius: BorderRadius.circular(12),
                                   ),
                                   child: Column(
                                     mainAxisAlignment: MainAxisAlignment.center,
@@ -212,41 +218,51 @@ class _ProjectCalendarScreenState extends State<ProjectCalendarScreen> {
                                       Text(
                                         '$day',
                                         style: GoogleFonts.onest(
-                                          fontWeight: FontWeight.w800,
-                                          color: AppTheme.darkText,
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w700,
+                                          color: isSelected
+                                              ? AppTheme.onAccent
+                                              : AppTheme.text,
                                         ),
                                       ),
-                                      if (has)
-                                        Container(
-                                          width: 6,
-                                          height: 6,
-                                          decoration: BoxDecoration(
-                                            color: AppTheme.neon,
-                                            shape: BoxShape.circle,
-                                          ),
+                                      const SizedBox(height: 3),
+                                      // Dot = this day has projects.
+                                      Container(
+                                        width: 6,
+                                        height: 6,
+                                        decoration: BoxDecoration(
+                                          color: !has
+                                              ? Colors.transparent
+                                              : isSelected
+                                              ? AppTheme.onAccent
+                                              : AppTheme.accent,
+                                          shape: BoxShape.circle,
                                         ),
+                                      ),
                                     ],
                                   ),
                                 ),
                               );
                             },
                           ),
-                          const SizedBox(height: 16),
-                          Text(
-                            '${_iso(selected)} · ${dayProjects.length} төсөл',
-                            style: GoogleFonts.onest(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w800,
-                              color: AppTheme.darkText,
+                          const SizedBox(height: 20),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 4),
+                            child: Text(
+                              '${_iso(selected)} · ${dayProjects.length} төсөл',
+                              style: GoogleFonts.onest(
+                                fontSize: 19,
+                                fontWeight: FontWeight.w800,
+                                color: AppTheme.text,
+                              ),
                             ),
                           ),
-                          const SizedBox(height: 8),
                           if (dayProjects.isEmpty)
                             const OpsEmpty(title: 'Энэ өдөр төсөл байхгүй')
                           else
                             ...dayProjects.map(
                               (project) => Padding(
-                                padding: const EdgeInsets.only(bottom: 10),
+                                padding: const EdgeInsets.symmetric(horizontal: 4),
                                 child: ProjectCard(
                                   project: project,
                                   onTap: () {
