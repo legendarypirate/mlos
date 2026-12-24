@@ -141,7 +141,7 @@ class _MealPlateSheetState extends State<MealPlateSheet> {
               const SizedBox(height: 12),
               Text(
                 'Улсын дугаар',
-                style: GoogleFonts.nunito(
+                style: GoogleFonts.onest(
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
                   color: AppTheme.darkText,
@@ -150,7 +150,7 @@ class _MealPlateSheetState extends State<MealPlateSheet> {
               const SizedBox(height: 4),
               Text(
                 'Сууж буй техникийн дугаарыг оруулна уу',
-                style: GoogleFonts.nunito(
+                style: GoogleFonts.onest(
                   fontSize: 12,
                   color: AppTheme.mutedText,
                 ),
@@ -164,7 +164,7 @@ class _MealPlateSheetState extends State<MealPlateSheet> {
                 alignment: Alignment.centerLeft,
                 child: Text(
                   'Сүүлийн 3 үсэг',
-                  style: GoogleFonts.nunito(
+                  style: GoogleFonts.onest(
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0.4,
@@ -185,7 +185,7 @@ class _MealPlateSheetState extends State<MealPlateSheet> {
                       : null,
                   child: Text(
                     'БАТЛАХ',
-                    style: GoogleFonts.nunito(
+                    style: GoogleFonts.onest(
                       fontWeight: FontWeight.w800,
                       letterSpacing: 0.5,
                       color: AppTheme.onNeon,
@@ -252,7 +252,7 @@ class _MealPlateSheetState extends State<MealPlateSheet> {
       ),
       child: Text(
         slot.text,
-        style: GoogleFonts.nunito(
+        style: GoogleFonts.onest(
           fontSize: 22,
           fontWeight: FontWeight.w800,
           color: slot.dim ? AppTheme.mutedText.withValues(alpha: 0.35) : AppTheme.darkText,
@@ -326,7 +326,7 @@ class _MealPlateSheetState extends State<MealPlateSheet> {
           ),
           child: Text(
             label,
-            style: GoogleFonts.nunito(
+            style: GoogleFonts.onest(
               fontSize: compact ? 14 : 18,
               fontWeight: FontWeight.w800,
               color: AppTheme.darkText,

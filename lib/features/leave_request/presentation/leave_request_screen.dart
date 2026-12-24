@@ -227,7 +227,7 @@ class _LeaveRequestScreenState extends State<LeaveRequestScreen> {
             ),
             child: Text(
               '${_requests.length}',
-              style: GoogleFonts.nunito(
+              style: GoogleFonts.onest(
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
                 color: AppTheme.primaryTeal,
@@ -240,7 +240,7 @@ class _LeaveRequestScreenState extends State<LeaveRequestScreen> {
 
   Widget _buildRequestList() {
     if (_listLoading) {
-      return const Padding(
+      return Padding(
         padding: EdgeInsets.symmetric(vertical: 20),
         child: Center(
           child: CircularProgressIndicator(
@@ -265,7 +265,7 @@ class _LeaveRequestScreenState extends State<LeaveRequestScreen> {
             const SizedBox(height: 8),
             Text(
               'Илгээсэн хүсэлт байхгүй',
-              style: GoogleFonts.nunito(
+              style: GoogleFonts.onest(
                 fontSize: 13,
                 color: AppTheme.mutedText,
               ),

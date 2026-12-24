@@ -34,7 +34,7 @@ class ReviewCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   counterpartName,
-                  style: GoogleFonts.nunito(
+                  style: GoogleFonts.onest(
                     fontWeight: FontWeight.w800,
                     color: AppTheme.darkText,
                   ),
@@ -42,7 +42,7 @@ class ReviewCard extends StatelessWidget {
               ),
               Text(
                 '${item.score}%',
-                style: GoogleFonts.nunito(
+                style: GoogleFonts.onest(
                   fontWeight: FontWeight.w900,
                   color: AppTheme.neon,
                   fontSize: 16,
@@ -53,7 +53,7 @@ class ReviewCard extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             item.reviewDate,
-            style: GoogleFonts.nunito(
+            style: GoogleFonts.onest(
               fontSize: 12,
               color: AppTheme.mutedText,
             ),
@@ -61,7 +61,7 @@ class ReviewCard extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             item.comment,
-            style: GoogleFonts.nunito(color: AppTheme.darkText),
+            style: GoogleFonts.onest(color: AppTheme.darkText),
           ),
           if (item.reply != null) ...[
             const SizedBox(height: 10),
@@ -75,7 +75,7 @@ class ReviewCard extends StatelessWidget {
                 ),
                 child: Text(
                   'Хариу: ${item.reply}',
-                  style: GoogleFonts.nunito(
+                  style: GoogleFonts.onest(
                     fontSize: 13,
                     color: AppTheme.darkText,
                   ),
@@ -84,7 +84,7 @@ class ReviewCard extends StatelessWidget {
             else
               Text(
                 'Хариу: ${item.reply}',
-                style: GoogleFonts.nunito(
+                style: GoogleFonts.onest(
                   fontSize: 13,
                   color: AppTheme.mutedText,
                 ),
@@ -97,7 +97,7 @@ class ReviewCard extends StatelessWidget {
                 onPressed: onReply,
                 child: Text(
                   'Хариу бичих',
-                  style: GoogleFonts.nunito(fontWeight: FontWeight.w800),
+                  style: GoogleFonts.onest(fontWeight: FontWeight.w800),
                 ),
               ),
             ),

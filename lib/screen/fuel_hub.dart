@@ -89,7 +89,7 @@ class _FuelHubScreenState extends State<FuelHubScreen> {
                     child: Text(
                       'Түлшний эрх олгогдоогүй байна.\nАдмин Roles → Mobile permissions-оос тохируулна уу.',
                       textAlign: TextAlign.center,
-                      style: GoogleFonts.nunito(
+                      style: GoogleFonts.onest(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
                         color: AppTheme.mutedText,
@@ -123,11 +123,11 @@ class _FuelHubScreenState extends State<FuelHubScreen> {
                   indicatorColor: AppTheme.neon,
                   indicatorWeight: 2.5,
                   labelPadding: const EdgeInsets.symmetric(horizontal: 12),
-                  labelStyle: GoogleFonts.nunito(
+                  labelStyle: GoogleFonts.onest(
                     fontSize: 13,
                     fontWeight: FontWeight.w800,
                   ),
-                  unselectedLabelStyle: GoogleFonts.nunito(
+                  unselectedLabelStyle: GoogleFonts.onest(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                   ),

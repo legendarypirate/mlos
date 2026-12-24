@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:google_fonts/google_fonts.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -28,6 +29,18 @@ class _LoginState extends State<Login> {
   static const _rememberMeKey = 'remember_me';
   static const _savedPhoneKey = 'saved_phone';
 
+  // Sizes from design/html/1-login.html (390 x 844 mockup).
+  static const double _heroHeight = 282;
+  static const double _logoTop = 30;
+  static const double _logoWidth = 182;
+  static const double _logoHeight = 189;
+  static const double _sheetOverlap = 30;
+  static const double _sheetRadius = 28;
+  static const double _fieldRadius = 14;
+  static const double _buttonHeight = 56;
+  static const double _buttonRadius = 16;
+  static const double _minTouch = 48;
+
   bool _passwordVisible = false;
   bool _isAuthenticating = false;
   bool _rememberMe = true;
@@ -37,15 +50,6 @@ class _LoginState extends State<Login> {
   TextEditingController phoneController = TextEditingController();
   TextEditingController passwordController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
-
-  static const _primaryTeal = AppTheme.neon;
-  static Color get _lightTeal => AppTheme.lightTeal;
-  static Color get _labelColor => AppTheme.mutedText;
-  static Color get _darkText => AppTheme.darkText;
-  static Color get _mutedText => AppTheme.mutedText;
-  static Color get _borderColor => AppTheme.borderColor;
-  static Color get _inputBg =>
-      AppTheme.isDark ? AppTheme.darkBg : const Color(0xFFF7FAF9);
 
   @override
   void initState() {
@@ -85,214 +89,142 @@ class _LoginState extends State<Login> {
     return ListenableBuilder(
       listenable: themeProvider,
       builder: (context, _) {
-        final size = MediaQuery.sizeOf(context);
         final dark = AppTheme.isDark;
-        final titleColor = dark ? Colors.white : AppTheme.darkText;
-        final subtitleColor =
-            dark ? Colors.white.withValues(alpha: 0.75) : AppTheme.mutedText;
+        // In dark mode the sheet uses screenBg (spec §1).
+        final sheetBg = AppTheme.screenBg;
+        final insets = MediaQuery.paddingOf(context);
+        final heroHeight = _heroHeight + insets.top;
 
-        return Scaffold(
-          resizeToAvoidBottomInset: true,
-          backgroundColor: AppTheme.screenBg,
-          body: Stack(
-            children: [
-              Positioned.fill(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors:
-                          dark
-                              ? const [
-                                Color(0xFF071512),
-                                Color(0xFF0C2420),
-                                Color(0xFF1C1C1E),
-                              ]
-                              : const [
-                                Color(0xFFE8F5F1),
-                                Color(0xFFF3F7F6),
-                                Color(0xFFFFFFFF),
-                              ],
-                      stops: const [0.0, 0.45, 1.0],
-                    ),
-                  ),
-                ),
-              ),
-              Positioned(
-                top: -size.height * 0.08,
-                right: -size.width * 0.2,
-                child: Container(
-                  width: size.width * 0.7,
-                  height: size.width * 0.7,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: RadialGradient(
-                      colors: [
-                        AppTheme.neon.withValues(alpha: dark ? 0.28 : 0.18),
-                        AppTheme.neon.withValues(alpha: 0.0),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              Positioned(
-                bottom: size.height * 0.12,
-                left: -size.width * 0.25,
-                child: Container(
-                  width: size.width * 0.55,
-                  height: size.width * 0.55,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: RadialGradient(
-                      colors: [
-                        AppTheme.neonDark.withValues(alpha: dark ? 0.22 : 0.12),
-                        Colors.transparent,
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              SafeArea(
-                child: Form(
-                  key: _formKey,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 24),
-                    child: Column(
+        return AnnotatedRegion<SystemUiOverlayStyle>(
+          // Light status bar icons on the green hero, in both modes.
+          value: SystemUiOverlayStyle(
+            statusBarColor: Colors.transparent,
+            statusBarIconBrightness: Brightness.light,
+            statusBarBrightness: Brightness.dark,
+            systemNavigationBarColor: sheetBg,
+            systemNavigationBarIconBrightness:
+                dark ? Brightness.light : Brightness.dark,
+          ),
+          child: Scaffold(
+            resizeToAvoidBottomInset: true,
+            backgroundColor: sheetBg,
+            body: Form(
+              key: _formKey,
+              child: CustomScrollView(
+                physics: const ClampingScrollPhysics(),
+                slivers: [
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: Stack(
                       children: [
-                        Align(
-                          alignment: Alignment.centerRight,
-                          child: IconButton(
-                            tooltip: themeProvider.label,
-                            onPressed: () => themeProvider.cycle(),
-                            icon: Icon(
-                              themeProvider.icon,
-                              color: dark ? Colors.white70 : AppTheme.mutedText,
-                            ),
-                          ),
+                        Positioned(
+                          top: 0,
+                          left: 0,
+                          right: 0,
+                          height: heroHeight,
+                          child: _buildHero(insets.top),
                         ),
-                        Expanded(
-                          child: SingleChildScrollView(
-                            child: Column(
-                              children: [
-                                const SizedBox(height: 8),
-                                _buildLogoSection(titleColor, subtitleColor),
-                                const SizedBox(height: 28),
-                                _buildLoginCard(),
-                              ],
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            SizedBox(height: heroHeight - _sheetOverlap),
+                            Expanded(
+                              child: _buildSheet(sheetBg, insets.bottom),
                             ),
-                          ),
+                          ],
                         ),
-                        const SizedBox(height: 12),
-                        _buildLanguageSelector(dark),
-                        const SizedBox(height: 16),
+                        Positioned(
+                          top: insets.top + 4,
+                          right: 8,
+                          child: _buildThemeToggle(),
+                        ),
                       ],
                     ),
                   ),
-                ),
+                ],
               ),
-            ],
+            ),
           ),
         );
       },
     );
   }
 
-  Widget _buildLogoSection(Color titleColor, Color subtitleColor) {
-    return Column(
-      children: [
-        Container(
-          width: 88,
-          height: 88,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(
-              color:
-                  AppTheme.isDark
-                      ? Colors.white.withValues(alpha: 0.22)
-                      : AppTheme.borderColor,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: AppTheme.neon.withValues(alpha: 0.35),
-                blurRadius: 28,
-                offset: const Offset(0, 10),
-              ),
-            ],
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: Image.asset('assets/hbt.jpg', fit: BoxFit.cover),
-        ),
-        const SizedBox(height: 16),
-        Text(
-          'ХБТ',
-          style: GoogleFonts.nunito(
-            fontSize: 24,
-            fontWeight: FontWeight.w800,
-            color: titleColor,
+  Widget _buildHero(double topInset) {
+    return ColoredBox(
+      color: AppTheme.hero,
+      child: Padding(
+        padding: EdgeInsets.only(top: topInset + _logoTop),
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: Image.asset(
+            'assets/hbt_white.png',
+            width: _logoWidth,
+            height: _logoHeight,
+            fit: BoxFit.contain,
+            semanticLabel: 'ХБТ, Хонгор Бээс Транс',
           ),
         ),
-        const SizedBox(height: 6),
-        Text(
-          'Байгууллагын нэгдсэн ирцийн систем',
-          style: GoogleFonts.nunito(fontSize: 13, color: subtitleColor),
-        ),
-      ],
+      ),
     );
   }
 
-  Widget _buildLoginCard() {
+  Widget _buildThemeToggle() {
+    return IconButton(
+      tooltip: themeProvider.label,
+      onPressed: () => themeProvider.cycle(),
+      constraints: const BoxConstraints.tightFor(
+        width: _minTouch,
+        height: _minTouch,
+      ),
+      padding: EdgeInsets.zero,
+      icon: Icon(themeProvider.icon, color: Colors.white, size: 24),
+    );
+  }
+
+  Widget _buildSheet(Color background, double bottomInset) {
     return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
+      padding: EdgeInsets.fromLTRB(24, 24, 24, 18 + bottomInset),
       decoration: BoxDecoration(
-        color: AppTheme.cardBg,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppTheme.borderColor),
+        color: background,
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(_sheetRadius),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _buildPhoneField(),
-          const SizedBox(height: 14),
-          _buildPasswordField(),
-          const SizedBox(height: 12),
-          _buildRememberMeRow(),
-          const SizedBox(height: 16),
-          _buildLoginButton(),
-          if (_appVersion.isNotEmpty) ...[
-            const SizedBox(height: 10),
-            Text(
-              'v$_appVersion',
-              textAlign: TextAlign.center,
-              style: GoogleFonts.nunito(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: _labelColor,
-              ),
+          Text(
+            'Нэвтрэх',
+            style: GoogleFonts.onest(
+              fontSize: 28,
+              height: 34 / 28,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.4,
+              color: AppTheme.text,
             ),
-          ],
-          const SizedBox(height: 20),
-          Row(
-            children: [
-              Expanded(child: Divider(color: AppTheme.borderColor, height: 1)),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Text(
-                  'ХУРДАН НЭВТРЭХ',
-                  style: GoogleFonts.nunito(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: 1,
-                    color: _labelColor,
-                  ),
-                ),
-              ),
-              Expanded(child: Divider(color: AppTheme.borderColor, height: 1)),
-            ],
           ),
+          const SizedBox(height: 3),
+          Text(
+            'Байгууллагын нэгдсэн ирцийн систем',
+            style: GoogleFonts.onest(
+              fontSize: 15,
+              height: 22 / 15,
+              color: AppTheme.muted,
+            ),
+          ),
+          const SizedBox(height: 18),
+          _buildPhoneField(),
+          const SizedBox(height: 2),
+          _buildPasswordField(),
+          _buildRememberMeRow(),
+          const SizedBox(height: 10),
+          _buildLoginButton(),
+          const SizedBox(height: 10),
+          _buildBiometricButton(),
           const SizedBox(height: 16),
-          Center(child: _buildBiometricButton()),
+          const Spacer(),
+          _buildFooter(),
         ],
       ),
     );
@@ -301,24 +233,60 @@ class _LoginState extends State<Login> {
   Widget _buildLabel(String text) {
     return Text(
       text,
-      style: GoogleFonts.nunito(
-        fontSize: 11,
+      style: GoogleFonts.onest(
+        fontSize: 14,
+        height: 20 / 14,
         fontWeight: FontWeight.w600,
-        letterSpacing: 1.2,
-        color: _labelColor,
+        color: AppTheme.text,
       ),
     );
   }
 
-  InputDecoration _inputDecoration({
-    required String hint,
-    Widget? prefixIcon,
-    Widget? suffixIcon,
-  }) {
-    return AppTheme.inputDecoration(
-      hint: hint,
-      prefixIcon: prefixIcon,
+  TextStyle get _fieldTextStyle => GoogleFonts.onest(
+        fontSize: 17,
+        fontWeight: FontWeight.w600,
+        color: AppTheme.text,
+      );
+
+  TextStyle get _errorStyle => GoogleFonts.onest(
+        fontSize: 13,
+        height: 17 / 13,
+        fontWeight: FontWeight.w600,
+        color: AppTheme.danger,
+      );
+
+  InputDecoration _fieldDecoration({required String hint, Widget? suffixIcon}) {
+    OutlineInputBorder border(Color color, [double width = 1.5]) =>
+        OutlineInputBorder(
+          borderRadius: BorderRadius.circular(_fieldRadius),
+          borderSide: BorderSide(color: color, width: width),
+        );
+
+    return InputDecoration(
+      hintText: hint,
+      hintStyle: GoogleFonts.onest(
+        fontSize: 17,
+        fontWeight: FontWeight.w500,
+        color: AppTheme.muted,
+      ),
+      filled: false,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       suffixIcon: suffixIcon,
+      suffixIconConstraints: const BoxConstraints(
+        minWidth: _minTouch + 4,
+        minHeight: _minTouch,
+      ),
+      // Reserve the error line so the form does not jump when a
+      // validator message appears below the field.
+      helperText: ' ',
+      helperStyle: _errorStyle,
+      errorStyle: _errorStyle,
+      errorMaxLines: 2,
+      border: border(AppTheme.controlBorder),
+      enabledBorder: border(AppTheme.controlBorder),
+      focusedBorder: border(AppTheme.accent, 2),
+      errorBorder: border(AppTheme.danger),
+      focusedErrorBorder: border(AppTheme.danger, 2),
     );
   }
 
@@ -326,26 +294,20 @@ class _LoginState extends State<Login> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildLabel('УТАСНЫ ДУГААР'),
-        const SizedBox(height: 8),
+        _buildLabel('Утасны дугаар'),
+        const SizedBox(height: 6),
         TextFormField(
           controller: phoneController,
           keyboardType: TextInputType.phone,
-          style: GoogleFonts.nunito(fontSize: 15, color: _darkText),
+          style: _fieldTextStyle,
+          cursorColor: AppTheme.accent,
           validator: (value) {
             if (value == null || value.isEmpty) {
               return 'Утасны дугаар оруулна уу';
             }
             return null;
           },
-          decoration: _inputDecoration(
-            hint: 'Жишээ: 99119911',
-            prefixIcon: const Icon(
-              Icons.person_outline,
-              color: Color(0xFF9E9E9E),
-              size: 20,
-            ),
-          ),
+          decoration: _fieldDecoration(hint: 'Жишээ: 99119911'),
         ),
       ],
     );
@@ -355,57 +317,41 @@ class _LoginState extends State<Login> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            _buildLabel('НУУЦ ҮГ'),
-            TextButton(
-              onPressed: () {},
-              style: TextButton.styleFrom(
-                padding: EdgeInsets.zero,
-                minimumSize: Size.zero,
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              ),
-              child: Text(
-                'Нууц үг мартсан?',
-                style: GoogleFonts.nunito(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: _primaryTeal,
-                ),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
+        _buildLabel('Нууц үг'),
+        const SizedBox(height: 6),
         TextFormField(
           controller: passwordController,
           obscureText: !_passwordVisible,
-          style: GoogleFonts.nunito(fontSize: 15, color: _darkText),
+          style: _fieldTextStyle,
+          cursorColor: AppTheme.accent,
           validator: (value) {
             if (value == null || value.isEmpty) {
               return 'Нууц үг оруулна уу';
             }
             return null;
           },
-          decoration: _inputDecoration(
-            hint: '••••••••',
-            prefixIcon: const Icon(
-              Icons.lock_outline,
-              color: Color(0xFF9E9E9E),
-              size: 20,
-            ),
-            suffixIcon: IconButton(
-              icon: Icon(
-                _passwordVisible
-                    ? Icons.visibility_outlined
-                    : Icons.visibility_off_outlined,
-                color: const Color(0xFF9E9E9E),
-                size: 20,
+          decoration: _fieldDecoration(
+            hint: 'Нууц үгээ оруулна уу',
+            suffixIcon: Padding(
+              padding: const EdgeInsets.only(right: 4),
+              child: IconButton(
+                tooltip: _passwordVisible ? 'Нууц үг нуух' : 'Нууц үг харах',
+                constraints: const BoxConstraints.tightFor(
+                  width: _minTouch,
+                  height: _minTouch,
+                ),
+                padding: EdgeInsets.zero,
+                icon: Icon(
+                  _passwordVisible
+                      ? Icons.visibility_off_outlined
+                      : Icons.visibility_outlined,
+                  color: AppTheme.muted,
+                  size: 24,
+                ),
+                onPressed: () {
+                  setState(() => _passwordVisible = !_passwordVisible);
+                },
               ),
-              onPressed: () {
-                setState(() => _passwordVisible = !_passwordVisible);
-              },
             ),
           ),
         ),
@@ -414,35 +360,80 @@ class _LoginState extends State<Login> {
   }
 
   Widget _buildRememberMeRow() {
+    final enabled = !_isAuthenticating;
     return Row(
       children: [
-        SizedBox(
-          width: 24,
-          height: 24,
-          child: Checkbox(
-            value: _rememberMe,
-            onChanged:
-                _isAuthenticating
-                    ? null
-                    : (value) => setState(() => _rememberMe = value ?? false),
-            activeColor: _primaryTeal,
-            side: BorderSide(color: _borderColor),
-            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            visualDensity: VisualDensity.compact,
+        Flexible(
+          child: InkWell(
+            onTap:
+                enabled ? () => setState(() => _rememberMe = !_rememberMe) : null,
+            borderRadius: BorderRadius.circular(8),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: _minTouch),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox(
+                    width: 22,
+                    height: 22,
+                    child: Checkbox(
+                      value: _rememberMe,
+                      onChanged:
+                          enabled
+                              ? (value) =>
+                                  setState(() => _rememberMe = value ?? false)
+                              : null,
+                      activeColor: AppTheme.accent,
+                      checkColor: AppTheme.onAccent,
+                      side: BorderSide(
+                        color: AppTheme.controlBorder,
+                        width: 1.5,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      visualDensity: VisualDensity.compact,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Flexible(
+                    child: Text(
+                      'Намайг сана',
+                      style: GoogleFonts.onest(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w500,
+                        color: AppTheme.text,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
         const SizedBox(width: 8),
-        GestureDetector(
-          onTap:
-              _isAuthenticating
-                  ? null
-                  : () => setState(() => _rememberMe = !_rememberMe),
-          child: Text(
-            'Намайг сана',
-            style: GoogleFonts.nunito(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: _darkText,
+        Flexible(
+          child: Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(
+              // Does nothing today (kept as-is, see SPEC §1).
+              onPressed: () {},
+              style: TextButton.styleFrom(
+                foregroundColor: AppTheme.accent,
+                minimumSize: const Size(_minTouch, _minTouch),
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              child: Text(
+                'Нууц үг мартсан?',
+                textAlign: TextAlign.end,
+                style: GoogleFonts.onest(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                  color: AppTheme.accent,
+                ),
+              ),
             ),
           ),
         ),
@@ -451,72 +442,77 @@ class _LoginState extends State<Login> {
   }
 
   Widget _buildLoginButton() {
-    return SizedBox(
-      height: 44,
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: _buttonHeight),
       child: FilledButton(
         onPressed: _isAuthenticating ? null : _handleLogin,
-        style: AppTheme.primaryButtonStyle,
+        style: FilledButton.styleFrom(
+          backgroundColor: AppTheme.accent,
+          foregroundColor: AppTheme.onAccent,
+          disabledBackgroundColor: AppTheme.accent,
+          disabledForegroundColor: AppTheme.onAccent,
+          elevation: 0,
+          minimumSize: const Size.fromHeight(_buttonHeight),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(_buttonRadius),
+          ),
+        ),
         child:
             _isAuthenticating
                 ? SizedBox(
-                  width: 20,
-                  height: 20,
+                  width: 22,
+                  height: 22,
                   child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: AppTheme.onNeon,
+                    strokeWidth: 2.4,
+                    color: AppTheme.onAccent,
                   ),
                 )
-                : Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      'Нэвтрэх',
-                      style: GoogleFonts.nunito(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                        color: AppTheme.onNeon,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Icon(Icons.arrow_forward, size: 18, color: AppTheme.onNeon),
-                  ],
+                : Text(
+                  'Нэвтрэх',
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.onest(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                    color: AppTheme.onAccent,
+                  ),
                 ),
       ),
     );
   }
 
   Widget _buildBiometricButton() {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: _isAuthenticating ? null : _handleBiometricLogin,
-        borderRadius: BorderRadius.circular(32),
-        child: Container(
-          width: 56,
-          height: 56,
-          decoration: BoxDecoration(
-            color: AppTheme.neon.withValues(alpha: 0.14),
-            shape: BoxShape.circle,
-            border: Border.all(color: AppTheme.neon.withValues(alpha: 0.35)),
-          ),
-          child: Icon(BiometricService.icon, color: AppTheme.neon, size: 28),
+    return OutlinedButton.icon(
+      onPressed: _isAuthenticating ? null : _handleBiometricLogin,
+      icon: Icon(BiometricService.icon, size: 24),
+      label: Text(
+        BiometricService.loginLabel,
+        textAlign: TextAlign.center,
+        style: GoogleFonts.onest(fontSize: 16, fontWeight: FontWeight.w600),
+      ),
+      style: OutlinedButton.styleFrom(
+        foregroundColor: AppTheme.accent,
+        minimumSize: const Size.fromHeight(_buttonHeight),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        side: BorderSide(color: AppTheme.accent, width: 1.5),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(_buttonRadius),
         ),
       ),
     );
   }
 
-  Widget _buildLanguageSelector(bool dark) {
-    final color =
-        dark ? Colors.white.withValues(alpha: 0.5) : AppTheme.mutedText;
+  Widget _buildFooter() {
+    final style = GoogleFonts.onest(
+      fontSize: 13,
+      height: 18 / 13,
+      color: AppTheme.muted,
+    );
     return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Icon(Icons.language, size: 16, color: color),
-        const SizedBox(width: 6),
-        Text(
-          'Монгол хэл (MN)',
-          style: GoogleFonts.nunito(fontSize: 12, color: color),
-        ),
+        Icon(Icons.language, size: 18, color: AppTheme.muted),
+        const SizedBox(width: 7),
+        Expanded(child: Text('Монгол хэл (MN)', style: style)),
+        if (_appVersion.isNotEmpty) Text('v$_appVersion', style: style),
       ],
     );
   }
@@ -643,21 +639,21 @@ class _LoginState extends State<Login> {
                   Expanded(
                     child: Text(
                       'Төхөөрөмж баталгаажуулах',
-                      style: GoogleFonts.nunito(fontWeight: FontWeight.w800, fontSize: 18),
+                      style: GoogleFonts.onest(fontWeight: FontWeight.w800, fontSize: 18),
                     ),
                   ),
                 ],
               ),
               content: Text(
                 pendingMessage,
-                style: GoogleFonts.nunito(fontSize: 14, height: 1.45),
+                style: GoogleFonts.onest(fontSize: 14, height: 1.45),
               ),
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(ctx),
                   child: Text(
                     'Ойлголоо',
-                    style: GoogleFonts.nunito(fontWeight: FontWeight.w800, color: AppTheme.neon),
+                    style: GoogleFonts.onest(fontWeight: FontWeight.w800, color: AppTheme.neon),
                   ),
                 ),
               ],
@@ -720,13 +716,13 @@ class _LoginState extends State<Login> {
             (ctx) => AlertDialog(
               title: Text(
                 BiometricService.disabledDialogTitle,
-                style: GoogleFonts.nunito(fontWeight: FontWeight.w800),
+                style: GoogleFonts.onest(fontWeight: FontWeight.w800),
               ),
               content: Text(
                 availability == BiometricAvailability.noEnrollment
                     ? BiometricService.noEnrollmentMessage
                     : BiometricService.disabledDialogMessage,
-                style: GoogleFonts.nunito(),
+                style: GoogleFonts.onest(),
               ),
               actions: [
                 TextButton(
@@ -755,11 +751,11 @@ class _LoginState extends State<Login> {
             (ctx) => AlertDialog(
               title: Text(
                 BiometricService.unavailableDialogTitle,
-                style: GoogleFonts.nunito(fontWeight: FontWeight.w800),
+                style: GoogleFonts.onest(fontWeight: FontWeight.w800),
               ),
               content: Text(
                 BiometricService.unavailableMessage,
-                style: GoogleFonts.nunito(),
+                style: GoogleFonts.onest(),
               ),
               actions: [
                 TextButton(
@@ -823,11 +819,11 @@ class _LoginState extends State<Login> {
           (ctx) => AlertDialog(
             title: Text(
               BiometricService.setupPromptTitle,
-              style: GoogleFonts.nunito(fontWeight: FontWeight.w800),
+              style: GoogleFonts.onest(fontWeight: FontWeight.w800),
             ),
             content: Text(
               BiometricService.setupPromptMessage,
-              style: GoogleFonts.nunito(),
+              style: GoogleFonts.onest(),
             ),
             actions: [
               TextButton(

@@ -60,7 +60,7 @@ class CorrectionFormCard extends StatelessWidget {
                     color: AppTheme.lightTeal,
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.access_time_filled,
                     color: AppTheme.primaryTeal,
                     size: 18,
@@ -74,7 +74,7 @@ class CorrectionFormCard extends StatelessWidget {
                       Text('Ирцийн нөхөлт', style: AppTheme.cardTitle),
                       Text(
                         'Мартсан ирсэн/явсан цагаа нөхөн илгээнэ үү',
-                        style: GoogleFonts.nunito(
+                        style: GoogleFonts.onest(
                           fontSize: 12,
                           color: AppTheme.mutedText,
                         ),
@@ -134,7 +134,7 @@ class CorrectionFormCard extends StatelessWidget {
             TextFormField(
               controller: reasonController,
               maxLines: 3,
-              style: GoogleFonts.nunito(fontSize: 14, color: AppTheme.darkText),
+              style: GoogleFonts.onest(fontSize: 14, color: AppTheme.darkText),
               decoration: AppTheme.inputDecoration(
                 hint: 'Яагаад цаг мартсан талаар бичнэ үү...',
               ).copyWith(
@@ -171,7 +171,7 @@ class CorrectionFormCard extends StatelessWidget {
                       )
                     : Text(
                         'Илгээх',
-                        style: GoogleFonts.nunito(
+                        style: GoogleFonts.onest(
                           fontWeight: FontWeight.w700,
                           fontSize: 15,
                           color: AppTheme.onNeon,
@@ -210,7 +210,7 @@ class CorrectionFormCard extends StatelessWidget {
             const SizedBox(width: 8),
             Text(
               label,
-              style: GoogleFonts.nunito(
+              style: GoogleFonts.onest(
                 fontSize: 13,
                 fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                 color: selected ? AppTheme.primaryTeal : AppTheme.darkText,
@@ -265,7 +265,7 @@ class _DateButton extends StatelessWidget {
           children: [
             Text(
               title,
-              style: GoogleFonts.nunito(
+              style: GoogleFonts.onest(
                 fontSize: 10,
                 fontWeight: FontWeight.w700,
                 color: AppTheme.primaryTeal,
@@ -275,12 +275,12 @@ class _DateButton extends StatelessWidget {
             const SizedBox(height: 2),
             Text(
               subtitle,
-              style: GoogleFonts.nunito(fontSize: 11, color: AppTheme.mutedText),
+              style: GoogleFonts.onest(fontSize: 11, color: AppTheme.mutedText),
             ),
             const SizedBox(height: 4),
             Text(
               display,
-              style: GoogleFonts.nunito(
+              style: GoogleFonts.onest(
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
                 color: value == null ? AppTheme.mutedText : AppTheme.darkText,

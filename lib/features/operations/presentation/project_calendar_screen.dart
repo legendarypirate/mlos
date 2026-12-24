@@ -128,7 +128,7 @@ class _ProjectCalendarScreenState extends State<ProjectCalendarScreen> {
                     child: Text(
                       '${_cursor.year} оны ${_cursor.month}-р сар',
                       textAlign: TextAlign.center,
-                      style: GoogleFonts.nunito(
+                      style: GoogleFonts.onest(
                         fontSize: 16,
                         fontWeight: FontWeight.w800,
                         color: AppTheme.darkText,
@@ -151,7 +151,7 @@ class _ProjectCalendarScreenState extends State<ProjectCalendarScreen> {
                       child: Text(
                         label,
                         textAlign: TextAlign.center,
-                        style: GoogleFonts.nunito(
+                        style: GoogleFonts.onest(
                           fontSize: 11,
                           fontWeight: FontWeight.w800,
                           color: AppTheme.mutedText,
@@ -211,7 +211,7 @@ class _ProjectCalendarScreenState extends State<ProjectCalendarScreen> {
                                     children: [
                                       Text(
                                         '$day',
-                                        style: GoogleFonts.nunito(
+                                        style: GoogleFonts.onest(
                                           fontWeight: FontWeight.w800,
                                           color: AppTheme.darkText,
                                         ),
@@ -220,7 +220,7 @@ class _ProjectCalendarScreenState extends State<ProjectCalendarScreen> {
                                         Container(
                                           width: 6,
                                           height: 6,
-                                          decoration: const BoxDecoration(
+                                          decoration: BoxDecoration(
                                             color: AppTheme.neon,
                                             shape: BoxShape.circle,
                                           ),
@@ -234,7 +234,7 @@ class _ProjectCalendarScreenState extends State<ProjectCalendarScreen> {
                           const SizedBox(height: 16),
                           Text(
                             '${_iso(selected)} · ${dayProjects.length} төсөл',
-                            style: GoogleFonts.nunito(
+                            style: GoogleFonts.onest(
                               fontSize: 13,
                               fontWeight: FontWeight.w800,
                               color: AppTheme.darkText,

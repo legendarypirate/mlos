@@ -246,7 +246,7 @@ class _PeerReviewScreenState extends State<PeerReviewScreen>
                 child: Center(
                   child: Text(
                     'Нэвтэрсний дараа үнэлгээ өгөх боломжтой',
-                    style: GoogleFonts.nunito(color: AppTheme.mutedText),
+                    style: GoogleFonts.onest(color: AppTheme.mutedText),
                   ),
                 ),
               )
@@ -259,7 +259,7 @@ class _PeerReviewScreenState extends State<PeerReviewScreen>
                   unselectedLabelColor: AppTheme.mutedText,
                   indicatorColor: AppTheme.neon,
                   indicatorSize: TabBarIndicatorSize.tab,
-                  labelStyle: GoogleFonts.nunito(fontWeight: FontWeight.w800),
+                  labelStyle: GoogleFonts.onest(fontWeight: FontWeight.w800),
                   tabs: const [
                     Tab(text: 'Өгөх'),
                     Tab(text: 'Авсан'),
@@ -297,7 +297,7 @@ class _PeerReviewScreenState extends State<PeerReviewScreen>
             _peersError ??
                 'Үнэлэх ажилтан олдсонгүй.\nТаны албан тушаалыг шууд удирдлагаар бүртгэсэн ажилтан байхгүй байна.',
             textAlign: TextAlign.center,
-            style: GoogleFonts.nunito(color: AppTheme.mutedText),
+            style: GoogleFonts.onest(color: AppTheme.mutedText),
           ),
         ),
       );
@@ -338,7 +338,7 @@ class _PeerReviewScreenState extends State<PeerReviewScreen>
           if (index == 0) {
             return Text(
               peerReviewTodayLabel(),
-              style: GoogleFonts.nunito(
+              style: GoogleFonts.onest(
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
                 color: AppTheme.neon,
@@ -365,7 +365,7 @@ class _PeerReviewScreenState extends State<PeerReviewScreen>
       return Center(
         child: Text(
           'Танд ирсэн үнэлгээ байхгүй',
-          style: GoogleFonts.nunito(color: AppTheme.mutedText),
+          style: GoogleFonts.onest(color: AppTheme.mutedText),
         ),
       );
     }
@@ -396,7 +396,7 @@ class _PeerReviewScreenState extends State<PeerReviewScreen>
       return Center(
         child: Text(
           'Та одоогоор үнэлгээ өгөөгүй байна',
-          style: GoogleFonts.nunito(color: AppTheme.mutedText),
+          style: GoogleFonts.onest(color: AppTheme.mutedText),
         ),
       );
     }

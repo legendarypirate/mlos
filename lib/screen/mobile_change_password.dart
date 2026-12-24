@@ -88,11 +88,11 @@ class _MobileChangePasswordScreenState extends State<MobileChangePasswordScreen>
           (ctx) => AlertDialog(
             title: Text(
               BiometricService.setupPromptTitle,
-              style: GoogleFonts.nunito(fontWeight: FontWeight.w800),
+              style: GoogleFonts.onest(fontWeight: FontWeight.w800),
             ),
             content: Text(
               BiometricService.setupPromptMessage,
-              style: GoogleFonts.nunito(),
+              style: GoogleFonts.onest(),
             ),
             actions: [
               TextButton(
@@ -126,7 +126,7 @@ class _MobileChangePasswordScreenState extends State<MobileChangePasswordScreen>
           elevation: 0,
           title: Text(
             'Нууц үг солих',
-            style: GoogleFonts.nunito(
+            style: GoogleFonts.onest(
               fontWeight: FontWeight.w800,
               color: dark ? Colors.white : AppTheme.darkText,
             ),
@@ -155,7 +155,7 @@ class _MobileChangePasswordScreenState extends State<MobileChangePasswordScreen>
                           'Админаас өгсөн түр нууц үгээ оруулаад шинэ нууц үгээ '
                           'тохируулна уу. Энэ алхмыг зөвхөн анхны апп нэвтрэлтээр '
                           'хийнэ.',
-                          style: GoogleFonts.nunito(
+                          style: GoogleFonts.onest(
                             fontSize: 14,
                             height: 1.45,
                             color: dark ? Colors.white70 : AppTheme.mutedText,
@@ -218,7 +218,7 @@ class _MobileChangePasswordScreenState extends State<MobileChangePasswordScreen>
                             )
                             : Text(
                               'Хадгалах',
-                              style: GoogleFonts.nunito(
+                              style: GoogleFonts.onest(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w700,
                                 color: AppTheme.onNeon,
@@ -231,7 +231,7 @@ class _MobileChangePasswordScreenState extends State<MobileChangePasswordScreen>
                   onPressed: _submitting ? null : () => ApiClient.logout(),
                   child: Text(
                     'Гарах',
-                    style: GoogleFonts.nunito(
+                    style: GoogleFonts.onest(
                       fontWeight: FontWeight.w600,
                       color: AppTheme.mutedText,
                     ),
@@ -257,7 +257,7 @@ class _MobileChangePasswordScreenState extends State<MobileChangePasswordScreen>
       children: [
         Text(
           label,
-          style: GoogleFonts.nunito(
+          style: GoogleFonts.onest(
             fontSize: 11,
             fontWeight: FontWeight.w600,
             letterSpacing: 1.1,
@@ -269,7 +269,7 @@ class _MobileChangePasswordScreenState extends State<MobileChangePasswordScreen>
           controller: controller,
           obscureText: !visible,
           validator: validator,
-          style: GoogleFonts.nunito(fontSize: 15, color: AppTheme.darkText),
+          style: GoogleFonts.onest(fontSize: 15, color: AppTheme.darkText),
           decoration: AppTheme.inputDecoration(
             hint: '••••••••',
             prefixIcon: const Icon(Icons.lock_outline, color: Color(0xFF9E9E9E), size: 20),

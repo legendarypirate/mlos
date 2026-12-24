@@ -96,7 +96,7 @@ class _OperationsFolderPageState extends State<OperationsFolderPage> {
                           child: Text(
                             'Төсөл / Ажил модульд хандах эрх олгогдоогүй байна.',
                             textAlign: TextAlign.center,
-                            style: GoogleFonts.nunito(
+                            style: GoogleFonts.onest(
                               fontSize: 14,
                               fontWeight: FontWeight.w600,
                               color: AppTheme.mutedText,
@@ -153,7 +153,7 @@ class _OperationsFolderPageState extends State<OperationsFolderPage> {
                                         children: [
                                           Text(
                                             menu.title,
-                                            style: GoogleFonts.nunito(
+                                            style: GoogleFonts.onest(
                                               fontSize: 15,
                                               fontWeight: FontWeight.w800,
                                               color: AppTheme.darkText,
@@ -161,7 +161,7 @@ class _OperationsFolderPageState extends State<OperationsFolderPage> {
                                           ),
                                           Text(
                                             menu.subtitle,
-                                            style: GoogleFonts.nunito(
+                                            style: GoogleFonts.onest(
                                               fontSize: 12,
                                               fontWeight: FontWeight.w600,
                                               color: AppTheme.mutedText,

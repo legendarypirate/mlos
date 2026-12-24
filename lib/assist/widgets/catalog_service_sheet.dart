@@ -39,7 +39,7 @@ Future<Map<String, dynamic>?> showCatalogServiceSheet(
                 const SizedBox(height: 12),
                 Text(
                   'Тусламжийн төрөл',
-                  style: GoogleFonts.nunito(
+                  style: GoogleFonts.onest(
                     fontSize: 16,
                     fontWeight: FontWeight.w800,
                     color: AppTheme.darkText,
@@ -48,7 +48,7 @@ Future<Map<String, dynamic>?> showCatalogServiceSheet(
                 const SizedBox(height: 4),
                 Text(
                   'Юу болсныг сонгоод дуудлага өгнө үү',
-                  style: GoogleFonts.nunito(
+                  style: GoogleFonts.onest(
                     fontSize: 12,
                     color: AppTheme.mutedText,
                   ),
@@ -60,7 +60,7 @@ Future<Map<String, dynamic>?> showCatalogServiceSheet(
                     child: Center(
                       child: Text(
                         'Үйлчилгээ олдсонгүй. Дахин ачааллана уу.',
-                        style: GoogleFonts.nunito(
+                        style: GoogleFonts.onest(
                           color: AppTheme.mutedText,
                           fontWeight: FontWeight.w600,
                         ),
@@ -111,7 +111,7 @@ Future<Map<String, dynamic>?> showCatalogServiceSheet(
                                               AssistApi.assetUrl(image),
                                               fit: BoxFit.cover,
                                               errorBuilder: (_, _, _) =>
-                                                  const ColoredBox(
+                                                  ColoredBox(
                                                 color: Color(0x2221CDA8),
                                                 child: Icon(
                                                   Icons.handyman_rounded,
@@ -119,7 +119,7 @@ Future<Map<String, dynamic>?> showCatalogServiceSheet(
                                                 ),
                                               ),
                                             )
-                                          : const ColoredBox(
+                                          : ColoredBox(
                                               color: Color(0x2221CDA8),
                                               child: Icon(
                                                 Icons.handyman_rounded,
@@ -132,7 +132,7 @@ Future<Map<String, dynamic>?> showCatalogServiceSheet(
                                   Expanded(
                                     child: Text(
                                       title,
-                                      style: GoogleFonts.nunito(
+                                      style: GoogleFonts.onest(
                                         fontWeight: FontWeight.w700,
                                         fontSize: 13,
                                         color: AppTheme.darkText,

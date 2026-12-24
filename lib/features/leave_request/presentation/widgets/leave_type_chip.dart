@@ -33,7 +33,7 @@ class LeaveTypeChip extends StatelessWidget {
         alignment: Alignment.center,
         child: Text(
           label,
-          style: GoogleFonts.nunito(
+          style: GoogleFonts.onest(
             fontSize: 13,
             fontWeight: FontWeight.w700,
             color: selected ? AppTheme.onNeon : AppTheme.darkText,

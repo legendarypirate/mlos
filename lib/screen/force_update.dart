@@ -48,7 +48,7 @@ class ForceUpdateScreen extends StatelessWidget {
                     borderRadius: BorderRadius.circular(24),
                     border: Border.all(color: AppTheme.borderColor),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.system_update_alt_rounded,
                     size: 40,
                     color: AppTheme.neon,
@@ -58,7 +58,7 @@ class ForceUpdateScreen extends StatelessWidget {
                 Text(
                   'Шинэ хувилбар гарсан',
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.nunito(
+                  style: GoogleFonts.onest(
                     fontSize: 24,
                     fontWeight: FontWeight.w800,
                     color: AppTheme.darkText,
@@ -68,7 +68,7 @@ class ForceUpdateScreen extends StatelessWidget {
                 Text(
                   'Аппыг үргэлжлүүлэн ашиглахын тулд дэлгүүрээс шинэчлэнэ үү.',
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.nunito(
+                  style: GoogleFonts.onest(
                     fontSize: 15,
                     height: 1.45,
                     color: AppTheme.mutedText,
@@ -85,7 +85,7 @@ class ForceUpdateScreen extends StatelessWidget {
                         'Шинэ хувилбар: ${config.effectiveNewVersion}',
                     ].join('\n'),
                     textAlign: TextAlign.center,
-                    style: GoogleFonts.nunito(
+                    style: GoogleFonts.onest(
                       fontSize: 14,
                       height: 1.5,
                       fontWeight: FontWeight.w700,
@@ -108,7 +108,7 @@ class ForceUpdateScreen extends StatelessWidget {
                     ),
                     child: Text(
                       Platform.isIOS ? 'App Store-оос шинэчлэх' : 'Play Store-оос шинэчлэх',
-                      style: GoogleFonts.nunito(
+                      style: GoogleFonts.onest(
                         fontSize: 16,
                         fontWeight: FontWeight.w800,
                       ),

@@ -49,7 +49,7 @@ class ScreenHeader extends StatelessWidget {
             child: Text(
               title,
               textAlign: TextAlign.center,
-              style: GoogleFonts.nunito(
+              style: GoogleFonts.onest(
                 fontSize: 14,
                 fontWeight: FontWeight.w800,
                 color: AppTheme.neon,
@@ -67,7 +67,7 @@ class ScreenHeader extends StatelessWidget {
                     color: AppTheme.neon.withValues(alpha: 0.16),
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.person_outline,
                     color: AppTheme.neon,
                     size: 18,

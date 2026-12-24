@@ -77,7 +77,7 @@ class MealHistoryTile extends StatelessWidget {
                             order.title,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.nunito(
+                            style: GoogleFonts.onest(
                               fontSize: 14,
                               fontWeight: FontWeight.w800,
                               color: AppTheme.darkText,
@@ -95,7 +95,7 @@ class MealHistoryTile extends StatelessWidget {
                           ),
                           child: Text(
                             order.statusLabel(),
-                            style: GoogleFonts.nunito(
+                            style: GoogleFonts.onest(
                               fontSize: 11,
                               fontWeight: FontWeight.w700,
                               color: statusColor,
@@ -107,7 +107,7 @@ class MealHistoryTile extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       _historySubtitle(order, money),
-                      style: GoogleFonts.nunito(
+                      style: GoogleFonts.onest(
                         fontSize: 12,
                         color: AppTheme.mutedText,
                       ),
@@ -116,7 +116,7 @@ class MealHistoryTile extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text(
                         order.fulfillmentLabel,
-                        style: GoogleFonts.nunito(
+                        style: GoogleFonts.onest(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
                           color: AppTheme.darkText,
@@ -127,7 +127,7 @@ class MealHistoryTile extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text(
                         order.note,
-                        style: GoogleFonts.nunito(
+                        style: GoogleFonts.onest(
                           fontSize: 12,
                           color: AppTheme.mutedText,
                         ),

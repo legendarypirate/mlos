@@ -54,7 +54,7 @@ class LeaveFormCard extends StatelessWidget {
                     color: AppTheme.lightTeal,
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.event_busy_outlined,
                     color: AppTheme.primaryTeal,
                     size: 18,
@@ -68,7 +68,7 @@ class LeaveFormCard extends StatelessWidget {
                       Text('Шинэ хүсэлт', style: AppTheme.cardTitle),
                       Text(
                         'Огноо, цаг болон шалтгаанаа оруулна уу',
-                        style: GoogleFonts.nunito(
+                        style: GoogleFonts.onest(
                           fontSize: 12,
                           color: AppTheme.mutedText,
                         ),
@@ -136,7 +136,7 @@ class LeaveFormCard extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.timelapse,
                       color: AppTheme.primaryTeal,
                       size: 16,
@@ -144,14 +144,14 @@ class LeaveFormCard extends StatelessWidget {
                     const SizedBox(width: 8),
                     Text(
                       'Тооцогдсон: ',
-                      style: GoogleFonts.nunito(
+                      style: GoogleFonts.onest(
                         fontSize: 13,
                         color: AppTheme.darkText,
                       ),
                     ),
                     Text(
                       '${hours.toStringAsFixed(2)} цаг',
-                      style: GoogleFonts.nunito(
+                      style: GoogleFonts.onest(
                         fontSize: 13,
                         fontWeight: FontWeight.w800,
                         color: AppTheme.primaryTeal,
@@ -167,7 +167,7 @@ class LeaveFormCard extends StatelessWidget {
             TextFormField(
               controller: reasonController,
               maxLines: 3,
-              style: GoogleFonts.nunito(fontSize: 14, color: AppTheme.darkText),
+              style: GoogleFonts.onest(fontSize: 14, color: AppTheme.darkText),
               decoration: AppTheme.inputDecoration(
                 hint: 'Чөлөө авах шалтгаанаа бичнэ үү...',
               ).copyWith(
@@ -206,7 +206,7 @@ class LeaveFormCard extends StatelessWidget {
                       )
                     : Text(
                         'Илгээх',
-                        style: GoogleFonts.nunito(
+                        style: GoogleFonts.onest(
                           fontWeight: FontWeight.w700,
                           fontSize: 15,
                           color: AppTheme.onNeon,

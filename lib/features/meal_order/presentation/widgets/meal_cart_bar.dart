@@ -60,7 +60,7 @@ class MealCartBar extends StatelessWidget {
                       ),
                       child: Text(
                         '$cartCount',
-                        style: GoogleFonts.nunito(
+                        style: GoogleFonts.onest(
                           fontSize: 10,
                           fontWeight: FontWeight.w800,
                           color: AppTheme.onNeon,
@@ -77,7 +77,7 @@ class MealCartBar extends StatelessWidget {
                   children: [
                     Text(
                       'Сагс харах',
-                      style: GoogleFonts.nunito(
+                      style: GoogleFonts.onest(
                         fontSize: 14,
                         fontWeight: FontWeight.w800,
                         color: AppTheme.darkText,
@@ -85,7 +85,7 @@ class MealCartBar extends StatelessWidget {
                     ),
                     Text(
                       '$cartCount бараа · ${money.format(cartTotal)} ₮',
-                      style: GoogleFonts.nunito(
+                      style: GoogleFonts.onest(
                         fontSize: 12,
                         color: AppTheme.mutedText,
                       ),

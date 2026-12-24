@@ -49,7 +49,7 @@ class LeaveDateTimeButton extends StatelessWidget {
                   const SizedBox(width: 4),
                   Text(
                     title,
-                    style: GoogleFonts.nunito(
+                    style: GoogleFonts.onest(
                       fontSize: 9,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 0.6,
@@ -62,7 +62,7 @@ class LeaveDateTimeButton extends StatelessWidget {
               if (hasValue) ...[
                 Text(
                   DateFormat('MM/dd').format(value!),
-                  style: GoogleFonts.nunito(
+                  style: GoogleFonts.onest(
                     fontSize: 14,
                     fontWeight: FontWeight.w800,
                     color: AppTheme.darkText,
@@ -70,7 +70,7 @@ class LeaveDateTimeButton extends StatelessWidget {
                 ),
                 Text(
                   DateFormat('HH:mm').format(value!),
-                  style: GoogleFonts.nunito(
+                  style: GoogleFonts.onest(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                     color: AppTheme.primaryTeal,
@@ -79,7 +79,7 @@ class LeaveDateTimeButton extends StatelessWidget {
               ] else
                 Text(
                   subtitle,
-                  style: GoogleFonts.nunito(
+                  style: GoogleFonts.onest(
                     fontSize: 12,
                     color: AppTheme.mutedText,
                   ),

@@ -164,7 +164,7 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
                                   ),
                                   Text(
                                     '$_page / $_totalPages',
-                                    style: GoogleFonts.nunito(
+                                    style: GoogleFonts.onest(
                                       fontWeight: FontWeight.w700,
                                       color: AppTheme.mutedText,
                                     ),

@@ -146,8 +146,8 @@ class _HabState extends State<Hab> with SingleTickerProviderStateMixin {
                 unselectedLabelColor: AppTheme.mutedText,
                 indicatorColor: AppTheme.primaryTeal,
                 indicatorWeight: 3,
-                labelStyle: GoogleFonts.nunito(fontWeight: FontWeight.w700, fontSize: 13),
-                unselectedLabelStyle: GoogleFonts.nunito(fontWeight: FontWeight.w500, fontSize: 13),
+                labelStyle: GoogleFonts.onest(fontWeight: FontWeight.w700, fontSize: 13),
+                unselectedLabelStyle: GoogleFonts.onest(fontWeight: FontWeight.w500, fontSize: 13),
                 tabs: const [
                   Tab(text: 'Зааврууд'),
                   Tab(text: 'Ослын дуудлага'),
@@ -182,7 +182,7 @@ class _HabState extends State<Hab> with SingleTickerProviderStateMixin {
             child: Text(
               'Аюулгүй байдал',
               textAlign: TextAlign.center,
-              style: GoogleFonts.nunito(
+              style: GoogleFonts.onest(
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
                 color: AppTheme.primaryTeal,
@@ -198,7 +198,7 @@ class _HabState extends State<Hab> with SingleTickerProviderStateMixin {
                   ? NetworkImage(profileImageUrl!)
                   : null,
               child: profileImageUrl == null || profileImageUrl!.isEmpty
-                  ? const Icon(Icons.person_outline, color: AppTheme.primaryTeal, size: 20)
+                  ? Icon(Icons.person_outline, color: AppTheme.primaryTeal, size: 20)
                   : null,
             ),
           ),
@@ -212,14 +212,14 @@ class _HabState extends State<Hab> with SingleTickerProviderStateMixin {
       future: futureNotifications,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(child: CircularProgressIndicator(color: AppTheme.goldAccent));
+          return Center(child: CircularProgressIndicator(color: AppTheme.goldAccent));
         } else if (snapshot.hasError) {
           return Center(
-            child: Text('Алдаа гарлаа', style: GoogleFonts.nunito(color: AppTheme.mutedText)),
+            child: Text('Алдаа гарлаа', style: GoogleFonts.onest(color: AppTheme.mutedText)),
           );
         } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
           return Center(
-            child: Text('Заавар алга байна', style: GoogleFonts.nunito(color: AppTheme.mutedText)),
+            child: Text('Заавар алга байна', style: GoogleFonts.onest(color: AppTheme.mutedText)),
           );
         }
 
@@ -254,14 +254,14 @@ class _HabState extends State<Hab> with SingleTickerProviderStateMixin {
               const SizedBox(height: 4),
               Text(
                 'Ослын мэдээллээ бүртгэнэ үү',
-                style: GoogleFonts.nunito(fontSize: 13, color: AppTheme.mutedText),
+                style: GoogleFonts.onest(fontSize: 13, color: AppTheme.mutedText),
               ),
               const SizedBox(height: 20),
               Text('ОСЛЫН БАЙРШИЛ', style: AppTheme.labelStyle),
               const SizedBox(height: 8),
               TextFormField(
                 controller: locationController,
-                style: GoogleFonts.nunito(fontSize: 15, color: AppTheme.darkText),
+                style: GoogleFonts.onest(fontSize: 15, color: AppTheme.darkText),
                 decoration: AppTheme.inputDecoration(
                   hint: 'Байршил оруулна уу',
                   prefixIcon: Icon(Icons.location_on_outlined, color: AppTheme.navInactive, size: 20),
@@ -275,7 +275,7 @@ class _HabState extends State<Hab> with SingleTickerProviderStateMixin {
               TextFormField(
                 controller: descriptionController,
                 maxLines: 4,
-                style: GoogleFonts.nunito(fontSize: 15, color: AppTheme.darkText),
+                style: GoogleFonts.onest(fontSize: 15, color: AppTheme.darkText),
                 decoration: AppTheme.inputDecoration(
                   hint: 'Тайлбар бичнэ үү...',
                   prefixIcon: Icon(Icons.description_outlined, color: AppTheme.navInactive, size: 20),
@@ -293,7 +293,7 @@ class _HabState extends State<Hab> with SingleTickerProviderStateMixin {
                   icon: Icon(Icons.report_outlined, color: AppTheme.onNeon, size: 20),
                   label: Text(
                     'БҮРТГЭХ',
-                    style: GoogleFonts.nunito(
+                    style: GoogleFonts.onest(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 1.5,
@@ -357,14 +357,14 @@ class _HabState extends State<Hab> with SingleTickerProviderStateMixin {
       future: futureReports,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(child: CircularProgressIndicator(color: AppTheme.goldAccent));
+          return Center(child: CircularProgressIndicator(color: AppTheme.goldAccent));
         } else if (snapshot.hasError) {
           return Center(
-            child: Text('Алдаа гарлаа', style: GoogleFonts.nunito(color: AppTheme.mutedText)),
+            child: Text('Алдаа гарлаа', style: GoogleFonts.onest(color: AppTheme.mutedText)),
           );
         } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
           return Center(
-            child: Text('Ослын бүртгэл алга байна', style: GoogleFonts.nunito(color: AppTheme.mutedText)),
+            child: Text('Ослын бүртгэл алга байна', style: GoogleFonts.onest(color: AppTheme.mutedText)),
           );
         }
 
@@ -387,21 +387,21 @@ class _HabState extends State<Hab> with SingleTickerProviderStateMixin {
                       color: AppTheme.lightTeal,
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    child: const Icon(Icons.warning_amber_rounded, color: AppTheme.primaryTeal, size: 22),
+                    child: Icon(Icons.warning_amber_rounded, color: AppTheme.primaryTeal, size: 22),
                   ),
                   title: Text(
                     report.location,
-                    style: GoogleFonts.nunito(fontWeight: FontWeight.w700, color: AppTheme.darkText),
+                    style: GoogleFonts.onest(fontWeight: FontWeight.w700, color: AppTheme.darkText),
                   ),
                   subtitle: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const SizedBox(height: 4),
-                      Text(report.description, style: GoogleFonts.nunito(fontSize: 13, color: AppTheme.mutedText)),
+                      Text(report.description, style: GoogleFonts.onest(fontSize: 13, color: AppTheme.mutedText)),
                       const SizedBox(height: 4),
                       Text(
                         'Цаг: ${DateFormat('yyyy-MM-dd HH:mm').format(report.createdAt)}',
-                        style: GoogleFonts.nunito(fontSize: 11, color: AppTheme.labelColor),
+                        style: GoogleFonts.onest(fontSize: 11, color: AppTheme.labelColor),
                       ),
                     ],
                   ),
@@ -426,15 +426,15 @@ class _HabState extends State<Hab> with SingleTickerProviderStateMixin {
             color: AppTheme.lightTeal,
             borderRadius: BorderRadius.circular(10),
           ),
-          child: const Icon(Icons.security, color: AppTheme.primaryTeal, size: 22),
+          child: Icon(Icons.security, color: AppTheme.primaryTeal, size: 22),
         ),
         title: Text(
           title,
-          style: GoogleFonts.nunito(fontWeight: FontWeight.w700, color: AppTheme.darkText),
+          style: GoogleFonts.onest(fontWeight: FontWeight.w700, color: AppTheme.darkText),
         ),
         subtitle: Padding(
           padding: const EdgeInsets.only(top: 4),
-          child: Text(content, style: GoogleFonts.nunito(fontSize: 13, color: AppTheme.mutedText)),
+          child: Text(content, style: GoogleFonts.onest(fontSize: 13, color: AppTheme.mutedText)),
         ),
       ),
     );

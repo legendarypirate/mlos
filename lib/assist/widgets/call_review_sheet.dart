@@ -60,7 +60,7 @@ class _CallReviewSheetState extends State<_CallReviewSheet> {
             children: [
               Text(
                 'Үнэлгээ өгөх',
-                style: GoogleFonts.nunito(
+                style: GoogleFonts.onest(
                   fontSize: 18,
                   fontWeight: FontWeight.w800,
                   color: AppTheme.darkText,
@@ -69,7 +69,7 @@ class _CallReviewSheetState extends State<_CallReviewSheet> {
               const SizedBox(height: 4),
               Text(
                 '$name · $serviceName',
-                style: GoogleFonts.nunito(
+                style: GoogleFonts.onest(
                   fontSize: 13,
                   color: AppTheme.mutedText,
                 ),
@@ -121,7 +121,7 @@ class _CallReviewSheetState extends State<_CallReviewSheet> {
                 ),
                 child: Text(
                   'Илгээх',
-                  style: GoogleFonts.nunito(fontWeight: FontWeight.w800),
+                  style: GoogleFonts.onest(fontWeight: FontWeight.w800),
                 ),
               ),
             ],

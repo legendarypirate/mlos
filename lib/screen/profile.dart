@@ -790,7 +790,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           body: SafeArea(
             child:
                 _loading
-                    ? const Center(
+                    ? Center(
                       child: CircularProgressIndicator(color: AppTheme.neon),
                     )
                     : SingleChildScrollView(
@@ -965,7 +965,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                           )
                                           : Text(
                                             'ХАДГАЛАХ',
-                                            style: GoogleFonts.nunito(
+                                            style: GoogleFonts.onest(
                                               fontWeight: FontWeight.w700,
                                               letterSpacing: 1.5,
                                               color: AppTheme.darkBg,
@@ -1010,7 +1010,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           Expanded(
             child: Text(
               'Хувийн мэдээлэл',
-              style: GoogleFonts.nunito(
+              style: GoogleFonts.onest(
                 fontSize: 18,
                 fontWeight: FontWeight.w800,
                 color: AppTheme.darkText,
@@ -1034,7 +1034,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             children: [
               Text(
                 _fullName().isNotEmpty ? _fullName() : 'Хэрэглэгч',
-                style: GoogleFonts.nunito(
+                style: GoogleFonts.onest(
                   fontSize: 20,
                   fontWeight: FontWeight.w800,
                   color: AppTheme.darkText,
@@ -1043,7 +1043,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               const SizedBox(height: 4),
               Text(
                 position.isNotEmpty ? position : 'Хэрэглэгч',
-                style: GoogleFonts.nunito(
+                style: GoogleFonts.onest(
                   fontSize: 14,
                   color: AppTheme.mutedText,
                 ),
@@ -1106,7 +1106,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
               child: Text(
                 '$safePercent%',
-                style: GoogleFonts.nunito(
+                style: GoogleFonts.onest(
                   fontSize: 11,
                   fontWeight: FontWeight.w800,
                   color: ringColor,
@@ -1163,7 +1163,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       width: double.infinity,
       height: double.infinity,
       color: AppTheme.lightTeal,
-      child: const Icon(
+      child: Icon(
         Icons.person_outline,
         color: AppTheme.primaryTeal,
         size: 40,
@@ -1193,7 +1193,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               percent > 90
                   ? 'Ирц бүртгэхэд бэлэн'
                   : '90%-аас дээш бөглөөд ирцээ нээнэ',
-              style: GoogleFonts.nunito(
+              style: GoogleFonts.onest(
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
                 color: AppTheme.darkText,
@@ -1208,7 +1208,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     .map((e) => _labelForMissing(e.toString()))
                     .join(' · '),
                 textAlign: TextAlign.right,
-                style: GoogleFonts.nunito(
+                style: GoogleFonts.onest(
                   fontSize: 12.5,
                   color: AppTheme.mutedText,
                 ),
@@ -1309,7 +1309,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           const SizedBox(height: 6),
           Text(
             _registerValidationMessage!,
-            style: GoogleFonts.nunito(
+            style: GoogleFonts.onest(
               fontSize: 12,
               color: Colors.red.shade400,
               fontWeight: FontWeight.w600,
@@ -1357,7 +1357,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               textAlign: TextAlign.center,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: GoogleFonts.nunito(
+              style: GoogleFonts.onest(
                 fontSize: 10,
                 fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
                 color: selected ? bank.brandColor : AppTheme.darkText,
@@ -1397,7 +1397,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   children: [
                     Text(
                       _selectedBank.name,
-                      style: GoogleFonts.nunito(
+                      style: GoogleFonts.onest(
                         fontSize: 15,
                         fontWeight: FontWeight.w800,
                         color: AppTheme.darkText,
@@ -1406,7 +1406,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     const SizedBox(height: 2),
                     Text(
                       'Цалингийн данс',
-                      style: GoogleFonts.nunito(
+                      style: GoogleFonts.onest(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
                         letterSpacing: 0.4,
@@ -1436,7 +1436,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               keyboardType: TextInputType.number,
               maxLength: BankAccountValidator.accountLength,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              style: GoogleFonts.nunito(
+              style: GoogleFonts.onest(
                 fontSize: 17,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 1.6,
@@ -1486,7 +1486,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 _bankAccountController.text.isNotEmpty
                     ? formatBankAccountDisplay(_bankAccountController.text)
                     : '—',
-                style: GoogleFonts.nunito(
+                style: GoogleFonts.onest(
                   fontSize: 17,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 1.4,
@@ -1536,7 +1536,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       padding: const EdgeInsets.only(top: 8),
       child: Text(
         text,
-        style: GoogleFonts.nunito(fontSize: 13, color: AppTheme.mutedText),
+        style: GoogleFonts.onest(fontSize: 13, color: AppTheme.mutedText),
       ),
     );
   }
@@ -1564,7 +1564,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               children: [
                 Text(
                   title,
-                  style: GoogleFonts.nunito(
+                  style: GoogleFonts.onest(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
                     color: AppTheme.darkText,
@@ -1574,7 +1574,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   const SizedBox(height: 3),
                   Text(
                     subtitle,
-                    style: GoogleFonts.nunito(
+                    style: GoogleFonts.onest(
                       fontSize: 12.5,
                       color: AppTheme.mutedText,
                     ),
@@ -1589,7 +1589,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               child: Text(
                 trailing,
                 textAlign: TextAlign.right,
-                style: GoogleFonts.nunito(
+                style: GoogleFonts.onest(
                   fontSize: 12.5,
                   color: AppTheme.mutedText,
                 ),
@@ -1630,7 +1630,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             controller: controller,
             keyboardType: keyboard,
             maxLines: maxLines,
-            style: GoogleFonts.nunito(fontSize: 15, color: AppTheme.darkText),
+            style: GoogleFonts.onest(fontSize: 15, color: AppTheme.darkText),
             decoration: AppTheme.inputDecoration(hint: label),
             validator: (v) {
               if ((label == 'Овог' || label == 'Нэр' || label == 'Утас') &&
@@ -1643,7 +1643,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         else
           Text(
             controller.text.isNotEmpty ? controller.text : '—',
-            style: GoogleFonts.nunito(
+            style: GoogleFonts.onest(
               fontSize: 15,
               fontWeight: FontWeight.w600,
               color: AppTheme.darkText,
@@ -1679,7 +1679,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         else
           Text(
             labels[_gender] ?? (_gender.isNotEmpty ? _gender : '—'),
-            style: GoogleFonts.nunito(
+            style: GoogleFonts.onest(
               fontSize: 15,
               fontWeight: FontWeight.w600,
               color: AppTheme.darkText,
@@ -1703,7 +1703,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               decoration: AppTheme.inputDecoration(hint: 'Төрсөн огноо сонгох'),
               child: Text(
                 _birthDate == null ? 'Сонгох' : _formatDate(_birthDate),
-                style: GoogleFonts.nunito(
+                style: GoogleFonts.onest(
                   fontSize: 15,
                   color: AppTheme.darkText,
                 ),
@@ -1713,7 +1713,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         else
           Text(
             _formatDate(_birthDate),
-            style: GoogleFonts.nunito(
+            style: GoogleFonts.onest(
               fontSize: 15,
               fontWeight: FontWeight.w600,
               color: AppTheme.darkText,
@@ -1756,7 +1756,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       controller: controller,
       keyboardType: keyboard,
       maxLines: maxLines,
-      style: GoogleFonts.nunito(fontSize: 15, color: AppTheme.darkText),
+      style: GoogleFonts.onest(fontSize: 15, color: AppTheme.darkText),
       decoration: AppTheme.inputDecoration(hint: hint),
       validator:
           required
@@ -1849,7 +1849,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         decoration: AppTheme.inputDecoration(hint: label),
         child: Text(
           value,
-          style: GoogleFonts.nunito(fontSize: 15, color: AppTheme.darkText),
+          style: GoogleFonts.onest(fontSize: 15, color: AppTheme.darkText),
         ),
       ),
     );

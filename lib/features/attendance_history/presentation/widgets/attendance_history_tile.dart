@@ -37,7 +37,7 @@ class AttendanceHistoryTile extends StatelessWidget {
               children: [
                 Text(
                   item.dateLabel(),
-                  style: GoogleFonts.nunito(
+                  style: GoogleFonts.onest(
                     fontSize: 13.5,
                     fontWeight: FontWeight.w700,
                     color: AppTheme.darkText,
@@ -46,7 +46,7 @@ class AttendanceHistoryTile extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   item.totalLabel(),
-                  style: GoogleFonts.nunito(
+                  style: GoogleFonts.onest(
                     fontSize: 11.5,
                     color: AppTheme.mutedText,
                   ),
@@ -59,7 +59,7 @@ class AttendanceHistoryTile extends StatelessWidget {
             children: [
               Text(
                 item.shiftRange(),
-                style: GoogleFonts.nunito(
+                style: GoogleFonts.onest(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w600,
                   color: AppTheme.darkText,
@@ -68,7 +68,7 @@ class AttendanceHistoryTile extends StatelessWidget {
               const SizedBox(height: 2),
               Text(
                 item.statusLabel(),
-                style: GoogleFonts.nunito(
+                style: GoogleFonts.onest(
                   fontSize: 11.5,
                   fontWeight: FontWeight.w600,
                   color: item.statusColor(),

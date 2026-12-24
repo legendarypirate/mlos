@@ -33,7 +33,7 @@ class PeerTile extends StatelessWidget {
                 backgroundColor: AppTheme.lightTeal,
                 child: Text(
                   name.isNotEmpty ? name[0] : '?',
-                  style: GoogleFonts.nunito(
+                  style: GoogleFonts.onest(
                     fontWeight: FontWeight.w800,
                     color: AppTheme.neon,
                   ),
@@ -46,14 +46,14 @@ class PeerTile extends StatelessWidget {
                   children: [
                     Text(
                       name,
-                      style: GoogleFonts.nunito(
+                      style: GoogleFonts.onest(
                         fontWeight: FontWeight.w800,
                         color: AppTheme.darkText,
                       ),
                     ),
                     Text(
                       peer.position ?? '',
-                      style: GoogleFonts.nunito(
+                      style: GoogleFonts.onest(
                         fontSize: 12,
                         color: AppTheme.mutedText,
                       ),
@@ -71,10 +71,10 @@ class PeerTile extends StatelessWidget {
                 ),
                 child: Text(
                   reviewed ? 'Өгсөн' : 'Үнэлэх',
-                  style: GoogleFonts.nunito(
+                  style: GoogleFonts.onest(
                     fontSize: 12,
                     fontWeight: FontWeight.w800,
-                    color: reviewed ? AppTheme.neon : AppTheme.neonDark,
+                    color: AppTheme.neon,
                   ),
                 ),
               ),

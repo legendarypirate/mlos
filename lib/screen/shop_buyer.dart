@@ -125,7 +125,7 @@ class _ShopBuyerScreenState extends State<ShopBuyerScreen> {
             child: Text(
               _scanError!,
               textAlign: TextAlign.center,
-              style: GoogleFonts.nunito(color: Colors.red.shade400, fontWeight: FontWeight.w600),
+              style: GoogleFonts.onest(color: Colors.red.shade400, fontWeight: FontWeight.w600),
             ),
           ),
       ],
@@ -144,17 +144,17 @@ class _ShopBuyerScreenState extends State<ShopBuyerScreen> {
             const SizedBox(height: 12),
             Text(
               'Амжилттай',
-              style: GoogleFonts.nunito(fontSize: 20, fontWeight: FontWeight.w800),
+              style: GoogleFonts.onest(fontSize: 20, fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: 8),
             Text(
               '${_amount(row['amount']).toStringAsFixed(0)} ₮',
-              style: GoogleFonts.nunito(fontSize: 24, fontWeight: FontWeight.w800, color: AppTheme.neon),
+              style: GoogleFonts.onest(fontSize: 24, fontWeight: FontWeight.w800, color: AppTheme.neon),
             ),
             const SizedBox(height: 4),
             Text(
               _employeeName(_employee(row['seller'] ?? row['sellerEmployee'])),
-              style: GoogleFonts.nunito(color: AppTheme.mutedText),
+              style: GoogleFonts.onest(color: AppTheme.mutedText),
             ),
             const SizedBox(height: 16),
             OutlinedButton(

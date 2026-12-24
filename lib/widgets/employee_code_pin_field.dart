@@ -205,7 +205,7 @@ class _PinCell extends StatelessWidget {
             ? Container(width: 2, height: 22, color: AppTheme.neon)
             : Text(
                 char,
-                style: GoogleFonts.nunito(
+                style: GoogleFonts.onest(
                   fontSize: 20,
                   fontWeight: FontWeight.w800,
                   color: AppTheme.darkText,

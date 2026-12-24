@@ -174,7 +174,7 @@ class FuelEquipmentPicker extends StatelessWidget {
             Expanded(
               child: Text(
                 empty ? 'Техник олдсонгүй' : (label ?? hint),
-                style: GoogleFonts.nunito(
+                style: GoogleFonts.onest(
                   fontSize: 14,
                   fontWeight: label != null ? FontWeight.w700 : FontWeight.w500,
                   color: label != null ? AppTheme.darkText : AppTheme.mutedText,
@@ -304,7 +304,7 @@ class _FuelEquipmentSearchSheetState extends State<FuelEquipmentSearchSheet> {
                   ? Center(
                       child: Text(
                         'Олдсонгүй',
-                        style: GoogleFonts.nunito(color: AppTheme.mutedText),
+                        style: GoogleFonts.onest(color: AppTheme.mutedText),
                       ),
                     )
                   : ListView.separated(
@@ -326,7 +326,7 @@ class _FuelEquipmentSearchSheetState extends State<FuelEquipmentSearchSheet> {
                             padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
                             child: Text(
                               row.header!,
-                              style: GoogleFonts.nunito(
+                              style: GoogleFonts.onest(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w800,
                                 color: AppTheme.mutedText,
@@ -349,7 +349,7 @@ class _FuelEquipmentSearchSheetState extends State<FuelEquipmentSearchSheet> {
                         return ListTile(
                           title: Text(
                             label,
-                            style: GoogleFonts.nunito(
+                            style: GoogleFonts.onest(
                               fontWeight: FontWeight.w700,
                               color: blocked
                                   ? AppTheme.mutedText
@@ -361,7 +361,7 @@ class _FuelEquipmentSearchSheetState extends State<FuelEquipmentSearchSheet> {
                               fleet,
                               if (blockReason != null) blockReason,
                             ].join(' · '),
-                            style: GoogleFonts.nunito(
+                            style: GoogleFonts.onest(
                               fontSize: 11,
                               color: AppTheme.mutedText,
                             ),

@@ -157,7 +157,7 @@ class _InspectionHubScreenState extends State<InspectionHubScreen> {
                                   padding: const EdgeInsets.only(bottom: 18),
                                   child: Text(
                                     'Хүлээлгэж өгсөн түүх байхгүй',
-                                    style: GoogleFonts.nunito(
+                                    style: GoogleFonts.onest(
                                       color: AppTheme.mutedText,
                                       fontSize: 13,
                                       fontWeight: FontWeight.w600,
@@ -187,7 +187,7 @@ class _InspectionHubScreenState extends State<InspectionHubScreen> {
                                   padding: const EdgeInsets.only(bottom: 8),
                                   child: Text(
                                     'Хүлээж авсан түүх байхгүй',
-                                    style: GoogleFonts.nunito(
+                                    style: GoogleFonts.onest(
                                       color: AppTheme.mutedText,
                                       fontSize: 13,
                                       fontWeight: FontWeight.w600,
@@ -236,7 +236,7 @@ class _InspectionHubScreenState extends State<InspectionHubScreen> {
                 const SizedBox(width: 10),
                 Text(
                   'Шинэ хүлээлцэх эхлүүлэх',
-                  style: GoogleFonts.nunito(
+                  style: GoogleFonts.onest(
                     fontWeight: FontWeight.w800,
                     fontSize: 16,
                   ),
@@ -265,7 +265,7 @@ class _Header extends StatelessWidget {
             child: Text(
               'Хүлээлцэх / шалгалт',
               textAlign: TextAlign.center,
-              style: GoogleFonts.nunito(
+              style: GoogleFonts.onest(
                 fontSize: 15,
                 fontWeight: FontWeight.w800,
                 color: AppTheme.neon,
@@ -331,7 +331,7 @@ class _HeroBanner extends StatelessWidget {
                   children: [
                     Text(
                       'Нүүрс тээвэр',
-                      style: GoogleFonts.nunito(
+                      style: GoogleFonts.onest(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 0.8,
@@ -340,7 +340,7 @@ class _HeroBanner extends StatelessWidget {
                     ),
                     Text(
                       'Техник хүлээлцэх',
-                      style: GoogleFonts.nunito(
+                      style: GoogleFonts.onest(
                         fontSize: 22,
                         fontWeight: FontWeight.w900,
                         height: 1.15,
@@ -355,7 +355,7 @@ class _HeroBanner extends StatelessWidget {
           const SizedBox(height: 14),
           Text(
             'Толгой, чиргүүл, 5th wheel, тоормос, дугуй, гэрэл, кабель, аюулгүй байдал — бүгдийг нэг урсгалаар.',
-            style: GoogleFonts.nunito(
+            style: GoogleFonts.onest(
               fontSize: 13.5,
               height: 1.45,
               color: AppTheme.mutedText,
@@ -393,7 +393,7 @@ class _Chip extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: GoogleFonts.nunito(
+        style: GoogleFonts.onest(
           fontSize: 12,
           fontWeight: FontWeight.w700,
           color: AppTheme.darkText,
@@ -411,7 +411,7 @@ class _SectionLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       text,
-      style: GoogleFonts.nunito(
+      style: GoogleFonts.onest(
         fontSize: 13,
         fontWeight: FontWeight.w800,
         letterSpacing: 0.4,
@@ -438,7 +438,7 @@ class _EmptyState extends StatelessWidget {
           const SizedBox(height: 12),
           Text(
             'Одоогоор хүлээлцэх байхгүй',
-            style: GoogleFonts.nunito(
+            style: GoogleFonts.onest(
               fontSize: 16,
               fontWeight: FontWeight.w700,
               color: AppTheme.darkText,
@@ -448,7 +448,7 @@ class _EmptyState extends StatelessWidget {
           Text(
             'Ээлж эхлэхээс өмнө техник шалгаад\nхамт ажиллагчдаа хүлээлгэнэ үү.',
             textAlign: TextAlign.center,
-            style: GoogleFonts.nunito(
+            style: GoogleFonts.onest(
               fontSize: 13,
               height: 1.4,
               color: AppTheme.mutedText,
@@ -537,7 +537,7 @@ class _SessionCard extends StatelessWidget {
                   children: [
                     Text(
                       plate,
-                      style: GoogleFonts.nunito(
+                      style: GoogleFonts.onest(
                         fontSize: 16,
                         fontWeight: FontWeight.w800,
                         color: AppTheme.darkText,
@@ -549,7 +549,7 @@ class _SessionCard extends StatelessWidget {
                         detail,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.nunito(
+                        style: GoogleFonts.onest(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                           color: AppTheme.neon,
@@ -559,7 +559,7 @@ class _SessionCard extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       '${session.kind.labelMn} · $time',
-                      style: GoogleFonts.nunito(
+                      style: GoogleFonts.onest(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                         color: AppTheme.mutedText,
@@ -571,7 +571,7 @@ class _SessionCard extends StatelessWidget {
                         counterpart,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.nunito(
+                        style: GoogleFonts.onest(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
                           color: AppTheme.darkText,
@@ -584,7 +584,7 @@ class _SessionCard extends StatelessWidget {
                         session.route,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.nunito(
+                        style: GoogleFonts.onest(
                           fontSize: 12,
                           color: AppTheme.mutedText,
                         ),
@@ -614,7 +614,7 @@ class _SessionCard extends StatelessWidget {
                       !session.isComplete
                           ? 'Ноорог'
                           : session.involvement.chipMn,
-                      style: GoogleFonts.nunito(
+                      style: GoogleFonts.onest(
                         fontSize: 11,
                         fontWeight: FontWeight.w800,
                         color:
@@ -630,7 +630,7 @@ class _SessionCard extends StatelessWidget {
                     const SizedBox(height: 6),
                     Text(
                       '$defects гэмтэл',
-                      style: GoogleFonts.nunito(
+                      style: GoogleFonts.onest(
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
                         color: const Color(0xFFC4562A),

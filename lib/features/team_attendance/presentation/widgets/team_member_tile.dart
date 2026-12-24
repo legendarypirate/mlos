@@ -28,7 +28,7 @@ class TeamMemberTile extends StatelessWidget {
             backgroundColor: AppTheme.lightTeal,
             child: Text(
               name.isNotEmpty ? name[0] : '?',
-              style: GoogleFonts.nunito(
+              style: GoogleFonts.onest(
                 fontWeight: FontWeight.w800,
                 color: AppTheme.neon,
               ),
@@ -41,7 +41,7 @@ class TeamMemberTile extends StatelessWidget {
               children: [
                 Text(
                   name,
-                  style: GoogleFonts.nunito(
+                  style: GoogleFonts.onest(
                     fontWeight: FontWeight.w800,
                     color: AppTheme.darkText,
                   ),
@@ -49,7 +49,7 @@ class TeamMemberTile extends StatelessWidget {
                 if (member.positionName != null && member.positionName!.isNotEmpty)
                   Text(
                     member.positionName!,
-                    style: GoogleFonts.nunito(
+                    style: GoogleFonts.onest(
                       fontSize: 12,
                       color: AppTheme.mutedText,
                     ),

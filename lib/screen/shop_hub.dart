@@ -86,7 +86,7 @@ class _ShopHubScreenState extends State<ShopHubScreen> {
                     child: Text(
                       'Дэлгүүрийн эрх олгогдоогүй байна.\nАдмин Roles → Mobile permissions-оос тохируулна уу.',
                       textAlign: TextAlign.center,
-                      style: GoogleFonts.nunito(
+                      style: GoogleFonts.onest(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
                         color: AppTheme.mutedText,

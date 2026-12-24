@@ -67,7 +67,7 @@ class PayrollBankBadge extends StatelessWidget {
       child: Text(
         bank.shortLabel,
         textAlign: TextAlign.center,
-        style: GoogleFonts.nunito(
+        style: GoogleFonts.onest(
           fontSize: size * 0.22,
           fontWeight: FontWeight.w800,
           color: bank.brandColor,

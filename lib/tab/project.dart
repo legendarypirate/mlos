@@ -30,7 +30,7 @@ class _ProjectState extends State<Project> {
   int ongoingTasks = 0;
   int finishedTasks = 0;
 
-  static const _primaryTeal = AppTheme.neon;
+  static Color get _primaryTeal => AppTheme.neon;
   static Color get _lightTeal => AppTheme.lightTeal;
   static Color get _darkText => AppTheme.darkText;
   static Color get _mutedText => AppTheme.mutedText;
@@ -135,12 +135,12 @@ class _ProjectState extends State<Project> {
             _buildHeader(),
             Expanded(
               child: isLoading
-                  ? const Center(child: CircularProgressIndicator(color: _primaryTeal))
+                  ? Center(child: CircularProgressIndicator(color: _primaryTeal))
                   : projects.isEmpty
                       ? Center(
                           child: Text(
                             'Төсөл олдсонгүй',
-                            style: GoogleFonts.nunito(color: _mutedText),
+                            style: GoogleFonts.onest(color: _mutedText),
                           ),
                         )
                       : SingleChildScrollView(
@@ -190,7 +190,7 @@ class _ProjectState extends State<Project> {
             child: Text(
               'Төслийн жагсаалт',
               textAlign: TextAlign.center,
-              style: GoogleFonts.nunito(
+              style: GoogleFonts.onest(
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
                 color: _primaryTeal,
@@ -206,7 +206,7 @@ class _ProjectState extends State<Project> {
                   ? NetworkImage(profileImageUrl!)
                   : null,
               child: profileImageUrl == null || profileImageUrl!.isEmpty
-                  ? const Icon(Icons.person_outline, color: _primaryTeal, size: 20)
+                  ? Icon(Icons.person_outline, color: _primaryTeal, size: 20)
                   : null,
             ),
           ),
@@ -221,7 +221,7 @@ class _ProjectState extends State<Project> {
       children: [
         Text(
           'OVERVIEW',
-          style: GoogleFonts.nunito(
+          style: GoogleFonts.onest(
             fontSize: 11,
             fontWeight: FontWeight.w700,
             letterSpacing: 1.2,
@@ -236,7 +236,7 @@ class _ProjectState extends State<Project> {
             Expanded(
               child: Text(
                 'Идэвхтэй төслүүд',
-                style: GoogleFonts.nunito(
+                style: GoogleFonts.onest(
                   fontSize: 24,
                   fontWeight: FontWeight.w800,
                   color: _darkText,
@@ -245,7 +245,7 @@ class _ProjectState extends State<Project> {
             ),
             Text(
               'Бүгдийг харах →',
-              style: GoogleFonts.nunito(
+              style: GoogleFonts.onest(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
                 color: _primaryTeal,
@@ -282,7 +282,7 @@ class _ProjectState extends State<Project> {
                           Expanded(
                             child: Text(
                               project['name']?.toString() ?? '',
-                              style: GoogleFonts.nunito(
+                              style: GoogleFonts.onest(
                                 fontSize: 17,
                                 fontWeight: FontWeight.w800,
                                 color: _darkText,
@@ -301,7 +301,7 @@ class _ProjectState extends State<Project> {
                         ),
                         child: Text(
                           project['status']?.toString() ?? 'Active',
-                          style: GoogleFonts.nunito(
+                          style: GoogleFonts.onest(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                             color: _primaryTeal,
@@ -331,7 +331,7 @@ class _ProjectState extends State<Project> {
                             onPressed: () => _openProject(project),
                             child: Text(
                               'Details',
-                              style: GoogleFonts.nunito(
+                              style: GoogleFonts.onest(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w600,
                                 color: _mutedText,
@@ -353,7 +353,7 @@ class _ProjectState extends State<Project> {
                             ),
                             child: Text(
                               'Manage',
-                              style: GoogleFonts.nunito(
+                              style: GoogleFonts.onest(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -384,7 +384,7 @@ class _ProjectState extends State<Project> {
             children: [
               Text(
                 label,
-                style: GoogleFonts.nunito(
+                style: GoogleFonts.onest(
                   fontSize: 10,
                   fontWeight: FontWeight.w600,
                   letterSpacing: 0.8,
@@ -394,7 +394,7 @@ class _ProjectState extends State<Project> {
               const SizedBox(height: 2),
               Text(
                 value?.toString() ?? '',
-                style: GoogleFonts.nunito(
+                style: GoogleFonts.onest(
                   fontSize: isBudget ? 15 : 14,
                   fontWeight: isBudget ? FontWeight.w700 : FontWeight.w500,
                   color: isBudget ? _primaryTeal : _darkText,
@@ -427,7 +427,7 @@ class _ProjectState extends State<Project> {
               Expanded(
                 child: Text(
                   project['name']?.toString() ?? 'Төсөл',
-                  style: GoogleFonts.nunito(
+                  style: GoogleFonts.onest(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
                     color: _darkText,
@@ -454,7 +454,7 @@ class _ProjectState extends State<Project> {
                     children: [
                       TextSpan(
                         text: '$_progressPercent%',
-                        style: GoogleFonts.nunito(
+                        style: GoogleFonts.onest(
                           fontSize: 32,
                           fontWeight: FontWeight.w800,
                           color: _primaryTeal,
@@ -462,7 +462,7 @@ class _ProjectState extends State<Project> {
                       ),
                       TextSpan(
                         text: ' PROGRESS',
-                        style: GoogleFonts.nunito(
+                        style: GoogleFonts.onest(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
                           color: _mutedText,
@@ -501,7 +501,7 @@ class _ProjectState extends State<Project> {
         children: [
           Text(
             label,
-            style: GoogleFonts.nunito(
+            style: GoogleFonts.onest(
               fontSize: 10,
               fontWeight: FontWeight.w600,
               letterSpacing: 0.8,
@@ -511,7 +511,7 @@ class _ProjectState extends State<Project> {
           const SizedBox(height: 4),
           Text(
             value,
-            style: GoogleFonts.nunito(
+            style: GoogleFonts.onest(
               fontSize: 14,
               fontWeight: FontWeight.w700,
               color: _darkText,
@@ -530,7 +530,7 @@ class _ProjectState extends State<Project> {
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [AppTheme.neon, AppTheme.neonDark],
+          colors: [AppTheme.hero, AppTheme.neonDark],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -541,7 +541,7 @@ class _ProjectState extends State<Project> {
         children: [
           Text(
             'Platform Performance',
-            style: GoogleFonts.nunito(
+            style: GoogleFonts.onest(
               fontSize: 18,
               fontWeight: FontWeight.w800,
               color: Colors.white,
@@ -550,7 +550,7 @@ class _ProjectState extends State<Project> {
           const SizedBox(height: 8),
           Text(
             'Your tracked projects have reached $_progressPercent% operational efficiency this quarter. Great work, team.',
-            style: GoogleFonts.nunito(
+            style: GoogleFonts.onest(
               fontSize: 13,
               color: Colors.white.withValues(alpha: 0.85),
               height: 1.4,
@@ -584,7 +584,7 @@ class _ProjectState extends State<Project> {
       children: [
         Text(
           value,
-          style: GoogleFonts.nunito(
+          style: GoogleFonts.onest(
             fontSize: large ? 22 : 20,
             fontWeight: FontWeight.w800,
             color: Colors.white,
@@ -594,7 +594,7 @@ class _ProjectState extends State<Project> {
         const SizedBox(height: 4),
         Text(
           label,
-          style: GoogleFonts.nunito(
+          style: GoogleFonts.onest(
             fontSize: 10,
             fontWeight: FontWeight.w600,
             letterSpacing: 0.8,

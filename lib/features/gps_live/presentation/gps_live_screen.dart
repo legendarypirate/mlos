@@ -220,7 +220,7 @@ class _GpsLiveScreenState extends State<GpsLiveScreen> {
                     child: Text(
                       'GPS байршил харах эрх олгогдоогүй байна.\nАдмин Roles → Mobile permissions-оос «GPS байршил»-ыг тохируулна уу.',
                       textAlign: TextAlign.center,
-                      style: GoogleFonts.nunito(
+                      style: GoogleFonts.onest(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
                         color: AppTheme.mutedText,
@@ -330,13 +330,13 @@ class _GpsLiveScreenState extends State<GpsLiveScreen> {
                                 _vehicles.isEmpty ? null : _openVehicleList,
                             style: FilledButton.styleFrom(
                               backgroundColor: AppTheme.neon,
-                              foregroundColor: Colors.white,
+                              foregroundColor: AppTheme.onNeon,
                               padding: const EdgeInsets.symmetric(vertical: 12),
                             ),
                             icon: const Icon(Icons.list_alt_rounded, size: 18),
                             label: Text(
                               'Төхөөрөмж (${_vehicles.length})',
-                              style: GoogleFonts.nunito(
+                              style: GoogleFonts.onest(
                                 fontWeight: FontWeight.w800,
                               ),
                             ),
@@ -421,7 +421,7 @@ class _GpsLiveScreenState extends State<GpsLiveScreen> {
               children: [
                 Text(
                   '${card.$2}',
-                  style: GoogleFonts.nunito(
+                  style: GoogleFonts.onest(
                     fontWeight: FontWeight.w800,
                     color: card.$3,
                     fontSize: 16,
@@ -430,7 +430,7 @@ class _GpsLiveScreenState extends State<GpsLiveScreen> {
                 const SizedBox(width: 6),
                 Text(
                   card.$1,
-                  style: GoogleFonts.nunito(
+                  style: GoogleFonts.onest(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
                     color: AppTheme.mutedText,
@@ -474,14 +474,14 @@ class _GpsLiveScreenState extends State<GpsLiveScreen> {
                       vehicle.plateNumber.isEmpty
                           ? vehicle.title
                           : vehicle.plateNumber,
-                      style: GoogleFonts.nunito(
+                      style: GoogleFonts.onest(
                         fontWeight: FontWeight.w800,
                         color: AppTheme.darkText,
                       ),
                     ),
                     Text(
                       '${gpsStatusLabel(status)} · ${(vehicle.position?.speed ?? 0).round()} км/ц · ${formatGpsAgo(vehicle.lastUpdateSec)}',
-                      style: GoogleFonts.nunito(
+                      style: GoogleFonts.onest(
                         fontSize: 11,
                         color: AppTheme.mutedText,
                       ),
@@ -518,7 +518,7 @@ class _GpsLiveScreenState extends State<GpsLiveScreen> {
               children: [
                 Text(
                   vehicle.title,
-                  style: GoogleFonts.nunito(
+                  style: GoogleFonts.onest(
                     fontWeight: FontWeight.w800,
                     fontSize: 18,
                     color: AppTheme.darkText,
@@ -526,7 +526,7 @@ class _GpsLiveScreenState extends State<GpsLiveScreen> {
                 ),
                 Text(
                   vehicle.plateNumber,
-                  style: GoogleFonts.nunito(color: AppTheme.mutedText),
+                  style: GoogleFonts.onest(color: AppTheme.mutedText),
                 ),
                 const SizedBox(height: 12),
                 Wrap(
@@ -554,7 +554,7 @@ class _GpsLiveScreenState extends State<GpsLiveScreen> {
                 const SizedBox(height: 12),
                 Text(
                   vehicle.address,
-                  style: GoogleFonts.nunito(
+                  style: GoogleFonts.onest(
                     color: AppTheme.darkText,
                     height: 1.35,
                   ),
@@ -563,7 +563,7 @@ class _GpsLiveScreenState extends State<GpsLiveScreen> {
                   const SizedBox(height: 10),
                   Text(
                     'Хурд хэтрүүлсэн: ${(pos?.speed ?? 0).round()} км/ц (хязгаар $gpsOverspeedLimitKmh)',
-                    style: GoogleFonts.nunito(
+                    style: GoogleFonts.onest(
                       color: const Color(0xFFEF4444),
                       fontWeight: FontWeight.w700,
                     ),
@@ -590,11 +590,11 @@ class _GpsLiveScreenState extends State<GpsLiveScreen> {
         children: [
           Text(
             label,
-            style: GoogleFonts.nunito(fontSize: 11, color: AppTheme.mutedText),
+            style: GoogleFonts.onest(fontSize: 11, color: AppTheme.mutedText),
           ),
           Text(
             value,
-            style: GoogleFonts.nunito(
+            style: GoogleFonts.onest(
               fontWeight: FontWeight.w800,
               color: AppTheme.darkText,
             ),
@@ -611,7 +611,7 @@ class _GpsLiveScreenState extends State<GpsLiveScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       child: Text(
         text,
-        style: GoogleFonts.nunito(
+        style: GoogleFonts.onest(
           fontSize: 12,
           fontWeight: FontWeight.w600,
           color: color,
@@ -729,7 +729,7 @@ class _VehicleListSheetState extends State<_VehicleListSheet> {
                       ? Center(
                         child: Text(
                           'Ажилтан / техник олдсонгүй',
-                          style: GoogleFonts.nunito(color: AppTheme.mutedText),
+                          style: GoogleFonts.onest(color: AppTheme.mutedText),
                         ),
                       )
                       : ListView.separated(
@@ -749,14 +749,14 @@ class _VehicleListSheetState extends State<_VehicleListSheet> {
                             ),
                             title: Text(
                               v.plateNumber.isEmpty ? v.title : v.plateNumber,
-                              style: GoogleFonts.nunito(
+                              style: GoogleFonts.onest(
                                 fontWeight: FontWeight.w800,
                                 color: AppTheme.darkText,
                               ),
                             ),
                             subtitle: Text(
                               '${v.title} · ${gpsStatusLabel(v.status)} · ${(v.position?.speed ?? 0).round()} км/ц',
-                              style: GoogleFonts.nunito(
+                              style: GoogleFonts.onest(
                                 fontSize: 12,
                                 color: AppTheme.mutedText,
                               ),

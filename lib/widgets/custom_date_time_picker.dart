@@ -179,7 +179,7 @@ class _CustomDateTimeSheetState extends State<_CustomDateTimeSheet> {
                                 _minute,
                               ),
                             ),
-                            style: GoogleFonts.nunito(
+                            style: GoogleFonts.onest(
                               fontSize: 18,
                               fontWeight: FontWeight.w800,
                               color: AppTheme.darkText,
@@ -211,7 +211,7 @@ class _CustomDateTimeSheetState extends State<_CustomDateTimeSheet> {
                           _roundIconBtn(Icons.chevron_left_rounded, () => _shiftMonth(-1)),
                           Text(
                             monthLabel,
-                            style: GoogleFonts.nunito(
+                            style: GoogleFonts.onest(
                               fontSize: 16,
                               fontWeight: FontWeight.w800,
                               color: AppTheme.darkText,
@@ -228,7 +228,7 @@ class _CustomDateTimeSheetState extends State<_CustomDateTimeSheet> {
                                 child: Center(
                                   child: Text(
                                     w,
-                                    style: GoogleFonts.nunito(
+                                    style: GoogleFonts.onest(
                                       fontSize: 12,
                                       fontWeight: FontWeight.w700,
                                       color: AppTheme.mutedText,
@@ -277,7 +277,7 @@ class _CustomDateTimeSheetState extends State<_CustomDateTimeSheet> {
                               ),
                               child: Text(
                                 '${day.day}',
-                                style: GoogleFonts.nunito(
+                                style: GoogleFonts.onest(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w700,
                                   color: disabled
@@ -325,7 +325,7 @@ class _CustomDateTimeSheetState extends State<_CustomDateTimeSheet> {
                         ),
                         child: Text(
                           'БОЛИХ',
-                          style: GoogleFonts.nunito(fontWeight: FontWeight.w700, color: AppTheme.neon),
+                          style: GoogleFonts.onest(fontWeight: FontWeight.w700, color: AppTheme.neon),
                         ),
                       ),
                     ),
@@ -339,7 +339,7 @@ class _CustomDateTimeSheetState extends State<_CustomDateTimeSheet> {
                         ),
                         child: Text(
                           'СОНГОХ',
-                          style: GoogleFonts.nunito(
+                          style: GoogleFonts.onest(
                             fontWeight: FontWeight.w700,
                             letterSpacing: 1.2,
                             color: AppTheme.darkBg,
@@ -411,7 +411,7 @@ class _CustomDateTimeSheetState extends State<_CustomDateTimeSheet> {
                     return Center(
                       child: Text(
                         index.toString().padLeft(2, '0'),
-                        style: GoogleFonts.nunito(
+                        style: GoogleFonts.onest(
                           fontSize: selected ? 22 : 16,
                           fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
                           color: selected ? AppTheme.darkText : AppTheme.mutedText,

@@ -77,7 +77,7 @@ class MealCartRow extends StatelessWidget {
               children: [
                 Text(
                   line.itemName,
-                  style: GoogleFonts.nunito(
+                  style: GoogleFonts.onest(
                     fontSize: 14,
                     fontWeight: FontWeight.w800,
                     color: AppTheme.darkText,
@@ -85,7 +85,7 @@ class MealCartRow extends StatelessWidget {
                 ),
                 Text(
                   '${money.format(line.price)} ₮',
-                  style: GoogleFonts.nunito(
+                  style: GoogleFonts.onest(
                     fontSize: 12,
                     color: AppTheme.mutedText,
                   ),
@@ -98,7 +98,7 @@ class MealCartRow extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(horizontal: 10),
                       child: Text(
                         '${line.qty}',
-                        style: GoogleFonts.nunito(
+                        style: GoogleFonts.onest(
                           fontWeight: FontWeight.w800,
                           color: AppTheme.darkText,
                         ),

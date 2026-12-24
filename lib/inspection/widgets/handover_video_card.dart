@@ -44,7 +44,7 @@ class _HandoverVideoCardState extends State<HandoverVideoCard> {
       SnackBar(
         content: Text(
           message,
-          style: GoogleFonts.nunito(
+          style: GoogleFonts.onest(
             fontWeight: FontWeight.w700,
             color: Colors.white,
           ),
@@ -185,7 +185,7 @@ class _HandoverVideoCardState extends State<HandoverVideoCard> {
                   children: [
                     Text(
                       'Хүлээлцэх бичлэг',
-                      style: GoogleFonts.nunito(
+                      style: GoogleFonts.onest(
                         fontSize: 14,
                         fontWeight: FontWeight.w800,
                         color: AppTheme.darkText,
@@ -193,7 +193,7 @@ class _HandoverVideoCardState extends State<HandoverVideoCard> {
                     ),
                     Text(
                       'Галерейгаас нэг бичлэг · хамгийн ихдээ 10 мин',
-                      style: GoogleFonts.nunito(
+                      style: GoogleFonts.onest(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
                         color: AppTheme.mutedText,
@@ -220,7 +220,7 @@ class _HandoverVideoCardState extends State<HandoverVideoCard> {
               _progress < 1
                   ? 'Байршуулж байна · ${(_progress * 100).round()}%'
                   : 'Cloudinary-д хадгалж байна…',
-              style: GoogleFonts.nunito(
+              style: GoogleFonts.onest(
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
                 color: AppTheme.mutedText,
@@ -234,7 +234,7 @@ class _HandoverVideoCardState extends State<HandoverVideoCard> {
                 Expanded(
                   child: Text(
                     'Бичлэг нэмэгдсэн',
-                    style: GoogleFonts.nunito(
+                    style: GoogleFonts.onest(
                       fontWeight: FontWeight.w800,
                       color: AppTheme.darkText,
                     ),
@@ -244,7 +244,7 @@ class _HandoverVideoCardState extends State<HandoverVideoCard> {
                   onPressed: _preview,
                   child: Text(
                     'Үзэх',
-                    style: GoogleFonts.nunito(
+                    style: GoogleFonts.onest(
                       fontWeight: FontWeight.w800,
                       color: AppTheme.neon,
                     ),
@@ -278,7 +278,7 @@ class _HandoverVideoCardState extends State<HandoverVideoCard> {
                   icon: const Icon(Icons.sync_rounded, size: 18),
                   label: Text(
                     'Бичлэг солих',
-                    style: GoogleFonts.nunito(fontWeight: FontWeight.w800),
+                    style: GoogleFonts.onest(fontWeight: FontWeight.w800),
                   ),
                 ),
               ),
@@ -298,14 +298,14 @@ class _HandoverVideoCardState extends State<HandoverVideoCard> {
                 icon: const Icon(Icons.video_library_outlined, size: 20),
                 label: Text(
                   'Галерейгаас сонгох',
-                  style: GoogleFonts.nunito(fontWeight: FontWeight.w800),
+                  style: GoogleFonts.onest(fontWeight: FontWeight.w800),
                 ),
               ),
             )
           else
             Text(
               'Бичлэг байхгүй',
-              style: GoogleFonts.nunito(
+              style: GoogleFonts.onest(
                 fontWeight: FontWeight.w700,
                 color: AppTheme.mutedText,
               ),
@@ -370,7 +370,7 @@ class _HandoverVideoPreviewDialogState
                 Expanded(
                   child: Text(
                     'Хүлээлцэх бичлэг',
-                    style: GoogleFonts.nunito(
+                    style: GoogleFonts.onest(
                       fontSize: 15,
                       fontWeight: FontWeight.w800,
                       color: AppTheme.darkText,
@@ -389,7 +389,7 @@ class _HandoverVideoPreviewDialogState
                 padding: const EdgeInsets.all(24),
                 child: Text(
                   'Бичлэгийг нээж чадсангүй',
-                  style: GoogleFonts.nunito(color: AppTheme.mutedText),
+                  style: GoogleFonts.onest(color: AppTheme.mutedText),
                 ),
               )
             else if (!_ready)

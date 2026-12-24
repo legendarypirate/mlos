@@ -78,7 +78,7 @@ class _ConfirmRequestSheetState extends State<_ConfirmRequestSheet> {
                 const SizedBox(height: 12),
                 Text(
                   'Дуудлага баталгаажуулах',
-                  style: GoogleFonts.nunito(
+                  style: GoogleFonts.onest(
                     fontSize: 16,
                     fontWeight: FontWeight.w800,
                     color: AppTheme.darkText,
@@ -95,7 +95,7 @@ class _ConfirmRequestSheetState extends State<_ConfirmRequestSheet> {
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.handyman_rounded,
+                      Icon(Icons.handyman_rounded,
                           color: AppTheme.neon, size: 20),
                       const SizedBox(width: 10),
                       Expanded(
@@ -104,7 +104,7 @@ class _ConfirmRequestSheetState extends State<_ConfirmRequestSheet> {
                           children: [
                             Text(
                               widget.serviceTitle,
-                              style: GoogleFonts.nunito(
+                              style: GoogleFonts.onest(
                                 fontWeight: FontWeight.w700,
                                 fontSize: 13,
                                 color: AppTheme.darkText,
@@ -113,7 +113,7 @@ class _ConfirmRequestSheetState extends State<_ConfirmRequestSheet> {
                             Text(
                               '${widget.location.latitude.toStringAsFixed(5)}, '
                               '${widget.location.longitude.toStringAsFixed(5)}',
-                              style: GoogleFonts.nunito(
+                              style: GoogleFonts.onest(
                                 color: AppTheme.mutedText,
                                 fontSize: 11,
                               ),

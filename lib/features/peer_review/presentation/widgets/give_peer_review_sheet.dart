@@ -107,7 +107,7 @@ class _GivePeerReviewSheetState extends State<GivePeerReviewSheet> {
                   ),
                   Text(
                     widget.peerName,
-                    style: GoogleFonts.nunito(
+                    style: GoogleFonts.onest(
                       fontSize: 18,
                       fontWeight: FontWeight.w800,
                       color: AppTheme.darkText,
@@ -116,7 +116,7 @@ class _GivePeerReviewSheetState extends State<GivePeerReviewSheet> {
                   const SizedBox(height: 4),
                   Text(
                     widget.peerPosition,
-                    style: GoogleFonts.nunito(
+                    style: GoogleFonts.onest(
                       fontSize: 13,
                       color: AppTheme.mutedText,
                     ),
@@ -124,7 +124,7 @@ class _GivePeerReviewSheetState extends State<GivePeerReviewSheet> {
                   const SizedBox(height: 10),
                   Text(
                     peerReviewTodayLabel(),
-                    style: GoogleFonts.nunito(
+                    style: GoogleFonts.onest(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
                       color: AppTheme.neon,
@@ -135,7 +135,7 @@ class _GivePeerReviewSheetState extends State<GivePeerReviewSheet> {
                     children: [
                       Text(
                         'Үнэлгээ',
-                        style: GoogleFonts.nunito(
+                        style: GoogleFonts.onest(
                           fontWeight: FontWeight.w700,
                           color: AppTheme.darkText,
                         ),
@@ -143,7 +143,7 @@ class _GivePeerReviewSheetState extends State<GivePeerReviewSheet> {
                       const Spacer(),
                       Text(
                         '${_score.round()}%',
-                        style: GoogleFonts.nunito(
+                        style: GoogleFonts.onest(
                           fontSize: 28,
                           fontWeight: FontWeight.w900,
                           color: _scoreColor,
@@ -174,14 +174,14 @@ class _GivePeerReviewSheetState extends State<GivePeerReviewSheet> {
                     children: [
                       Text(
                         '0%',
-                        style: GoogleFonts.nunito(
+                        style: GoogleFonts.onest(
                           fontSize: 12,
                           color: AppTheme.mutedText,
                         ),
                       ),
                       Text(
                         '100%',
-                        style: GoogleFonts.nunito(
+                        style: GoogleFonts.onest(
                           fontSize: 12,
                           color: AppTheme.mutedText,
                         ),
@@ -200,7 +200,7 @@ class _GivePeerReviewSheetState extends State<GivePeerReviewSheet> {
                             ? null
                             : (_) => setState(() => _score = n.toDouble()),
                         selectedColor: AppTheme.neon.withValues(alpha: 0.2),
-                        labelStyle: GoogleFonts.nunito(
+                        labelStyle: GoogleFonts.onest(
                           fontWeight: FontWeight.w700,
                           color: selected ? AppTheme.neon : AppTheme.darkText,
                         ),
@@ -210,7 +210,7 @@ class _GivePeerReviewSheetState extends State<GivePeerReviewSheet> {
                   const SizedBox(height: 16),
                   Text(
                     'Сэтгэгдэл',
-                    style: GoogleFonts.nunito(
+                    style: GoogleFonts.onest(
                       fontWeight: FontWeight.w700,
                       color: AppTheme.darkText,
                     ),
@@ -248,7 +248,7 @@ class _GivePeerReviewSheetState extends State<GivePeerReviewSheet> {
                             )
                           : Text(
                               'Илгээх',
-                              style: GoogleFonts.nunito(
+                              style: GoogleFonts.onest(
                                 fontWeight: FontWeight.w800,
                               ),
                             ),

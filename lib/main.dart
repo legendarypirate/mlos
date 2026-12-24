@@ -43,10 +43,8 @@ Future<void> main() async {
   }
   GoogleFonts.config.allowRuntimeFetching = true;
   await themeProvider.init();
-  // Default dark for road tenant apps (Brigad look).
-  if (themeProvider.mode == ThemeMode.system) {
-    await themeProvider.setMode(ThemeMode.dark);
-  }
+  // Redesign: light is the default. Applied once, then the user's choice wins.
+  await themeProvider.applyRedesignDefaultOnce();
   PushNotificationService.instance.onMealReminderTap = () {
     unawaited(openMealOrderFromPush());
   };
@@ -94,7 +92,7 @@ class _MyAppState extends State<MyApp> {
           child: ColoredBox(
             color: theme.scaffoldBackgroundColor,
             child: DefaultTextStyle(
-              style: GoogleFonts.nunito(color: theme.colorScheme.onSurface),
+              style: GoogleFonts.onest(color: theme.colorScheme.onSurface),
               child: child ?? const SizedBox.shrink(),
             ),
           ),

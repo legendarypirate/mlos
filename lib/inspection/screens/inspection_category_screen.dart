@@ -36,7 +36,7 @@ class _InspectionCategoryScreenState extends State<InspectionCategoryScreen> {
       SnackBar(
         content: Text(
           message,
-          style: GoogleFonts.nunito(
+          style: GoogleFonts.onest(
             fontWeight: FontWeight.w700,
             color: Colors.white,
           ),
@@ -76,7 +76,7 @@ class _InspectionCategoryScreenState extends State<InspectionCategoryScreen> {
                   Text(
                     title,
                     textAlign: TextAlign.center,
-                    style: GoogleFonts.nunito(
+                    style: GoogleFonts.onest(
                       fontSize: 15,
                       fontWeight: FontWeight.w800,
                       color: AppTheme.darkText,
@@ -93,7 +93,7 @@ class _InspectionCategoryScreenState extends State<InspectionCategoryScreen> {
                             padding: const EdgeInsets.all(24),
                             child: Text(
                               'Зургийг нээж чадсангүй',
-                              style: GoogleFonts.nunito(
+                              style: GoogleFonts.onest(
                                 color: AppTheme.mutedText,
                               ),
                             ),
@@ -133,7 +133,7 @@ class _InspectionCategoryScreenState extends State<InspectionCategoryScreen> {
                   const SizedBox(height: 14),
                   Text(
                     'Зураг оруулах',
-                    style: GoogleFonts.nunito(
+                    style: GoogleFonts.onest(
                       fontSize: 15,
                       fontWeight: FontWeight.w800,
                       color: AppTheme.darkText,
@@ -144,7 +144,7 @@ class _InspectionCategoryScreenState extends State<InspectionCategoryScreen> {
                     leading: Icon(Icons.photo_camera_outlined, color: AppTheme.neon),
                     title: Text(
                       'Камер',
-                      style: GoogleFonts.nunito(fontWeight: FontWeight.w800),
+                      style: GoogleFonts.onest(fontWeight: FontWeight.w800),
                     ),
                     onTap: () => Navigator.pop(ctx, ImageSource.camera),
                   ),
@@ -152,7 +152,7 @@ class _InspectionCategoryScreenState extends State<InspectionCategoryScreen> {
                     leading: Icon(Icons.photo_library_outlined, color: AppTheme.neon),
                     title: Text(
                       'Галерей',
-                      style: GoogleFonts.nunito(fontWeight: FontWeight.w800),
+                      style: GoogleFonts.onest(fontWeight: FontWeight.w800),
                     ),
                     onTap: () => Navigator.pop(ctx, ImageSource.gallery),
                   ),
@@ -215,7 +215,7 @@ class _InspectionCategoryScreenState extends State<InspectionCategoryScreen> {
             backgroundColor: AppTheme.cardBg,
             title: Text(
               item.title,
-              style: GoogleFonts.nunito(fontWeight: FontWeight.w800),
+              style: GoogleFonts.onest(fontWeight: FontWeight.w800),
             ),
             content: SingleChildScrollView(
               child: Column(
@@ -225,7 +225,7 @@ class _InspectionCategoryScreenState extends State<InspectionCategoryScreen> {
                   if (adminComment.isNotEmpty) ...[
                     Text(
                       'Админ тайлбар',
-                      style: GoogleFonts.nunito(
+                      style: GoogleFonts.onest(
                         fontSize: 12,
                         fontWeight: FontWeight.w800,
                         color: AppTheme.mutedText,
@@ -234,7 +234,7 @@ class _InspectionCategoryScreenState extends State<InspectionCategoryScreen> {
                     const SizedBox(height: 6),
                     Text(
                       adminComment,
-                      style: GoogleFonts.nunito(
+                      style: GoogleFonts.onest(
                         fontSize: 14,
                         height: 1.45,
                         fontWeight: FontWeight.w600,
@@ -246,7 +246,7 @@ class _InspectionCategoryScreenState extends State<InspectionCategoryScreen> {
                   TextField(
                     controller: controller,
                     maxLines: 3,
-                    style: GoogleFonts.nunito(
+                    style: GoogleFonts.onest(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
                       color: AppTheme.darkText,
@@ -254,7 +254,7 @@ class _InspectionCategoryScreenState extends State<InspectionCategoryScreen> {
                     decoration: InputDecoration(
                       labelText: 'Тайлбар',
                       hintText: 'Нэмэлт тайлбар бичих…',
-                      hintStyle: GoogleFonts.nunito(color: AppTheme.mutedText),
+                      hintStyle: GoogleFonts.onest(color: AppTheme.mutedText),
                       filled: true,
                       fillColor: AppTheme.screenBg,
                       border: OutlineInputBorder(
@@ -303,11 +303,11 @@ class _InspectionCategoryScreenState extends State<InspectionCategoryScreen> {
           (ctx) => AlertDialog(
             title: Text(
               'Шалгуурыг хасах уу?',
-              style: GoogleFonts.nunito(fontWeight: FontWeight.w800),
+              style: GoogleFonts.onest(fontWeight: FontWeight.w800),
             ),
             content: Text(
               '"${item.title}" энэ хүлээлцэхээс хасагдана. Шинэ хүлээлцэх дээр дахин харагдана.',
-              style: GoogleFonts.nunito(),
+              style: GoogleFonts.onest(),
             ),
             actions: [
               TextButton(
@@ -342,7 +342,7 @@ class _InspectionCategoryScreenState extends State<InspectionCategoryScreen> {
                   scrollable: true,
                   title: Text(
                     'Custom checklist нэмэх',
-                    style: GoogleFonts.nunito(fontWeight: FontWeight.w800),
+                    style: GoogleFonts.onest(fontWeight: FontWeight.w800),
                   ),
                   content: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -433,7 +433,7 @@ class _InspectionCategoryScreenState extends State<InspectionCategoryScreen> {
                       children: [
                         Text(
                           _cat.title,
-                          style: GoogleFonts.nunito(
+                          style: GoogleFonts.onest(
                             fontSize: 15,
                             fontWeight: FontWeight.w900,
                             color: AppTheme.neon,
@@ -441,7 +441,7 @@ class _InspectionCategoryScreenState extends State<InspectionCategoryScreen> {
                         ),
                         Text(
                           '$answered/${items.length} · ${_cat.subtitle}',
-                          style: GoogleFonts.nunito(
+                          style: GoogleFonts.onest(
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
                             color: AppTheme.mutedText,
@@ -454,7 +454,7 @@ class _InspectionCategoryScreenState extends State<InspectionCategoryScreen> {
                     onPressed: _markAllOk,
                     child: Text(
                       'Бүгд OK',
-                      style: GoogleFonts.nunito(
+                      style: GoogleFonts.onest(
                         fontWeight: FontWeight.w800,
                         color: AppTheme.neon,
                       ),
@@ -488,7 +488,7 @@ class _InspectionCategoryScreenState extends State<InspectionCategoryScreen> {
                           child: Text(
                             'Энэ ангиллын бүх шалгуурыг хассан байна.',
                             textAlign: TextAlign.center,
-                            style: GoogleFonts.nunito(
+                            style: GoogleFonts.onest(
                               fontSize: 14,
                               fontWeight: FontWeight.w700,
                               color: AppTheme.mutedText,
@@ -547,7 +547,7 @@ class _InspectionCategoryScreenState extends State<InspectionCategoryScreen> {
               ),
               child: Text(
                 'Ангилал хадгалах',
-                style: GoogleFonts.nunito(
+                style: GoogleFonts.onest(
                   fontWeight: FontWeight.w800,
                   fontSize: 14,
                 ),
@@ -585,7 +585,7 @@ class _FuelSlider extends StatelessWidget {
               const SizedBox(width: 8),
               Text(
                 'Түлшний хэмжээ',
-                style: GoogleFonts.nunito(
+                style: GoogleFonts.onest(
                   fontWeight: FontWeight.w800,
                   color: AppTheme.darkText,
                 ),
@@ -593,7 +593,7 @@ class _FuelSlider extends StatelessWidget {
               const Spacer(),
               Text(
                 '${value.round()}%',
-                style: GoogleFonts.nunito(
+                style: GoogleFonts.onest(
                   fontSize: 22,
                   fontWeight: FontWeight.w900,
                   color: AppTheme.neon,
@@ -691,7 +691,7 @@ class _ItemCard extends StatelessWidget {
                 ),
                 child: Text(
                   '$index',
-                  style: GoogleFonts.nunito(
+                  style: GoogleFonts.onest(
                     fontWeight: FontWeight.w800,
                     fontSize: 11,
                     color: AppTheme.mutedText,
@@ -709,7 +709,7 @@ class _ItemCard extends StatelessWidget {
                         Expanded(
                           child: Text(
                             item.title,
-                            style: GoogleFonts.nunito(
+                            style: GoogleFonts.onest(
                               fontSize: 13.5,
                               fontWeight: FontWeight.w800,
                               height: 1.25,
@@ -743,7 +743,7 @@ class _ItemCard extends StatelessWidget {
                       const SizedBox(height: 3),
                       Text(
                         item.hint!,
-                        style: GoogleFonts.nunito(
+                        style: GoogleFonts.onest(
                           fontSize: 11,
                           height: 1.3,
                           color: AppTheme.mutedText,
@@ -809,7 +809,7 @@ class _ItemCard extends StatelessWidget {
               onTap: onViewSample,
               child: Text(
                 'Жишээ зураг харах',
-                style: GoogleFonts.nunito(
+                style: GoogleFonts.onest(
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
                   color: AppTheme.neon,
@@ -833,7 +833,7 @@ class _ItemCard extends StatelessWidget {
                   const SizedBox(width: 8),
                   Text(
                     'Зураг илгээж байна…',
-                    style: GoogleFonts.nunito(
+                    style: GoogleFonts.onest(
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
                       color: AppTheme.mutedText,
@@ -877,7 +877,7 @@ class _ItemCard extends StatelessWidget {
                     ),
                     child: Text(
                       'Зураг хасах',
-                      style: GoogleFonts.nunito(
+                      style: GoogleFonts.onest(
                         fontSize: 12,
                         fontWeight: FontWeight.w800,
                         color: const Color(0xFFD9534F),
@@ -936,14 +936,14 @@ class _DefectNoteFieldState extends State<_DefectNoteField> {
       controller: _c,
       onChanged: widget.onChanged,
       maxLines: 2,
-      style: GoogleFonts.nunito(
+      style: GoogleFonts.onest(
         fontSize: 14,
         fontWeight: FontWeight.w600,
         color: AppTheme.darkText,
       ),
       decoration: InputDecoration(
         hintText: 'Гэмтлийн тайлбар…',
-        hintStyle: GoogleFonts.nunito(color: AppTheme.mutedText),
+        hintStyle: GoogleFonts.onest(color: AppTheme.mutedText),
         filled: true,
         fillColor: AppTheme.screenBg,
         contentPadding: const EdgeInsets.all(12),
@@ -1002,7 +1002,7 @@ class _StatusBtn extends StatelessWidget {
                   child: Text(
                     label,
                     overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.nunito(
+                    style: GoogleFonts.onest(
                       fontSize: 11,
                       fontWeight: FontWeight.w800,
                       color: selected ? color : AppTheme.mutedText,

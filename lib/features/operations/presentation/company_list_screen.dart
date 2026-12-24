@@ -118,7 +118,7 @@ class _CompanyListScreenState extends State<CompanyListScreen> {
                                       color: AppTheme.neon.withValues(alpha: 0.16),
                                       borderRadius: BorderRadius.circular(12),
                                     ),
-                                    child: const Icon(
+                                    child: Icon(
                                       Icons.apartment_outlined,
                                       color: AppTheme.neon,
                                     ),
@@ -130,7 +130,7 @@ class _CompanyListScreenState extends State<CompanyListScreen> {
                                       children: [
                                         Text(
                                           row.name,
-                                          style: GoogleFonts.nunito(
+                                          style: GoogleFonts.onest(
                                             fontSize: 15,
                                             fontWeight: FontWeight.w800,
                                             color: AppTheme.darkText,
@@ -138,7 +138,7 @@ class _CompanyListScreenState extends State<CompanyListScreen> {
                                         ),
                                         Text(
                                           'Регистр · ${row.registrationNumber}',
-                                          style: GoogleFonts.nunito(
+                                          style: GoogleFonts.onest(
                                             fontSize: 12,
                                             fontWeight: FontWeight.w600,
                                             color: AppTheme.mutedText,

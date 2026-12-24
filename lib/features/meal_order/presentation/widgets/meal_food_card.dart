@@ -90,7 +90,7 @@ class MealFoodCard extends StatelessWidget {
                       ),
                       child: Text(
                         '×$inCart',
-                        style: GoogleFonts.nunito(
+                        style: GoogleFonts.onest(
                           fontSize: 11,
                           fontWeight: FontWeight.w800,
                           color: AppTheme.onNeon,
@@ -112,7 +112,7 @@ class MealFoodCard extends StatelessWidget {
                     item.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.nunito(
+                    style: GoogleFonts.onest(
                       fontSize: 13,
                       fontWeight: FontWeight.w800,
                       color: AppTheme.darkText,
@@ -122,7 +122,7 @@ class MealFoodCard extends StatelessWidget {
                     item.desc,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.nunito(
+                    style: GoogleFonts.onest(
                       fontSize: 11,
                       color: AppTheme.mutedText,
                     ),
@@ -130,7 +130,7 @@ class MealFoodCard extends StatelessWidget {
                   const Spacer(),
                   Text(
                     '${money.format(item.price)} ₮',
-                    style: GoogleFonts.nunito(
+                    style: GoogleFonts.onest(
                       fontSize: 13,
                       fontWeight: FontWeight.w800,
                       color: AppTheme.neon,
@@ -152,7 +152,7 @@ class MealFoodCard extends StatelessWidget {
                       ),
                       child: Text(
                         'Сагслах',
-                        style: GoogleFonts.nunito(
+                        style: GoogleFonts.onest(
                           fontSize: 12,
                           fontWeight: FontWeight.w800,
                         ),

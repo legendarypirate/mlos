@@ -42,12 +42,12 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   bool _canAssistCall = false;
   bool _deviceStatusLoading = false;
 
-  static const _primaryTeal = AppTheme.neon;
+  static Color get _primaryTeal => AppTheme.neon;
   static Color get _darkText => AppTheme.darkText;
   static Color get _mutedText => AppTheme.mutedText;
   static Color get _lightGrey => AppTheme.cardBg;
   static const _lightBlue = Color(0xFF0D3D32);
-  static const _lightBlueAccent = AppTheme.neon;
+  static Color get _lightBlueAccent => AppTheme.neon;
 
   @override
   void initState() {
@@ -236,9 +236,9 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           (ctx) => AlertDialog(
             title: Text(
               'Байршлын тохиргоо шаардлагатай',
-              style: GoogleFonts.nunito(fontWeight: FontWeight.w800),
+              style: GoogleFonts.onest(fontWeight: FontWeight.w800),
             ),
-            content: Text(error.message, style: GoogleFonts.nunito()),
+            content: Text(error.message, style: GoogleFonts.onest()),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx),
@@ -506,7 +506,7 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           Expanded(
             child: Text(
               deviceMessage ?? ApiClient.devicePendingMessage,
-              style: GoogleFonts.nunito(
+              style: GoogleFonts.onest(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
                 color: const Color(0xFF5D4037),
@@ -540,7 +540,7 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           Expanded(
             child: Text(
               'Анкет бөглөлт $anketPercent%. Ирсэн Явсан цаг ашиглахын тулд профайлаа 90%-аас дээш бөглөнө үү.',
-              style: GoogleFonts.nunito(
+              style: GoogleFonts.onest(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
                 color: const Color(0xFF5D4037),
@@ -570,7 +570,7 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           Expanded(
             child: Text(
               'Ирсэн Явсан цаг ашиглахын тулд профайл дээр 10 оронтой банкны дансаа бөглөнө үү.',
-              style: GoogleFonts.nunito(
+              style: GoogleFonts.onest(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
                 color: const Color(0xFF1B5E20),
@@ -598,7 +598,7 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     : null,
             child:
                 profileImageUrl == null || profileImageUrl!.isEmpty
-                    ? const Icon(
+                    ? Icon(
                       Icons.person_outline,
                       color: AppTheme.neon,
                       size: 22,
@@ -609,7 +609,7 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             child: Text(
               'Ирц бүртгэл',
               textAlign: TextAlign.center,
-              style: GoogleFonts.nunito(
+              style: GoogleFonts.onest(
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
                 color: _darkText,
@@ -636,7 +636,7 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               children: [
                 Text(
                   'Өглөөний ээлж',
-                  style: GoogleFonts.nunito(
+                  style: GoogleFonts.onest(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
                     color: _darkText,
@@ -645,12 +645,12 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 const SizedBox(height: 4),
                 Text(
                   'Таны ажлын цагийн хуваарь',
-                  style: GoogleFonts.nunito(fontSize: 12, color: _mutedText),
+                  style: GoogleFonts.onest(fontSize: 12, color: _mutedText),
                 ),
                 const SizedBox(height: 10),
                 Text(
                   '09:00 – 18:00',
-                  style: GoogleFonts.nunito(
+                  style: GoogleFonts.onest(
                     fontSize: 22,
                     fontWeight: FontWeight.w800,
                     color: _darkText,
@@ -669,7 +669,7 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.location_on_outlined,
                         size: 16,
                         color: _lightBlueAccent,
@@ -677,7 +677,7 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       const SizedBox(width: 4),
                       Text(
                         'Төв оффис, Улаанбаатар',
-                        style: GoogleFonts.nunito(
+                        style: GoogleFonts.onest(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
                           color: _lightBlueAccent,
@@ -696,7 +696,7 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               color: _lightBlue,
               borderRadius: BorderRadius.circular(12),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.schedule_outlined,
               color: _lightBlueAccent,
               size: 22,
@@ -755,7 +755,7 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   children: [
                     Text(
                       'Техник хүлээлцэх',
-                      style: GoogleFonts.nunito(
+                      style: GoogleFonts.onest(
                         fontSize: 16,
                         fontWeight: FontWeight.w800,
                         color: _darkText,
@@ -764,7 +764,7 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     const SizedBox(height: 2),
                     Text(
                       'Толгой · чиргүүл · дугуй · тоормос…',
-                      style: GoogleFonts.nunito(
+                      style: GoogleFonts.onest(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w600,
                         color: _mutedText,
@@ -816,7 +816,7 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   color: AppTheme.neon.withValues(alpha: 0.16),
                   borderRadius: BorderRadius.circular(14),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.sos_rounded,
                   color: AppTheme.neon,
                   size: 26,
@@ -829,7 +829,7 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   children: [
                     Text(
                       'Замын тусламж',
-                      style: GoogleFonts.nunito(
+                      style: GoogleFonts.onest(
                         fontSize: 16,
                         fontWeight: FontWeight.w800,
                         color: _darkText,
@@ -838,7 +838,7 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     const SizedBox(height: 2),
                     Text(
                       'Дугуй · аккум · шатахуун · чирэх…',
-                      style: GoogleFonts.nunito(
+                      style: GoogleFonts.onest(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w600,
                         color: _mutedText,
@@ -865,7 +865,7 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         children: [
           Text(
             'Өнөөдрийн ирц',
-            style: GoogleFonts.nunito(
+            style: GoogleFonts.onest(
               fontSize: 15,
               fontWeight: FontWeight.w700,
               color: _darkText,
@@ -911,7 +911,7 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         Expanded(
           child: Text(
             label,
-            style: GoogleFonts.nunito(
+            style: GoogleFonts.onest(
               fontSize: 14,
               fontWeight: FontWeight.w600,
               color: _darkText,
@@ -920,7 +920,7 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         ),
         Text(
           time,
-          style: GoogleFonts.nunito(
+          style: GoogleFonts.onest(
             fontSize: 15,
             fontWeight: FontWeight.w700,
             color: time == '--:--' ? _mutedText : _darkText,
@@ -1005,7 +1005,7 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 textAlign: TextAlign.center,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.nunito(
+                style: GoogleFonts.onest(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
                   color: _darkText,
@@ -1026,7 +1026,7 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           children: [
             Text(
               'Сүүлийн түүх',
-              style: GoogleFonts.nunito(
+              style: GoogleFonts.onest(
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
                 color: _darkText,
@@ -1036,7 +1036,7 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               onTap: _openFullHistory,
               child: Text(
                 'Бүгдийг харах',
-                style: GoogleFonts.nunito(
+                style: GoogleFonts.onest(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                   color: _primaryTeal,
@@ -1054,7 +1054,7 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             child: Text(
               'Ирцийн түүх байхгүй',
               textAlign: TextAlign.center,
-              style: GoogleFonts.nunito(
+              style: GoogleFonts.onest(
                 fontSize: 13,
                 color: _mutedText,
               ),
@@ -1123,7 +1123,7 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               const SizedBox(width: 8),
               Text(
                 'Ирсэн',
-                style: GoogleFonts.nunito(
+                style: GoogleFonts.onest(
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
                   color: AppTheme.onNeon,
@@ -1156,7 +1156,7 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               if (isLoading)
-                const SizedBox(
+                SizedBox(
                   width: 20,
                   height: 20,
                   child: CircularProgressIndicator(
@@ -1165,11 +1165,11 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   ),
                 )
               else
-                const Icon(Icons.logout_rounded, color: _primaryTeal, size: 18),
+                Icon(Icons.logout_rounded, color: _primaryTeal, size: 18),
               const SizedBox(width: 8),
               Text(
                 'Явсан',
-                style: GoogleFonts.nunito(
+                style: GoogleFonts.onest(
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
                   color:
@@ -1212,7 +1212,7 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const SizedBox(
+                    SizedBox(
                       width: 32,
                       height: 32,
                       child: CircularProgressIndicator(
@@ -1225,7 +1225,7 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       attendanceAction == 'checkOut'
                           ? 'Явсан цаг бүртгэж байна...'
                           : 'Ирсэн цаг бүртгэж байна...',
-                      style: GoogleFonts.nunito(
+                      style: GoogleFonts.onest(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
                         color: _darkText,
@@ -1256,7 +1256,9 @@ class _LiveClockCardState extends State<LiveClockCard> {
   static const _clockLabelColor = AppTheme.lightMuted;
   static const _clockTimeColor = AppTheme.ink;
   static const _clockSecondsColor = Color(0xFF6B7580);
-  static const _statusGreen = AppTheme.neonDark;
+  // TODO(redesign phase 2): this badge is removed with the shift card.
+  // Light green on the fixed dark-green pill, readable in both modes.
+  static const _statusGreen = Color(0xFF7FD3A2);
   static const _statusGreenBg = Color(0xFF0D3D32);
 
   DateTime _now = DateTime.now();
@@ -1318,7 +1320,7 @@ class _LiveClockCardState extends State<LiveClockCard> {
                   children: [
                     Text(
                       timeStr,
-                      style: GoogleFonts.nunito(
+                      style: GoogleFonts.onest(
                         fontSize: 34,
                         fontWeight: FontWeight.w800,
                         color: AppTheme.isDark ? Colors.white : _clockTimeColor,
@@ -1328,7 +1330,7 @@ class _LiveClockCardState extends State<LiveClockCard> {
                     const SizedBox(width: 4),
                     Text(
                       secondsStr,
-                      style: GoogleFonts.nunito(
+                      style: GoogleFonts.onest(
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
                         color: _clockSecondsColor,
@@ -1339,7 +1341,7 @@ class _LiveClockCardState extends State<LiveClockCard> {
                 const SizedBox(height: 4),
                 Text(
                   dateStr,
-                  style: GoogleFonts.nunito(
+                  style: GoogleFonts.onest(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                     color: _clockLabelColor,
@@ -1370,7 +1372,7 @@ class _LiveClockCardState extends State<LiveClockCard> {
                         const SizedBox(width: 8),
                         Text(
                           'Ажиллаж байна',
-                          style: GoogleFonts.nunito(
+                          style: GoogleFonts.onest(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                             color: _statusGreen,
@@ -1434,7 +1436,7 @@ class _AnalogClockPainter extends CustomPainter {
 
       numPaint.text = TextSpan(
         text: '$i',
-        style: GoogleFonts.nunito(
+        style: GoogleFonts.onest(
           fontSize: 11,
           fontWeight: FontWeight.w600,
           color: const Color(0xFF555555),

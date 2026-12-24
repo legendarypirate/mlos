@@ -82,7 +82,7 @@ class DepartmentPickerList extends StatelessWidget {
       return Center(
         child: Text(
           'Хэлтэс олдсонгүй',
-          style: GoogleFonts.nunito(color: AppTheme.mutedText),
+          style: GoogleFonts.onest(color: AppTheme.mutedText),
         ),
       );
     }
@@ -94,7 +94,7 @@ class DepartmentPickerList extends StatelessWidget {
         if (index == 0) {
           return Text(
             'Эхлээд хэлтэс сонгоно уу',
-            style: GoogleFonts.nunito(
+            style: GoogleFonts.onest(
               fontSize: 13,
               fontWeight: FontWeight.w700,
               color: AppTheme.neon,
@@ -123,7 +123,7 @@ class DepartmentPickerList extends StatelessWidget {
                       color: AppTheme.neon.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.apartment_rounded,
                       color: AppTheme.neon,
                       size: 22,
@@ -136,7 +136,7 @@ class DepartmentPickerList extends StatelessWidget {
                       children: [
                         Text(
                           slice.name,
-                          style: GoogleFonts.nunito(
+                          style: GoogleFonts.onest(
                             fontWeight: FontWeight.w800,
                             fontSize: 15,
                             color: AppTheme.darkText,
@@ -144,7 +144,7 @@ class DepartmentPickerList extends StatelessWidget {
                         ),
                         Text(
                           '${slice.count} ажилтан',
-                          style: GoogleFonts.nunito(
+                          style: GoogleFonts.onest(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                             color: AppTheme.mutedText,

@@ -163,7 +163,7 @@ class _PersonalNotesScreenState extends State<PersonalNotesScreen> {
                     const SizedBox(height: 16),
                     Text(
                       'Миний тэмдэглэл',
-                      style: GoogleFonts.nunito(
+                      style: GoogleFonts.onest(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
                         color: AppTheme.darkText,
@@ -171,7 +171,7 @@ class _PersonalNotesScreenState extends State<PersonalNotesScreen> {
                     ),
                     const SizedBox(height: 10),
                     if (_listLoading)
-                      const Padding(
+                      Padding(
                         padding: EdgeInsets.all(24),
                         child: Center(child: CircularProgressIndicator(color: AppTheme.neon)),
                       )
@@ -185,7 +185,7 @@ class _PersonalNotesScreenState extends State<PersonalNotesScreen> {
                             const SizedBox(height: 8),
                             Text(
                               'Тэмдэглэл байхгүй байна',
-                              style: GoogleFonts.nunito(color: AppTheme.mutedText),
+                              style: GoogleFonts.onest(color: AppTheme.mutedText),
                             ),
                           ],
                         ),
@@ -215,7 +215,7 @@ class _PersonalNotesScreenState extends State<PersonalNotesScreen> {
             const SizedBox(height: 4),
             Text(
               'Хугацаа сонговол тухайн цагт мэдэгдэл ирнэ',
-              style: GoogleFonts.nunito(fontSize: 12, color: AppTheme.mutedText),
+              style: GoogleFonts.onest(fontSize: 12, color: AppTheme.mutedText),
             ),
             const SizedBox(height: 12),
             TextFormField(
@@ -243,14 +243,14 @@ class _PersonalNotesScreenState extends State<PersonalNotesScreen> {
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.alarm_outlined, size: 18, color: AppTheme.primaryTeal),
+                    Icon(Icons.alarm_outlined, size: 18, color: AppTheme.primaryTeal),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         _deadline == null
                             ? 'Хугацаа (сонголттой)'
                             : _displayFmt.format(_deadline!),
-                        style: GoogleFonts.nunito(
+                        style: GoogleFonts.onest(
                           fontSize: 14,
                           color: _deadline == null ? AppTheme.mutedText : AppTheme.darkText,
                         ),
@@ -273,10 +273,10 @@ class _PersonalNotesScreenState extends State<PersonalNotesScreen> {
                 style: AppTheme.primaryButtonStyle,
                 onPressed: _loading ? null : _submit,
                 child: _loading
-                    ? const SizedBox(
+                    ? SizedBox(
                         width: 18,
                         height: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                        child: CircularProgressIndicator(strokeWidth: 2, color: AppTheme.onNeon),
                       )
                     : const Text('Хадгалах'),
               ),
@@ -317,7 +317,7 @@ class _PersonalNotesScreenState extends State<PersonalNotesScreen> {
               children: [
                 Text(
                   note.title,
-                  style: GoogleFonts.nunito(
+                  style: GoogleFonts.onest(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
                     color: AppTheme.darkText,
@@ -327,7 +327,7 @@ class _PersonalNotesScreenState extends State<PersonalNotesScreen> {
                   const SizedBox(height: 4),
                   Text(
                     note.body!,
-                    style: GoogleFonts.nunito(fontSize: 13, color: AppTheme.mutedText),
+                    style: GoogleFonts.onest(fontSize: 13, color: AppTheme.mutedText),
                   ),
                 ],
                 if (deadline != null) ...[
@@ -336,7 +336,7 @@ class _PersonalNotesScreenState extends State<PersonalNotesScreen> {
                     past
                         ? 'Хугацаа өнгөрсөн · ${_displayFmt.format(deadline.toLocal())}'
                         : 'Хугацаа · ${_displayFmt.format(deadline.toLocal())}',
-                    style: GoogleFonts.nunito(
+                    style: GoogleFonts.onest(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                       color: past ? Colors.orange.shade700 : AppTheme.primaryTeal,

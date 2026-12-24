@@ -94,7 +94,7 @@ class _AssistMapScreenState extends State<AssistMapScreen> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Text(
           'Ойрхон ажилтан алга',
-          style: GoogleFonts.nunito(
+          style: GoogleFonts.onest(
             fontWeight: FontWeight.w800,
             color: AppTheme.darkText,
           ),
@@ -102,7 +102,7 @@ class _AssistMapScreenState extends State<AssistMapScreen> {
         content: Text(
           'Одоогоор таны байршилд онлайн тусламжийн ажилтан олдсонгүй. '
           'Дараа дахин оролдоно уу.',
-          style: GoogleFonts.nunito(
+          style: GoogleFonts.onest(
             color: AppTheme.mutedText,
             height: 1.4,
           ),
@@ -219,24 +219,24 @@ class _AssistMapScreenState extends State<AssistMapScreen> {
               children: [
                 Text(
                   'Идэвхтэй дуудлага',
-                  style: GoogleFonts.nunito(
+                  style: GoogleFonts.onest(
                     fontWeight: FontWeight.w800,
                     fontSize: 17,
                     color: AppTheme.darkText,
                   ),
                 ),
                 const SizedBox(height: 8),
-                Text('Код: $code', style: GoogleFonts.nunito(color: AppTheme.mutedText)),
-                Text('Төлөв: $st', style: GoogleFonts.nunito(color: AppTheme.mutedText)),
+                Text('Код: $code', style: GoogleFonts.onest(color: AppTheme.mutedText)),
+                Text('Төлөв: $st', style: GoogleFonts.onest(color: AppTheme.mutedText)),
                 if (man != null)
                   Text(
                     'Туслагч: ${man['full_name'] ?? '—'}',
-                    style: GoogleFonts.nunito(color: AppTheme.darkText),
+                    style: GoogleFonts.onest(color: AppTheme.darkText),
                   ),
                 if (call['eta_minutes'] != null)
                   Text(
                     'ETA: ${call['eta_minutes']} мин',
-                    style: GoogleFonts.nunito(color: AppTheme.mutedText),
+                    style: GoogleFonts.onest(color: AppTheme.mutedText),
                   ),
                 const SizedBox(height: 16),
                 if (canCancel)
@@ -296,7 +296,7 @@ class _AssistMapScreenState extends State<AssistMapScreen> {
           children: [
             Text(
               'Замын тусламж',
-              style: GoogleFonts.nunito(
+              style: GoogleFonts.onest(
                 fontWeight: FontWeight.w800,
                 fontSize: 17,
                 color: AppTheme.darkText,
@@ -306,7 +306,7 @@ class _AssistMapScreenState extends State<AssistMapScreen> {
               nearbyCount == 0
                   ? 'Ойрхон ажилтан алга'
                   : '$nearbyCount ажилтан ойрхон',
-              style: GoogleFonts.nunito(
+              style: GoogleFonts.onest(
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
                 color: nearbyCount == 0
@@ -368,7 +368,7 @@ class _AssistMapScreenState extends State<AssistMapScreen> {
                     point: _position,
                     width: 40,
                     height: 40,
-                    child: const Icon(
+                    child: Icon(
                       Icons.my_location,
                       color: AppTheme.neon,
                       size: 32,
@@ -441,7 +441,7 @@ class _AssistMapScreenState extends State<AssistMapScreen> {
                   padding: const EdgeInsets.all(12),
                   child: Text(
                     _session.error!,
-                    style: GoogleFonts.nunito(
+                    style: GoogleFonts.onest(
                       color: Colors.white,
                       fontWeight: FontWeight.w600,
                     ),
@@ -466,7 +466,7 @@ class _AssistMapScreenState extends State<AssistMapScreen> {
                 ),
                 child: Text(
                   _hasActiveCall ? 'Дуудлага харах' : 'Тусламж дуудах',
-                  style: GoogleFonts.nunito(
+                  style: GoogleFonts.onest(
                     fontWeight: FontWeight.w800,
                     fontSize: 16,
                   ),

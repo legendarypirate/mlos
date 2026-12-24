@@ -251,9 +251,9 @@ class _MealOrderScreenState extends State<MealOrderScreen>
       SnackBar(
         content: Text(
           msg,
-          style: GoogleFonts.nunito(
+          style: GoogleFonts.onest(
             fontWeight: FontWeight.w700,
-            color: AppTheme.onNeon,
+            color: Colors.white, // on hero (neonDark) fill
           ),
         ),
         behavior: SnackBarBehavior.floating,
@@ -285,7 +285,7 @@ class _MealOrderScreenState extends State<MealOrderScreen>
                         : _employeeCode == null
                             ? _employeeName!
                             : '$_employeeName · $_employeeCode',
-                    style: GoogleFonts.nunito(
+                    style: GoogleFonts.onest(
                       fontSize: 12,
                       color: AppTheme.mutedText,
                       fontWeight: FontWeight.w600,
@@ -303,7 +303,7 @@ class _MealOrderScreenState extends State<MealOrderScreen>
                 indicatorSize: TabBarIndicatorSize.tab,
                 indicatorWeight: 3,
                 dividerColor: AppTheme.borderColor,
-                labelStyle: GoogleFonts.nunito(
+                labelStyle: GoogleFonts.onest(
                   fontWeight: FontWeight.w800,
                   fontSize: 13,
                 ),
@@ -345,7 +345,7 @@ class _MealOrderScreenState extends State<MealOrderScreen>
                 children: [
                   Text(
                     'Өнөөдрийн цэс',
-                    style: GoogleFonts.nunito(
+                    style: GoogleFonts.onest(
                       fontSize: 15,
                       fontWeight: FontWeight.w800,
                       color: AppTheme.darkText,
@@ -364,7 +364,7 @@ class _MealOrderScreenState extends State<MealOrderScreen>
                             selected: selected,
                             onSelected: (_) => _changeMealType(t),
                             selectedColor: AppTheme.neon.withValues(alpha: 0.2),
-                            labelStyle: GoogleFonts.nunito(
+                            labelStyle: GoogleFonts.onest(
                               fontWeight: FontWeight.w700,
                               fontSize: 12,
                               color: selected ? AppTheme.neon : AppTheme.mutedText,
@@ -385,7 +385,7 @@ class _MealOrderScreenState extends State<MealOrderScreen>
                     const SizedBox(height: 12),
                     Text(
                       _error!,
-                      style: GoogleFonts.nunito(
+                      style: GoogleFonts.onest(
                         fontSize: 12,
                         color: Colors.redAccent,
                       ),
@@ -404,7 +404,7 @@ class _MealOrderScreenState extends State<MealOrderScreen>
                   child: Text(
                     'Өнөөдөр ${_mealType.labelMn.toLowerCase()} нийтлэгдээгүй байна',
                     textAlign: TextAlign.center,
-                    style: GoogleFonts.nunito(color: AppTheme.mutedText),
+                    style: GoogleFonts.onest(color: AppTheme.mutedText),
                   ),
                 ),
               ),
@@ -455,7 +455,7 @@ class _MealOrderScreenState extends State<MealOrderScreen>
                   child: Center(
                     child: Text(
                       'Захиалгын түүх хоосон',
-                      style: GoogleFonts.nunito(color: AppTheme.mutedText),
+                      style: GoogleFonts.onest(color: AppTheme.mutedText),
                     ),
                   ),
                 ),

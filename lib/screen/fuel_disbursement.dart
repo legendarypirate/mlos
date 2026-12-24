@@ -234,7 +234,7 @@ class _FuelDisbursementScreenState extends State<FuelDisbursementScreen> {
       SnackBar(
         content: Text(
           msg,
-          style: GoogleFonts.nunito(
+          style: GoogleFonts.onest(
             fontWeight: FontWeight.w700,
             color: Colors.white,
           ),
@@ -275,7 +275,7 @@ class _FuelDisbursementScreenState extends State<FuelDisbursementScreen> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(_error!, style: GoogleFonts.nunito(color: AppTheme.mutedText)),
+          Text(_error!, style: GoogleFonts.onest(color: AppTheme.mutedText)),
           const SizedBox(height: 12),
           OutlinedButton(onPressed: _load, child: const Text('Дахин оролдох')),
         ],
@@ -303,7 +303,7 @@ class _FuelDisbursementScreenState extends State<FuelDisbursementScreen> {
                 icon: const Icon(Icons.receipt_long_outlined, size: 18),
                 label: Text(
                   'Олголтууд · Падааны мэдээлэл',
-                  style: GoogleFonts.nunito(fontWeight: FontWeight.w700),
+                  style: GoogleFonts.onest(fontWeight: FontWeight.w700),
                 ),
               ),
             ),
@@ -324,7 +324,7 @@ class _FuelDisbursementScreenState extends State<FuelDisbursementScreen> {
                 padding: const EdgeInsets.only(top: 8),
                 child: Text(
                   fuelEquipmentIssueBlockReason(row)!,
-                  style: GoogleFonts.nunito(
+                  style: GoogleFonts.onest(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                     color: AppTheme.mutedText,
@@ -461,17 +461,17 @@ class _FuelDisbursementScreenState extends State<FuelDisbursementScreen> {
                 style: AppTheme.primaryButtonStyle,
                 onPressed: _submitting ? null : _submit,
                 child: _submitting
-                    ? const SizedBox(
+                    ? SizedBox(
                         width: 20,
                         height: 20,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          color: Colors.white,
+                          color: AppTheme.onNeon,
                         ),
                       )
                     : Text(
                         'ОЛГОЛТ ҮҮСГЭХ',
-                        style: GoogleFonts.nunito(
+                        style: GoogleFonts.onest(
                           fontWeight: FontWeight.w800,
                           letterSpacing: 0.8,
                           color: AppTheme.onNeon,
@@ -527,7 +527,7 @@ class _FuelDisbursementScreenState extends State<FuelDisbursementScreen> {
                   const SizedBox(height: 8),
                   Text(
                     'Урд талын зураг авах',
-                    style: GoogleFonts.nunito(
+                    style: GoogleFonts.onest(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
                       color: AppTheme.mutedText,
@@ -577,7 +577,7 @@ class _FuelDisbursementScreenState extends State<FuelDisbursementScreen> {
         ),
         child: Text(
           label,
-          style: GoogleFonts.nunito(
+          style: GoogleFonts.onest(
             fontSize: 12,
             fontWeight: FontWeight.w700,
             color: Colors.white,
@@ -613,7 +613,7 @@ class _FuelDisbursementScreenState extends State<FuelDisbursementScreen> {
             Expanded(
               child: Text(
                 DateFormat('yyyy-MM-dd').format(_issueDate),
-                style: GoogleFonts.nunito(
+                style: GoogleFonts.onest(
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
                   color: AppTheme.darkText,
@@ -631,7 +631,7 @@ class _FuelDisbursementScreenState extends State<FuelDisbursementScreen> {
         padding: const EdgeInsets.only(bottom: 6),
         child: Text(
           text,
-          style: GoogleFonts.nunito(
+          style: GoogleFonts.onest(
             fontSize: 13,
             fontWeight: FontWeight.w700,
             color: AppTheme.darkText,
@@ -657,7 +657,7 @@ class _FuelDisbursementScreenState extends State<FuelDisbursementScreen> {
     return DropdownButtonFormField<T>(
       value: safeValue,
       isExpanded: true,
-      hint: Text(hint, style: GoogleFonts.nunito(color: AppTheme.mutedText)),
+      hint: Text(hint, style: GoogleFonts.onest(color: AppTheme.mutedText)),
       decoration: AppTheme.inputDecoration(hint: ''),
       items: items,
       onChanged: onChanged,
@@ -735,7 +735,7 @@ class _FuelQrScreenState extends State<FuelQrScreen> {
                   children: [
                     Text(
                       '${_issue['number'] ?? ''}',
-                      style: GoogleFonts.nunito(
+                      style: GoogleFonts.onest(
                         fontSize: 18,
                         fontWeight: FontWeight.w800,
                         color: AppTheme.darkText,
@@ -744,7 +744,7 @@ class _FuelQrScreenState extends State<FuelQrScreen> {
                     const SizedBox(height: 4),
                     Text(
                       '${qty.toStringAsFixed(1)} литр',
-                      style: GoogleFonts.nunito(
+                      style: GoogleFonts.onest(
                         fontSize: 14,
                         color: AppTheme.mutedText,
                       ),
@@ -765,7 +765,7 @@ class _FuelQrScreenState extends State<FuelQrScreen> {
                         onPressed: () => Navigator.pop(context),
                         child: Text(
                           'ДУУСГАХ',
-                          style: GoogleFonts.nunito(
+                          style: GoogleFonts.onest(
                             fontWeight: FontWeight.w800,
                             color: AppTheme.onNeon,
                           ),
@@ -801,7 +801,7 @@ class _FuelQrScreenState extends State<FuelQrScreen> {
           Text(
             'Олголт амжилттай бүртгэгдлээ',
             textAlign: TextAlign.center,
-            style: GoogleFonts.nunito(
+            style: GoogleFonts.onest(
               fontSize: 16,
               fontWeight: FontWeight.w800,
               color: AppTheme.darkText,
@@ -810,7 +810,7 @@ class _FuelQrScreenState extends State<FuelQrScreen> {
           const SizedBox(height: 6),
           Text(
             'Савны үлдэгдлээс хасагдсан',
-            style: GoogleFonts.nunito(fontSize: 13, color: AppTheme.mutedText),
+            style: GoogleFonts.onest(fontSize: 13, color: AppTheme.mutedText),
           ),
         ],
       ),
@@ -836,7 +836,7 @@ class _FuelQrScreenState extends State<FuelQrScreen> {
           Text(
             'Түлш хүлээн авагч жолооч энэ QR-ийг апп-аараа уншуулна',
             textAlign: TextAlign.center,
-            style: GoogleFonts.nunito(fontSize: 13, color: AppTheme.mutedText),
+            style: GoogleFonts.onest(fontSize: 13, color: AppTheme.mutedText),
           ),
           const SizedBox(height: 12),
           Row(
@@ -850,7 +850,7 @@ class _FuelQrScreenState extends State<FuelQrScreen> {
               const SizedBox(width: 8),
               Text(
                 'Баталгаажилт хүлээж байна…',
-                style: GoogleFonts.nunito(
+                style: GoogleFonts.onest(
                   fontSize: 12,
                   color: AppTheme.mutedText,
                 ),
@@ -881,7 +881,7 @@ class _FuelQrScreenState extends State<FuelQrScreen> {
           const SizedBox(height: 16),
           Text(
             'Хоёр тал баталгаажууллаа',
-            style: GoogleFonts.nunito(
+            style: GoogleFonts.onest(
               fontSize: 16,
               fontWeight: FontWeight.w800,
               color: AppTheme.darkText,
@@ -892,7 +892,7 @@ class _FuelQrScreenState extends State<FuelQrScreen> {
             Text(
               'Хүлээн авсан: $verifier',
               style:
-                  GoogleFonts.nunito(fontSize: 13, color: AppTheme.mutedText),
+                  GoogleFonts.onest(fontSize: 13, color: AppTheme.mutedText),
             ),
           ],
         ],

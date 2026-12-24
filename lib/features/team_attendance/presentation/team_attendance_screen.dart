@@ -153,12 +153,12 @@ class _TeamAttendanceScreenState extends State<TeamAttendanceScreen> {
                   decoration: AppTheme.cardDecoration(),
                   child: Row(
                     children: [
-                      const Icon(Icons.calendar_today_outlined, color: AppTheme.neon, size: 20),
+                      Icon(Icons.calendar_today_outlined, color: AppTheme.neon, size: 20),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
                           DateFormat('yyyy-MM-dd').format(_selectedDate),
-                          style: GoogleFonts.nunito(
+                          style: GoogleFonts.onest(
                             fontWeight: FontWeight.w700,
                             color: AppTheme.darkText,
                           ),
@@ -171,7 +171,7 @@ class _TeamAttendanceScreenState extends State<TeamAttendanceScreen> {
               ),
             ),
             if (_loading)
-              const Expanded(child: Center(child: CircularProgressIndicator(color: AppTheme.neon)))
+              Expanded(child: Center(child: CircularProgressIndicator(color: AppTheme.neon)))
             else if (_error != null)
               Expanded(
                 child: Center(
@@ -180,7 +180,7 @@ class _TeamAttendanceScreenState extends State<TeamAttendanceScreen> {
                     child: Text(
                       _error!,
                       textAlign: TextAlign.center,
-                      style: GoogleFonts.nunito(color: AppTheme.mutedText),
+                      style: GoogleFonts.onest(color: AppTheme.mutedText),
                     ),
                   ),
                 ),
@@ -191,7 +191,7 @@ class _TeamAttendanceScreenState extends State<TeamAttendanceScreen> {
                   child: Text(
                     'Таны хэлтэс болон удирдлагад ажилтан олдсонгүй.',
                     textAlign: TextAlign.center,
-                    style: GoogleFonts.nunito(color: AppTheme.mutedText),
+                    style: GoogleFonts.onest(color: AppTheme.mutedText),
                   ),
                 ),
               )
@@ -224,7 +224,7 @@ class _TeamAttendanceScreenState extends State<TeamAttendanceScreen> {
                       if (index == 0) {
                         return Text(
                           '${visibleMembers.length} ажилтан',
-                          style: GoogleFonts.nunito(
+                          style: GoogleFonts.onest(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
                             color: AppTheme.neon,

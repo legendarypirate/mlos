@@ -94,7 +94,7 @@ class _ProjectBoardScreenState extends State<ProjectBoardScreen> {
                           children: [
                             Text(
                               'Бүх төслийн тоо, гүйцэтгэл, тээврийн статистик.',
-                              style: GoogleFonts.nunito(
+                              style: GoogleFonts.onest(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
                                 color: AppTheme.mutedText,
@@ -215,7 +215,7 @@ class _ProjectBoardScreenState extends State<ProjectBoardScreen> {
         children: [
           Text(
             title,
-            style: GoogleFonts.nunito(
+            style: GoogleFonts.onest(
               fontSize: 12,
               fontWeight: FontWeight.w700,
               color: AppTheme.mutedText,
@@ -224,7 +224,7 @@ class _ProjectBoardScreenState extends State<ProjectBoardScreen> {
           const SizedBox(height: 4),
           Text(
             value,
-            style: GoogleFonts.nunito(
+            style: GoogleFonts.onest(
               fontSize: 20,
               fontWeight: FontWeight.w800,
               color: AppTheme.darkText,
@@ -233,7 +233,7 @@ class _ProjectBoardScreenState extends State<ProjectBoardScreen> {
           if (description != null)
             Text(
               description,
-              style: GoogleFonts.nunito(
+              style: GoogleFonts.onest(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
                 color: AppTheme.mutedText,
@@ -276,7 +276,7 @@ class _ProjectBoardScreenState extends State<ProjectBoardScreen> {
                     if (overdue) TypeBadge(type: row.type, overdue: true),
                     Text(
                       row.contractNo,
-                      style: GoogleFonts.nunito(
+                      style: GoogleFonts.onest(
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
                         color: AppTheme.mutedText,
@@ -287,7 +287,7 @@ class _ProjectBoardScreenState extends State<ProjectBoardScreen> {
                 const SizedBox(height: 6),
                 Text(
                   row.name,
-                  style: GoogleFonts.nunito(
+                  style: GoogleFonts.onest(
                     fontSize: 16,
                     fontWeight: FontWeight.w800,
                     color: AppTheme.darkText,
@@ -304,7 +304,7 @@ class _ProjectBoardScreenState extends State<ProjectBoardScreen> {
                 const SizedBox(height: 6),
                 Text(
                   '${row.progressPercent.toStringAsFixed(1)}% · ${formatTonnes(row.measuredVolume)} / ${formatTonnes(row.contractedVolume)}',
-                  style: GoogleFonts.nunito(
+                  style: GoogleFonts.onest(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
                     color: AppTheme.mutedText,
@@ -313,7 +313,7 @@ class _ProjectBoardScreenState extends State<ProjectBoardScreen> {
                 const SizedBox(height: 8),
                 Text(
                   'Рейс ${row.tripCount} · нээлттэй ${row.openHaulCount} · техник ${row.equipmentCount}',
-                  style: GoogleFonts.nunito(
+                  style: GoogleFonts.onest(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                     color: AppTheme.mutedText,

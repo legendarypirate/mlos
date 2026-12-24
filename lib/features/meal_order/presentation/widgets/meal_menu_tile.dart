@@ -44,7 +44,7 @@ class MealMenuTile extends StatelessWidget {
               children: [
                 Text(
                   item.categoryName,
-                  style: GoogleFonts.nunito(
+                  style: GoogleFonts.onest(
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
                     color: AppTheme.neon,
@@ -54,7 +54,7 @@ class MealMenuTile extends StatelessWidget {
                   item.name,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.nunito(
+                  style: GoogleFonts.onest(
                     fontSize: 16,
                     fontWeight: FontWeight.w800,
                     color: AppTheme.darkText,
@@ -68,7 +68,7 @@ class MealMenuTile extends StatelessWidget {
                     item.desc,
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.nunito(
+                    style: GoogleFonts.onest(
                       fontSize: 12,
                       color: AppTheme.mutedText,
                     ),
@@ -83,17 +83,17 @@ class MealMenuTile extends StatelessWidget {
                       style: AppTheme.primaryButtonStyle,
                       onPressed: ordering ? null : onOrder,
                       child: ordering
-                          ? const SizedBox(
+                          ? SizedBox(
                               width: 18,
                               height: 18,
                               child: CircularProgressIndicator(
                                 strokeWidth: 2,
-                                color: Colors.white,
+                                color: AppTheme.onNeon,
                               ),
                             )
                           : Text(
                               'ЗАХИАЛАХ',
-                              style: GoogleFonts.nunito(
+                              style: GoogleFonts.onest(
                                 fontWeight: FontWeight.w800,
                                 letterSpacing: 0.5,
                                 color: AppTheme.onNeon,
@@ -107,7 +107,7 @@ class MealMenuTile extends StatelessWidget {
                     (orderWindowLabel ?? '').isEmpty
                         ? 'Одоо захиалах боломжгүй'
                         : 'Захиалгын цонх: $orderWindowLabel',
-                    style: GoogleFonts.nunito(
+                    style: GoogleFonts.onest(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
                       color: AppTheme.mutedText,

@@ -95,7 +95,7 @@ class _MealOrdersBoardScreenState extends State<MealOrdersBoardScreen> {
                   decoration: AppTheme.cardDecoration(),
                   child: Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.calendar_today_outlined,
                         color: AppTheme.neon,
                         size: 20,
@@ -107,7 +107,7 @@ class _MealOrdersBoardScreenState extends State<MealOrdersBoardScreen> {
                           children: [
                             Text(
                               DateFormat('yyyy-MM-dd').format(_day),
-                              style: GoogleFonts.nunito(
+                              style: GoogleFonts.onest(
                                 fontWeight: FontWeight.w800,
                                 color: AppTheme.darkText,
                               ),
@@ -116,7 +116,7 @@ class _MealOrdersBoardScreenState extends State<MealOrdersBoardScreen> {
                               _loading
                                   ? 'Ачааллаж байна…'
                                   : '${_items.length} захиалга',
-                              style: GoogleFonts.nunito(
+                              style: GoogleFonts.onest(
                                 fontSize: 12,
                                 color: AppTheme.mutedText,
                               ),
@@ -145,7 +145,7 @@ class _MealOrdersBoardScreenState extends State<MealOrdersBoardScreen> {
 
   Widget _buildBody() {
     if (_loading && _items.isEmpty) {
-      return const Center(
+      return Center(
         child: CircularProgressIndicator(color: AppTheme.neon),
       );
     }
@@ -159,7 +159,7 @@ class _MealOrdersBoardScreenState extends State<MealOrdersBoardScreen> {
           Text(
             _error!,
             textAlign: TextAlign.center,
-            style: GoogleFonts.nunito(color: AppTheme.mutedText),
+            style: GoogleFonts.onest(color: AppTheme.mutedText),
           ),
         ],
       );
@@ -174,7 +174,7 @@ class _MealOrdersBoardScreenState extends State<MealOrdersBoardScreen> {
           Text(
             'Захиалга олдсонгүй.',
             textAlign: TextAlign.center,
-            style: GoogleFonts.nunito(color: AppTheme.mutedText),
+            style: GoogleFonts.onest(color: AppTheme.mutedText),
           ),
         ],
       );
@@ -207,7 +207,7 @@ class _BoardTile extends StatelessWidget {
               Expanded(
                 child: Text(
                   order.employeeName.isEmpty ? '—' : order.employeeName,
-                  style: GoogleFonts.nunito(
+                  style: GoogleFonts.onest(
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
                     color: AppTheme.darkText,
@@ -222,7 +222,7 @@ class _BoardTile extends StatelessWidget {
                 ),
                 child: Text(
                   order.statusLabel(),
-                  style: GoogleFonts.nunito(
+                  style: GoogleFonts.onest(
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
                     color: statusColor,
@@ -238,7 +238,7 @@ class _BoardTile extends StatelessWidget {
               if (order.mealTypeName.isNotEmpty) order.mealTypeName,
               if (order.employeeCode.isNotEmpty) order.employeeCode,
             ].join(' · '),
-            style: GoogleFonts.nunito(fontSize: 12, color: AppTheme.mutedText),
+            style: GoogleFonts.onest(fontSize: 12, color: AppTheme.mutedText),
           ),
           const SizedBox(height: 4),
           Text(
@@ -246,7 +246,7 @@ class _BoardTile extends StatelessWidget {
               if ((order.plateNumber ?? '').isNotEmpty) order.plateNumber!,
               order.fulfillmentLabel,
             ].join(' · '),
-            style: GoogleFonts.nunito(
+            style: GoogleFonts.onest(
               fontSize: 12,
               fontWeight: FontWeight.w700,
               color: AppTheme.darkText,

@@ -104,7 +104,7 @@ class _ShopHistoryScreenState extends State<ShopHistoryScreen> {
       return Center(
         child: Text(
           'Түүх хоосон',
-          style: GoogleFonts.nunito(color: AppTheme.mutedText, fontWeight: FontWeight.w600),
+          style: GoogleFonts.onest(color: AppTheme.mutedText, fontWeight: FontWeight.w600),
         ),
       );
     }
@@ -134,13 +134,13 @@ class _ShopHistoryScreenState extends State<ShopHistoryScreen> {
                     children: [
                       Text(
                         _participantLabel(row),
-                        style: GoogleFonts.nunito(fontWeight: FontWeight.w800, fontSize: 15),
+                        style: GoogleFonts.onest(fontWeight: FontWeight.w800, fontSize: 15),
                       ),
                       if (roleLabel.isNotEmpty) ...[
                         const SizedBox(height: 4),
                         Text(
                           roleLabel,
-                          style: GoogleFonts.nunito(
+                          style: GoogleFonts.onest(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                             color: AppTheme.neon,
@@ -150,13 +150,13 @@ class _ShopHistoryScreenState extends State<ShopHistoryScreen> {
                       const SizedBox(height: 4),
                       Text(
                         _formatDate(row['completedAt'] ?? row['createdAt']),
-                        style: GoogleFonts.nunito(fontSize: 12, color: AppTheme.mutedText),
+                        style: GoogleFonts.onest(fontSize: 12, color: AppTheme.mutedText),
                       ),
                       if (row['number'] != null) ...[
                         const SizedBox(height: 2),
                         Text(
                           row['number'].toString(),
-                          style: GoogleFonts.nunito(fontSize: 11, color: AppTheme.mutedText),
+                          style: GoogleFonts.onest(fontSize: 11, color: AppTheme.mutedText),
                         ),
                       ],
                     ],
@@ -164,7 +164,7 @@ class _ShopHistoryScreenState extends State<ShopHistoryScreen> {
                 ),
                 Text(
                   '${_amount(row['amount']).toStringAsFixed(0)} ₮',
-                  style: GoogleFonts.nunito(fontWeight: FontWeight.w800, color: AppTheme.neon),
+                  style: GoogleFonts.onest(fontWeight: FontWeight.w800, color: AppTheme.neon),
                 ),
               ],
             ),

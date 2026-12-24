@@ -79,7 +79,7 @@ class _MealFulfillmentSheetState extends State<MealFulfillmentSheet> {
               const SizedBox(height: 12),
               Text(
                 'Хоол авах хэлбэр',
-                style: GoogleFonts.nunito(
+                style: GoogleFonts.onest(
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
                   color: AppTheme.darkText,
@@ -88,7 +88,7 @@ class _MealFulfillmentSheetState extends State<MealFulfillmentSheet> {
               const SizedBox(height: 4),
               Text(
                 'Кэмп дээр эсвэл хүргэлтээр сонгоно уу',
-                style: GoogleFonts.nunito(
+                style: GoogleFonts.onest(
                   fontSize: 12,
                   color: AppTheme.mutedText,
                 ),
@@ -117,7 +117,7 @@ class _MealFulfillmentSheetState extends State<MealFulfillmentSheet> {
                   alignment: Alignment.centerLeft,
                   child: Text(
                     'Хаана',
-                    style: GoogleFonts.nunito(
+                    style: GoogleFonts.onest(
                       fontSize: 12,
                       fontWeight: FontWeight.w800,
                       color: AppTheme.darkText,
@@ -145,7 +145,7 @@ class _MealFulfillmentSheetState extends State<MealFulfillmentSheet> {
                   onPressed: _canSubmit ? _submit : null,
                   child: Text(
                     'БАТЛАХ',
-                    style: GoogleFonts.nunito(
+                    style: GoogleFonts.onest(
                       fontWeight: FontWeight.w800,
                       letterSpacing: 0.5,
                       color: AppTheme.onNeon,
@@ -193,7 +193,7 @@ class _MealFulfillmentSheetState extends State<MealFulfillmentSheet> {
               Text(
                 type.labelMn,
                 textAlign: TextAlign.center,
-                style: GoogleFonts.nunito(
+                style: GoogleFonts.onest(
                   fontSize: 13,
                   fontWeight: FontWeight.w800,
                   color: selected ? AppTheme.neon : AppTheme.darkText,

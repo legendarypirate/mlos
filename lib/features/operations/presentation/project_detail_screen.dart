@@ -202,11 +202,11 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen>
                     indicatorWeight: 2,
                     dividerHeight: 0,
                     dividerColor: Colors.transparent,
-                    labelStyle: GoogleFonts.nunito(
+                    labelStyle: GoogleFonts.onest(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
                     ),
-                    unselectedLabelStyle: GoogleFonts.nunito(
+                    unselectedLabelStyle: GoogleFonts.onest(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
                     ),
@@ -667,13 +667,13 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen>
               controller: _haulPlateSearch,
               textCapitalization: TextCapitalization.characters,
               onChanged: (_) => setState(() {}),
-              style: GoogleFonts.nunito(
+              style: GoogleFonts.onest(
                 fontWeight: FontWeight.w700,
                 color: AppTheme.darkText,
               ),
               decoration: InputDecoration(
                 hintText: 'Улсын дугаар хайх…',
-                hintStyle: GoogleFonts.nunito(color: AppTheme.mutedText),
+                hintStyle: GoogleFonts.onest(color: AppTheme.mutedText),
                 prefixIcon: Icon(Icons.search, size: 20, color: AppTheme.mutedText),
                 suffixIcon: _haulPlateSearch.text.isEmpty
                     ? null
@@ -712,11 +712,11 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen>
               indicatorWeight: 2,
               dividerHeight: 0,
               dividerColor: Colors.transparent,
-              labelStyle: GoogleFonts.nunito(
+              labelStyle: GoogleFonts.onest(
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
               ),
-              unselectedLabelStyle: GoogleFonts.nunito(
+              unselectedLabelStyle: GoogleFonts.onest(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
               ),

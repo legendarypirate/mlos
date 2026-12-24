@@ -45,7 +45,7 @@ class ThemeModeAppBarSwitch extends StatelessWidget {
                     const SizedBox(width: 6),
                     Text(
                       themeProvider.label,
-                      style: GoogleFonts.nunito(
+                      style: GoogleFonts.onest(
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
                         color: AppTheme.darkText,

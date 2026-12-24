@@ -92,7 +92,7 @@ class _ReplyPeerReviewSheetState extends State<ReplyPeerReviewSheet> {
                   ),
                   Text(
                     'Хариу бичих',
-                    style: GoogleFonts.nunito(
+                    style: GoogleFonts.onest(
                       fontSize: 18,
                       fontWeight: FontWeight.w800,
                       color: AppTheme.darkText,
@@ -101,7 +101,7 @@ class _ReplyPeerReviewSheetState extends State<ReplyPeerReviewSheet> {
                   const SizedBox(height: 8),
                   Text(
                     '${widget.reviewerName} · ${widget.score}% · ${widget.reviewDate}',
-                    style: GoogleFonts.nunito(
+                    style: GoogleFonts.onest(
                       fontSize: 13,
                       color: AppTheme.mutedText,
                     ),
@@ -109,7 +109,7 @@ class _ReplyPeerReviewSheetState extends State<ReplyPeerReviewSheet> {
                   const SizedBox(height: 8),
                   Text(
                     widget.comment,
-                    style: GoogleFonts.nunito(color: AppTheme.darkText),
+                    style: GoogleFonts.onest(color: AppTheme.darkText),
                   ),
                   const SizedBox(height: 14),
                   TextFormField(
@@ -144,7 +144,7 @@ class _ReplyPeerReviewSheetState extends State<ReplyPeerReviewSheet> {
                             )
                           : Text(
                               'Хариу илгээх',
-                              style: GoogleFonts.nunito(
+                              style: GoogleFonts.onest(
                                 fontWeight: FontWeight.w800,
                               ),
                             ),

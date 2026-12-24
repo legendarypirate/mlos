@@ -28,7 +28,7 @@ class TypeBadge extends StatelessWidget {
       ),
       child: Text(
         overdue ? 'Хугацаа хэтэрсэн' : projectTypeLabel(type),
-        style: GoogleFonts.nunito(
+        style: GoogleFonts.onest(
           fontSize: 11,
           fontWeight: FontWeight.w800,
           color: color,
@@ -49,14 +49,14 @@ BoxDecoration opsListCardDecoration() => BoxDecoration(
       border: Border.all(color: AppTheme.borderColor),
     );
 
-TextStyle opsListTitleStyle() => GoogleFonts.nunito(
+TextStyle opsListTitleStyle() => GoogleFonts.onest(
       fontSize: 14,
       fontWeight: FontWeight.w800,
       color: AppTheme.darkText,
     );
 
 TextStyle opsListMetaStyle({FontWeight fontWeight = FontWeight.w600}) =>
-    GoogleFonts.nunito(
+    GoogleFonts.onest(
       fontSize: 11,
       fontWeight: fontWeight,
       color: AppTheme.mutedText,
@@ -66,14 +66,14 @@ ButtonStyle get opsCompactFilledStyle => FilledButton.styleFrom(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       minimumSize: const Size(0, 30),
       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-      textStyle: GoogleFonts.nunito(fontSize: 11, fontWeight: FontWeight.w700),
+      textStyle: GoogleFonts.onest(fontSize: 11, fontWeight: FontWeight.w700),
     );
 
 ButtonStyle get opsCompactOutlinedStyle => OutlinedButton.styleFrom(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       minimumSize: const Size(0, 30),
       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-      textStyle: GoogleFonts.nunito(fontSize: 11, fontWeight: FontWeight.w700),
+      textStyle: GoogleFonts.onest(fontSize: 11, fontWeight: FontWeight.w700),
     );
 
 class OpsMetric extends StatelessWidget {
@@ -99,7 +99,7 @@ class OpsMetric extends StatelessWidget {
         children: [
           Text(
             label.toUpperCase(),
-            style: GoogleFonts.nunito(
+            style: GoogleFonts.onest(
               fontSize: dense ? 9 : 10,
               fontWeight: FontWeight.w700,
               letterSpacing: 0.4,
@@ -109,7 +109,7 @@ class OpsMetric extends StatelessWidget {
           SizedBox(height: dense ? 2 : 4),
           Text(
             value,
-            style: GoogleFonts.nunito(
+            style: GoogleFonts.onest(
               fontSize: dense ? 12 : 13,
               fontWeight: FontWeight.w800,
               color: AppTheme.darkText,
@@ -140,7 +140,7 @@ class OpsEmpty extends StatelessWidget {
             Text(
               title,
               textAlign: TextAlign.center,
-              style: GoogleFonts.nunito(
+              style: GoogleFonts.onest(
                 fontSize: 15,
                 fontWeight: FontWeight.w800,
                 color: AppTheme.darkText,
@@ -151,7 +151,7 @@ class OpsEmpty extends StatelessWidget {
               Text(
                 subtitle!,
                 textAlign: TextAlign.center,
-                style: GoogleFonts.nunito(
+                style: GoogleFonts.onest(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                   color: AppTheme.mutedText,
@@ -182,7 +182,7 @@ class OpsError extends StatelessWidget {
             Text(
               message,
               textAlign: TextAlign.center,
-              style: GoogleFonts.nunito(
+              style: GoogleFonts.onest(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
                 color: AppTheme.mutedText,
@@ -247,7 +247,7 @@ class ProjectCard extends StatelessWidget {
                           if (overdue) TypeBadge(type: project.type, overdue: true),
                           Text(
                             project.contractNo,
-                            style: GoogleFonts.nunito(
+                            style: GoogleFonts.onest(
                               fontSize: 11,
                               fontWeight: FontWeight.w700,
                               color: AppTheme.mutedText,
@@ -258,7 +258,7 @@ class ProjectCard extends StatelessWidget {
                       const SizedBox(height: 8),
                       Text(
                         project.name,
-                        style: GoogleFonts.nunito(
+                        style: GoogleFonts.onest(
                           fontSize: 16,
                           fontWeight: FontWeight.w800,
                           color: AppTheme.darkText,
@@ -269,7 +269,7 @@ class ProjectCard extends StatelessWidget {
                         project.description ?? 'Тайлбар байхгүй',
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.nunito(
+                        style: GoogleFonts.onest(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                           color: AppTheme.mutedText,
@@ -302,7 +302,7 @@ class ProjectCard extends StatelessWidget {
                               project.tenderNo != null
                                   ? 'Тендер · ${project.tenderNo}'
                                   : 'Тендер · —',
-                              style: GoogleFonts.nunito(
+                              style: GoogleFonts.onest(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
                                 color: AppTheme.mutedText,
@@ -317,7 +317,7 @@ class ProjectCard extends StatelessWidget {
                           const SizedBox(width: 4),
                           Text(
                             'Техник ${project.count.equipmentPool}',
-                            style: GoogleFonts.nunito(
+                            style: GoogleFonts.onest(
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
                               color: AppTheme.mutedText,

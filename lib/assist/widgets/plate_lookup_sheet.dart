@@ -118,7 +118,7 @@ class _PlateLookupSheetState extends State<_PlateLookupSheet> {
           children: [
             Text(
               'Улсын дугаар',
-              style: GoogleFonts.nunito(
+              style: GoogleFonts.onest(
                 fontWeight: FontWeight.w800,
                 fontSize: 18,
                 color: AppTheme.darkText,
@@ -127,13 +127,13 @@ class _PlateLookupSheetState extends State<_PlateLookupSheet> {
             const SizedBox(height: 6),
             Text(
               'Дуудлага хийхийн өмнө техникийн улсын дугаараа оруулна уу',
-              style: GoogleFonts.nunito(fontSize: 13, color: AppTheme.mutedText),
+              style: GoogleFonts.onest(fontSize: 13, color: AppTheme.mutedText),
             ),
             const SizedBox(height: 14),
             TextField(
               controller: _controller,
               textCapitalization: TextCapitalization.characters,
-              style: GoogleFonts.nunito(
+              style: GoogleFonts.onest(
                 color: AppTheme.darkText,
                 fontWeight: FontWeight.w700,
               ),
@@ -168,7 +168,7 @@ class _PlateLookupSheetState extends State<_PlateLookupSheet> {
                 ),
                 child: Text(
                   _error!,
-                  style: GoogleFonts.nunito(
+                  style: GoogleFonts.onest(
                     color: Colors.red.shade300,
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
@@ -192,7 +192,7 @@ class _PlateLookupSheetState extends State<_PlateLookupSheet> {
                   children: [
                     Text(
                       _equipment!['name']?.toString() ?? 'Техник',
-                      style: GoogleFonts.nunito(
+                      style: GoogleFonts.onest(
                         fontWeight: FontWeight.w800,
                         fontSize: 16,
                         color: AppTheme.darkText,
@@ -201,7 +201,7 @@ class _PlateLookupSheetState extends State<_PlateLookupSheet> {
                     const SizedBox(height: 4),
                     Text(
                       'Дугаар: ${_equipment!['registration_number'] ?? '—'}',
-                      style: GoogleFonts.nunito(
+                      style: GoogleFonts.onest(
                         fontSize: 13,
                         color: AppTheme.mutedText,
                       ),

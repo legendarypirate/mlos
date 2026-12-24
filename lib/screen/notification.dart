@@ -54,21 +54,21 @@ class _InboxListState extends State<NotificationsScreen> {
             const ScreenHeader(title: 'МЭДЭГДЭЛҮҮД', showBack: true),
             Expanded(
               child: isLoading
-                  ? const Center(
+                  ? Center(
                       child: CircularProgressIndicator(color: AppTheme.goldAccent),
                     )
                   : errorMessage != null
                       ? Center(
                           child: Text(
                             errorMessage!,
-                            style: GoogleFonts.nunito(color: AppTheme.mutedText),
+                            style: GoogleFonts.onest(color: AppTheme.mutedText),
                           ),
                         )
                       : _items.isEmpty
                           ? Center(
                               child: Text(
                                 'Мэдэгдэл алга',
-                                style: GoogleFonts.nunito(color: AppTheme.mutedText),
+                                style: GoogleFonts.onest(color: AppTheme.mutedText),
                               ),
                             )
                           : ListView.builder(
@@ -94,7 +94,7 @@ class _InboxListState extends State<NotificationsScreen> {
                                           color: AppTheme.lightTeal,
                                           borderRadius: BorderRadius.circular(10),
                                         ),
-                                        child: const Icon(
+                                        child: Icon(
                                           Icons.notifications_outlined,
                                           color: AppTheme.primaryTeal,
                                           size: 22,
@@ -102,7 +102,7 @@ class _InboxListState extends State<NotificationsScreen> {
                                       ),
                                       title: Text(
                                         item.title,
-                                        style: GoogleFonts.nunito(
+                                        style: GoogleFonts.onest(
                                           fontWeight: FontWeight.w700,
                                           color: AppTheme.darkText,
                                         ),
@@ -111,7 +111,7 @@ class _InboxListState extends State<NotificationsScreen> {
                                         padding: const EdgeInsets.only(top: 4),
                                         child: Text(
                                           item.body.isEmpty ? when : '${item.body}\n$when',
-                                          style: GoogleFonts.nunito(
+                                          style: GoogleFonts.onest(
                                             fontSize: 13,
                                             color: AppTheme.mutedText,
                                           ),

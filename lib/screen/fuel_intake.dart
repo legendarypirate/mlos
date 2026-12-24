@@ -147,7 +147,7 @@ class _FuelIntakeScreenState extends State<FuelIntakeScreen> {
       SnackBar(
         content: Text(
           msg,
-          style: GoogleFonts.nunito(
+          style: GoogleFonts.onest(
             fontWeight: FontWeight.w700,
             color: Colors.white,
           ),
@@ -188,7 +188,7 @@ class _FuelIntakeScreenState extends State<FuelIntakeScreen> {
         children: [
           Text(
             'Хятад эсвэл УБ станцаас техник рүү түлш авалт',
-            style: GoogleFonts.nunito(
+            style: GoogleFonts.onest(
               fontSize: 13,
               fontWeight: FontWeight.w600,
               color: AppTheme.mutedText,
@@ -346,7 +346,7 @@ class _FuelIntakeScreenState extends State<FuelIntakeScreen> {
                     )
                   : Text(
                       'Бүртгэх',
-                      style: GoogleFonts.nunito(fontWeight: FontWeight.w800),
+                      style: GoogleFonts.onest(fontWeight: FontWeight.w800),
                     ),
             ),
           ),
@@ -359,7 +359,7 @@ class _FuelIntakeScreenState extends State<FuelIntakeScreen> {
         padding: const EdgeInsets.only(bottom: 6),
         child: Text(
           text,
-          style: GoogleFonts.nunito(
+          style: GoogleFonts.onest(
             fontSize: 13,
             fontWeight: FontWeight.w700,
             color: AppTheme.darkText,
@@ -385,7 +385,7 @@ class _FuelIntakeScreenState extends State<FuelIntakeScreen> {
     return DropdownButtonFormField<String>(
       value: safe,
       isExpanded: true,
-      hint: Text(hint, style: GoogleFonts.nunito(color: AppTheme.mutedText)),
+      hint: Text(hint, style: GoogleFonts.onest(color: AppTheme.mutedText)),
       decoration: AppTheme.inputDecoration(hint: ''),
       items: items,
       onChanged: onChanged,

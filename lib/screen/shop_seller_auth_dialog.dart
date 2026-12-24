@@ -65,7 +65,7 @@ class _ShopSellerAuthDialogState extends State<_ShopSellerAuthDialog> {
       title: Text(
         'Худалдагчийн код',
         textAlign: TextAlign.center,
-        style: GoogleFonts.nunito(
+        style: GoogleFonts.onest(
           fontWeight: FontWeight.w800,
           color: AppTheme.darkText,
         ),
@@ -78,7 +78,7 @@ class _ShopSellerAuthDialogState extends State<_ShopSellerAuthDialog> {
             Text(
               'Өөрийн 6 оронтой ажилтны кодоо оруулж бараа өгсөнөө бүртгүүлнэ.',
               textAlign: TextAlign.center,
-              style: GoogleFonts.nunito(
+              style: GoogleFonts.onest(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
                 color: AppTheme.mutedText,
@@ -106,7 +106,7 @@ class _ShopSellerAuthDialogState extends State<_ShopSellerAuthDialog> {
             Text(
               _error!,
               textAlign: TextAlign.center,
-              style: GoogleFonts.nunito(
+              style: GoogleFonts.onest(
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
                 color: Colors.redAccent,
@@ -122,7 +122,7 @@ class _ShopSellerAuthDialogState extends State<_ShopSellerAuthDialog> {
           onPressed: _cancel,
           child: Text(
             'Болих',
-            style: GoogleFonts.nunito(fontWeight: FontWeight.w700, color: AppTheme.mutedText),
+            style: GoogleFonts.onest(fontWeight: FontWeight.w700, color: AppTheme.mutedText),
           ),
         ),
         ElevatedButton(
@@ -133,7 +133,7 @@ class _ShopSellerAuthDialogState extends State<_ShopSellerAuthDialog> {
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           ),
-          child: Text('QR үүсгэх', style: GoogleFonts.nunito(fontWeight: FontWeight.w800)),
+          child: Text('QR үүсгэх', style: GoogleFonts.onest(fontWeight: FontWeight.w800)),
         ),
       ],
     );

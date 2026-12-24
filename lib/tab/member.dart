@@ -31,7 +31,7 @@ class _MemberState extends State<Member> {
   int anketPercent = 0;
   bool biometricEnabled = false;
 
-  static const _primaryTeal = AppTheme.neon;
+  static Color get _primaryTeal => AppTheme.neon;
   static Color get _lightTeal => AppTheme.lightTeal;
   static Color get _darkText => AppTheme.darkText;
   static Color get _mutedText => AppTheme.mutedText;
@@ -87,9 +87,9 @@ class _MemberState extends State<Member> {
           (ctx) => AlertDialog(
             title: Text(
               'Биометрик идэвхгүй байна',
-              style: GoogleFonts.nunito(fontWeight: FontWeight.w800),
+              style: GoogleFonts.onest(fontWeight: FontWeight.w800),
             ),
-            content: Text(message, style: GoogleFonts.nunito()),
+            content: Text(message, style: GoogleFonts.onest()),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx),
@@ -152,7 +152,7 @@ class _MemberState extends State<Member> {
             child: Text(
               'ПРОФАЙЛ',
               textAlign: TextAlign.center,
-              style: GoogleFonts.nunito(
+              style: GoogleFonts.onest(
                 fontSize: 15,
                 fontWeight: FontWeight.w800,
                 color: _primaryTeal,
@@ -178,7 +178,7 @@ class _MemberState extends State<Member> {
             children: [
               Text(
                 userName.isNotEmpty ? userName : 'Хэрэглэгч',
-                style: GoogleFonts.nunito(
+                style: GoogleFonts.onest(
                   fontSize: 20,
                   fontWeight: FontWeight.w800,
                   color: _darkText,
@@ -187,7 +187,7 @@ class _MemberState extends State<Member> {
               const SizedBox(height: 4),
               Text(
                 userPosition.isNotEmpty ? userPosition : 'Хэрэглэгч',
-                style: GoogleFonts.nunito(fontSize: 14, color: _mutedText),
+                style: GoogleFonts.onest(fontSize: 14, color: _mutedText),
               ),
             ],
           ),
@@ -246,7 +246,7 @@ class _MemberState extends State<Member> {
               ),
               child: Text(
                 '$anketPercent%',
-                style: GoogleFonts.nunito(
+                style: GoogleFonts.onest(
                   fontSize: 11,
                   fontWeight: FontWeight.w800,
                   color: ringColor,
@@ -264,7 +264,7 @@ class _MemberState extends State<Member> {
       width: double.infinity,
       height: double.infinity,
       color: _lightTeal,
-      child: const Icon(Icons.person_outline, color: _primaryTeal, size: 36),
+      child: Icon(Icons.person_outline, color: _primaryTeal, size: 36),
     );
   }
 
@@ -365,7 +365,7 @@ class _MemberState extends State<Member> {
       ),
       title: Text(
         BiometricService.loginLabel,
-        style: GoogleFonts.nunito(
+        style: GoogleFonts.onest(
           fontSize: 15,
           fontWeight: FontWeight.w600,
           color: _darkText,
@@ -415,7 +415,7 @@ class _MemberState extends State<Member> {
       ),
       title: Text(
         title,
-        style: GoogleFonts.nunito(
+        style: GoogleFonts.onest(
           fontSize: 15,
           fontWeight: FontWeight.w600,
           color: _darkText,
@@ -449,11 +449,11 @@ class _MemberState extends State<Member> {
                 (ctx) => AlertDialog(
                   title: Text(
                     'Гарах',
-                    style: GoogleFonts.nunito(fontWeight: FontWeight.w700),
+                    style: GoogleFonts.onest(fontWeight: FontWeight.w700),
                   ),
                   content: Text(
                     'Та системээс гарах уу?',
-                    style: GoogleFonts.nunito(),
+                    style: GoogleFonts.onest(),
                   ),
                   actions: [
                     TextButton(
@@ -473,7 +473,7 @@ class _MemberState extends State<Member> {
         icon: Icon(Icons.logout_rounded, color: AppTheme.onNeon, size: 17),
         label: Text(
           'ГАРАХ',
-          style: GoogleFonts.nunito(
+          style: GoogleFonts.onest(
             fontSize: 14,
             fontWeight: FontWeight.w700,
             letterSpacing: 1.2,

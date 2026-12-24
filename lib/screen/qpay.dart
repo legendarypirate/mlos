@@ -61,7 +61,7 @@ class _BankScreenState extends State<BankScreen> {
             ),
             Expanded(
               child: bankList.isEmpty
-                  ? const Center(child: CircularProgressIndicator(color: AppTheme.goldAccent))
+                  ? Center(child: CircularProgressIndicator(color: AppTheme.goldAccent))
                   : Padding(
                       padding: const EdgeInsets.all(20),
                       child: GridView.builder(
@@ -95,7 +95,7 @@ class _BankScreenState extends State<BankScreen> {
                                       textAlign: TextAlign.center,
                                       maxLines: 2,
                                       overflow: TextOverflow.ellipsis,
-                                      style: GoogleFonts.nunito(
+                                      style: GoogleFonts.onest(
                                         fontSize: 11,
                                         fontWeight: FontWeight.w600,
                                         color: AppTheme.darkText,

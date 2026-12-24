@@ -55,7 +55,7 @@ class _InspectionSetupScreenState extends State<InspectionSetupScreen> {
       SnackBar(
         content: Text(
           message,
-          style: GoogleFonts.nunito(
+          style: GoogleFonts.onest(
             fontWeight: FontWeight.w700,
             color: Colors.white,
           ),
@@ -533,7 +533,7 @@ class _InspectionSetupScreenState extends State<InspectionSetupScreen> {
                 children: [
                   Text(
                     'Хүлээлцэх төрөл',
-                    style: GoogleFonts.nunito(
+                    style: GoogleFonts.onest(
                       fontSize: 13,
                       fontWeight: FontWeight.w800,
                       color: AppTheme.mutedText,
@@ -596,7 +596,7 @@ class _InspectionSetupScreenState extends State<InspectionSetupScreen> {
                               const SizedBox(width: 8),
                               Text(
                                 'Хүлээлцсэн огноо: ${DateTime.now().year}.${DateTime.now().month.toString().padLeft(2, '0')}.${DateTime.now().day.toString().padLeft(2, '0')}',
-                                style: GoogleFonts.nunito(
+                                style: GoogleFonts.onest(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w700,
                                   color: AppTheme.darkText,
@@ -733,7 +733,7 @@ class _InspectionSetupScreenState extends State<InspectionSetupScreen> {
                                 _trailerCount == 0
                                     ? 'Чиргүүл нэмэх'
                                     : 'Чиргүүл 2 нэмэх',
-                                style: GoogleFonts.nunito(
+                                style: GoogleFonts.onest(
                                   fontWeight: FontWeight.w800,
                                   fontSize: 14,
                                 ),
@@ -765,7 +765,7 @@ class _InspectionSetupScreenState extends State<InspectionSetupScreen> {
                                 dropdownColor: AppTheme.cardBg,
                                 hint: Text(
                                   'Сонгох…',
-                                  style: GoogleFonts.nunito(
+                                  style: GoogleFonts.onest(
                                     color: AppTheme.mutedText,
                                   ),
                                 ),
@@ -780,7 +780,7 @@ class _InspectionSetupScreenState extends State<InspectionSetupScreen> {
                                             value: r,
                                             child: Text(
                                               r,
-                                              style: GoogleFonts.nunito(
+                                              style: GoogleFonts.onest(
                                                 fontWeight: FontWeight.w600,
                                                 fontSize: 14,
                                                 color: AppTheme.darkText,
@@ -801,7 +801,7 @@ class _InspectionSetupScreenState extends State<InspectionSetupScreen> {
                           const SizedBox(height: 6),
                           Text(
                             _routeError!,
-                            style: GoogleFonts.nunito(
+                            style: GoogleFonts.onest(
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
                               color: Colors.redAccent,
@@ -877,7 +877,7 @@ class _InspectionSetupScreenState extends State<InspectionSetupScreen> {
                       ),
                       child: Text(
                         'Чеклист рүү орох',
-                        style: GoogleFonts.nunito(
+                        style: GoogleFonts.onest(
                           fontWeight: FontWeight.w800,
                           fontSize: 16,
                         ),
@@ -937,7 +937,7 @@ class _SectionCard extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: GoogleFonts.nunito(
+                      style: GoogleFonts.onest(
                         fontSize: 14,
                         fontWeight: FontWeight.w800,
                         color: AppTheme.darkText,
@@ -945,7 +945,7 @@ class _SectionCard extends StatelessWidget {
                     ),
                     Text(
                       subtitle,
-                      style: GoogleFonts.nunito(
+                      style: GoogleFonts.onest(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
                         color: AppTheme.mutedText,
@@ -988,7 +988,7 @@ class _TopBar extends StatelessWidget {
             child: Text(
               title,
               textAlign: TextAlign.center,
-              style: GoogleFonts.nunito(
+              style: GoogleFonts.onest(
                 fontSize: 14,
                 fontWeight: FontWeight.w800,
                 color: AppTheme.neon,
@@ -1041,7 +1041,7 @@ class _KindTile extends StatelessWidget {
               Text(
                 kind.labelMn,
                 textAlign: TextAlign.center,
-                style: GoogleFonts.nunito(
+                style: GoogleFonts.onest(
                   fontSize: 11,
                   height: 1.2,
                   fontWeight: FontWeight.w800,
@@ -1064,7 +1064,7 @@ class _FieldLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       text,
-      style: GoogleFonts.nunito(
+      style: GoogleFonts.onest(
         fontSize: 12,
         fontWeight: FontWeight.w800,
         color: AppTheme.mutedText,
@@ -1135,7 +1135,7 @@ class _TrailerEditor extends StatelessWidget {
                 ),
                 child: Text(
                   '$index',
-                  style: GoogleFonts.nunito(
+                  style: GoogleFonts.onest(
                     fontWeight: FontWeight.w900,
                     color: AppTheme.neon,
                   ),
@@ -1145,7 +1145,7 @@ class _TrailerEditor extends StatelessWidget {
               Expanded(
                 child: Text(
                   'Чиргүүл $index',
-                  style: GoogleFonts.nunito(
+                  style: GoogleFonts.onest(
                     fontSize: 14,
                     fontWeight: FontWeight.w800,
                     color: AppTheme.darkText,
@@ -1302,7 +1302,7 @@ class _EquipmentPicker extends StatelessWidget {
                     child: Text(
                       selected == null ? hint : _equipmentLabel(selected),
                       overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.nunito(
+                      style: GoogleFonts.onest(
                         fontWeight: FontWeight.w600,
                         fontSize: 14,
                         color: selected == null
@@ -1367,7 +1367,7 @@ class _EquipmentSearchSheetState extends State<_EquipmentSearchSheet> {
             children: [
               Text(
                 'Техник сонгох',
-                style: GoogleFonts.nunito(
+                style: GoogleFonts.onest(
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
                   color: AppTheme.darkText,
@@ -1378,13 +1378,13 @@ class _EquipmentSearchSheetState extends State<_EquipmentSearchSheet> {
                 autofocus: true,
                 onChanged: (value) => setState(() => _query = value),
                 textCapitalization: TextCapitalization.characters,
-                style: GoogleFonts.nunito(
+                style: GoogleFonts.onest(
                   fontWeight: FontWeight.w700,
                   color: AppTheme.darkText,
                 ),
                 decoration: InputDecoration(
                   hintText: 'Улсын дугаар хайх…',
-                  hintStyle: GoogleFonts.nunito(color: AppTheme.mutedText),
+                  hintStyle: GoogleFonts.onest(color: AppTheme.mutedText),
                   prefixIcon: Icon(Icons.search, color: AppTheme.mutedText),
                   filled: true,
                   fillColor: AppTheme.screenBg,
@@ -1410,7 +1410,7 @@ class _EquipmentSearchSheetState extends State<_EquipmentSearchSheet> {
                           widget.equipment.isEmpty
                               ? 'Техник олдсонгүй'
                               : 'Хайлтад тохирох техник алга',
-                          style: GoogleFonts.nunito(
+                          style: GoogleFonts.onest(
                             fontWeight: FontWeight.w700,
                             color: AppTheme.mutedText,
                           ),
@@ -1441,7 +1441,7 @@ class _EquipmentSearchSheetState extends State<_EquipmentSearchSheet> {
                               _equipmentPlate(row).isEmpty
                                   ? _equipmentLabel(row)
                                   : _equipmentPlate(row),
-                              style: GoogleFonts.nunito(
+                              style: GoogleFonts.onest(
                                 fontWeight: FontWeight.w800,
                                 color: AppTheme.darkText,
                               ),
@@ -1450,7 +1450,7 @@ class _EquipmentSearchSheetState extends State<_EquipmentSearchSheet> {
                                 ? null
                                 : Text(
                                     makeModel,
-                                    style: GoogleFonts.nunito(
+                                    style: GoogleFonts.onest(
                                       fontWeight: FontWeight.w600,
                                       color: AppTheme.mutedText,
                                     ),
@@ -1548,7 +1548,7 @@ class _DriverPicker extends StatelessWidget {
                     child: Text(
                       selected == null ? hint : nameOf(selected),
                       overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.nunito(
+                      style: GoogleFonts.onest(
                         fontWeight: FontWeight.w700,
                         fontSize: 14,
                         color: selected == null
@@ -1571,7 +1571,7 @@ class _DriverPicker extends StatelessWidget {
               const SizedBox(width: 6),
               Text(
                 phone,
-                style: GoogleFonts.nunito(
+                style: GoogleFonts.onest(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
                   color: AppTheme.darkText,
@@ -1633,7 +1633,7 @@ class _DriverSearchSheetState extends State<_DriverSearchSheet> {
             children: [
               Text(
                 widget.title,
-                style: GoogleFonts.nunito(
+                style: GoogleFonts.onest(
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
                   color: AppTheme.darkText,
@@ -1643,13 +1643,13 @@ class _DriverSearchSheetState extends State<_DriverSearchSheet> {
               TextField(
                 autofocus: true,
                 onChanged: (value) => setState(() => _query = value),
-                style: GoogleFonts.nunito(
+                style: GoogleFonts.onest(
                   fontWeight: FontWeight.w700,
                   color: AppTheme.darkText,
                 ),
                 decoration: InputDecoration(
                   hintText: 'Нэр, утас хайх…',
-                  hintStyle: GoogleFonts.nunito(color: AppTheme.mutedText),
+                  hintStyle: GoogleFonts.onest(color: AppTheme.mutedText),
                   prefixIcon: Icon(Icons.search, color: AppTheme.mutedText),
                   filled: true,
                   fillColor: AppTheme.screenBg,
@@ -1672,7 +1672,7 @@ class _DriverSearchSheetState extends State<_DriverSearchSheet> {
                 contentPadding: EdgeInsets.zero,
                 title: Text(
                   'Сонголт арилгах',
-                  style: GoogleFonts.nunito(
+                  style: GoogleFonts.onest(
                     fontWeight: FontWeight.w700,
                     color: AppTheme.mutedText,
                   ),
@@ -1686,7 +1686,7 @@ class _DriverSearchSheetState extends State<_DriverSearchSheet> {
                           widget.drivers.isEmpty
                               ? 'Жолооч олдсонгүй'
                               : 'Хайлтад тохирох жолооч алга',
-                          style: GoogleFonts.nunito(
+                          style: GoogleFonts.onest(
                             fontWeight: FontWeight.w700,
                             color: AppTheme.mutedText,
                           ),
@@ -1715,14 +1715,14 @@ class _DriverSearchSheetState extends State<_DriverSearchSheet> {
                             ),
                             title: Text(
                               widget.nameOf(row),
-                              style: GoogleFonts.nunito(
+                              style: GoogleFonts.onest(
                                 fontWeight: FontWeight.w800,
                                 color: AppTheme.darkText,
                               ),
                             ),
                             subtitle: Text(
                               phone.isEmpty ? 'Утас бүртгэгдээгүй' : phone,
-                              style: GoogleFonts.nunito(
+                              style: GoogleFonts.onest(
                                 fontWeight: FontWeight.w600,
                                 color: AppTheme.mutedText,
                               ),
@@ -1773,14 +1773,14 @@ class _LabeledInput extends StatelessWidget {
           minLines: maxLines != null && maxLines! > 1 ? 3 : 1,
           textCapitalization:
               caps ? TextCapitalization.characters : TextCapitalization.none,
-          style: GoogleFonts.nunito(
+          style: GoogleFonts.onest(
             fontWeight: FontWeight.w700,
             fontSize: 14,
             color: AppTheme.darkText,
           ),
           decoration: InputDecoration(
             hintText: hint,
-            hintStyle: GoogleFonts.nunito(
+            hintStyle: GoogleFonts.onest(
               color: AppTheme.mutedText,
               fontSize: 13,
             ),

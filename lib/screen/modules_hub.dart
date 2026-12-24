@@ -90,7 +90,7 @@ class _ModulesGridPageState extends State<_ModulesGridPage> {
                           child: Text(
                             'Хандах эрхтэй модуль байхгүй байна.',
                             textAlign: TextAlign.center,
-                            style: GoogleFonts.nunito(
+                            style: GoogleFonts.onest(
                               fontSize: 14,
                               fontWeight: FontWeight.w600,
                               color: AppTheme.mutedText,
@@ -252,7 +252,7 @@ class _ModuleFolderCard extends StatelessWidget {
                 textAlign: TextAlign.center,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.nunito(
+                style: GoogleFonts.onest(
                   fontSize: 14,
                   fontWeight: FontWeight.w800,
                   color: AppTheme.darkText,
@@ -265,7 +265,7 @@ class _ModuleFolderCard extends StatelessWidget {
                   textAlign: TextAlign.center,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.nunito(
+                  style: GoogleFonts.onest(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                     height: 1.35,
@@ -275,7 +275,7 @@ class _ModuleFolderCard extends StatelessWidget {
               ),
               Text(
                 '$menuCount цэс',
-                style: GoogleFonts.nunito(
+                style: GoogleFonts.onest(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
                   color: AppTheme.neon,
@@ -334,7 +334,7 @@ class _FolderMenuTile extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: GoogleFonts.nunito(
+                      style: GoogleFonts.onest(
                         fontSize: 15,
                         fontWeight: FontWeight.w800,
                         color: AppTheme.darkText,
@@ -342,7 +342,7 @@ class _FolderMenuTile extends StatelessWidget {
                     ),
                     Text(
                       subtitle,
-                      style: GoogleFonts.nunito(
+                      style: GoogleFonts.onest(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                         color: AppTheme.mutedText,

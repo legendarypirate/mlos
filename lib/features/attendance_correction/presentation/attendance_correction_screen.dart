@@ -287,7 +287,7 @@ class _AttendanceCorrectionScreenState extends State<AttendanceCorrectionScreen>
             ),
             child: Text(
               '${_requests.length}',
-              style: GoogleFonts.nunito(
+              style: GoogleFonts.onest(
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
                 color: AppTheme.primaryTeal,
@@ -300,7 +300,7 @@ class _AttendanceCorrectionScreenState extends State<AttendanceCorrectionScreen>
 
   Widget _buildRequestList() {
     if (_listLoading) {
-      return const Padding(
+      return Padding(
         padding: EdgeInsets.symmetric(vertical: 20),
         child: Center(
           child: CircularProgressIndicator(
@@ -325,7 +325,7 @@ class _AttendanceCorrectionScreenState extends State<AttendanceCorrectionScreen>
             const SizedBox(height: 8),
             Text(
               'Илгээсэн хүсэлт байхгүй',
-              style: GoogleFonts.nunito(fontSize: 13, color: AppTheme.mutedText),
+              style: GoogleFonts.onest(fontSize: 13, color: AppTheme.mutedText),
             ),
           ],
         ),

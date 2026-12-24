@@ -145,7 +145,7 @@ class _EmployeeSalaryScreenState extends State<EmployeeSalaryScreen> {
           child: Text(
             salaryMonthTitle(_month),
             textAlign: TextAlign.center,
-            style: GoogleFonts.nunito(
+            style: GoogleFonts.onest(
               fontSize: 15,
               fontWeight: FontWeight.w800,
               color: AppTheme.darkText,
@@ -167,7 +167,7 @@ class _EmployeeSalaryScreenState extends State<EmployeeSalaryScreen> {
     if (_loading && _detail == null) {
       return ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        children: const [
+        children: [
           SizedBox(height: 80),
           Center(
             child: CircularProgressIndicator(
@@ -199,7 +199,7 @@ class _EmployeeSalaryScreenState extends State<EmployeeSalaryScreen> {
                 Text(
                   _error!,
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.nunito(
+                  style: GoogleFonts.onest(
                     fontSize: 13,
                     color: AppTheme.mutedText,
                   ),
@@ -224,7 +224,7 @@ class _EmployeeSalaryScreenState extends State<EmployeeSalaryScreen> {
             children: [
               Text(
                 detail.payoutLabel,
-                style: GoogleFonts.nunito(
+                style: GoogleFonts.onest(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
                   color: AppTheme.mutedText,
@@ -233,7 +233,7 @@ class _EmployeeSalaryScreenState extends State<EmployeeSalaryScreen> {
               const SizedBox(height: 4),
               Text(
                 _mnt(detail.payoutAmount),
-                style: GoogleFonts.nunito(
+                style: GoogleFonts.onest(
                   fontSize: 26,
                   fontWeight: FontWeight.w800,
                   color: AppTheme.neon,
@@ -243,7 +243,7 @@ class _EmployeeSalaryScreenState extends State<EmployeeSalaryScreen> {
                 const SizedBox(height: 6),
                 Text(
                   detail.departmentName!,
-                  style: GoogleFonts.nunito(
+                  style: GoogleFonts.onest(
                     fontSize: 12,
                     color: AppTheme.mutedText,
                   ),
@@ -278,7 +278,7 @@ class _EmployeeSalaryScreenState extends State<EmployeeSalaryScreen> {
               alignment: Alignment.centerLeft,
               child: Text(
                 detail.note,
-                style: GoogleFonts.nunito(
+                style: GoogleFonts.onest(
                   fontSize: 13,
                   color: AppTheme.darkText,
                 ),
@@ -332,7 +332,7 @@ class _EmployeeSalaryScreenState extends State<EmployeeSalaryScreen> {
         children: [
           Text(
             title,
-            style: GoogleFonts.nunito(
+            style: GoogleFonts.onest(
               fontSize: 13,
               fontWeight: FontWeight.w800,
               color: AppTheme.darkText,
@@ -364,7 +364,7 @@ class _EmployeeSalaryScreenState extends State<EmployeeSalaryScreen> {
           Expanded(
             child: Text(
               label,
-              style: GoogleFonts.nunito(
+              style: GoogleFonts.onest(
                 fontSize: 13,
                 fontWeight: highlight || strong ? FontWeight.w800 : FontWeight.w600,
                 color: AppTheme.mutedText,
@@ -373,7 +373,7 @@ class _EmployeeSalaryScreenState extends State<EmployeeSalaryScreen> {
           ),
           Text(
             value,
-            style: GoogleFonts.nunito(
+            style: GoogleFonts.onest(
               fontSize: 13,
               fontWeight: FontWeight.w800,
               color: danger

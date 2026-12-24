@@ -96,7 +96,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
                         const SizedBox(height: 4),
                         Text(
                           'Бид таны саналыг үнэлж хариу өгнө',
-                          style: GoogleFonts.nunito(fontSize: 13, color: AppTheme.mutedText),
+                          style: GoogleFonts.onest(fontSize: 13, color: AppTheme.mutedText),
                         ),
                         const SizedBox(height: 16),
                         Text('САНАЛ ХҮСЭЛТ', style: AppTheme.labelStyle),
@@ -104,7 +104,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
                         TextFormField(
                           controller: _messageController,
                           maxLines: 6,
-                          style: GoogleFonts.nunito(fontSize: 15, color: AppTheme.darkText),
+                          style: GoogleFonts.onest(fontSize: 15, color: AppTheme.darkText),
                           decoration: AppTheme.inputDecoration(
                             hint: 'Санал хүсэлтээ бичнэ үү...',
                             prefixIcon: Icon(
@@ -125,7 +125,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
                           checkColor: AppTheme.darkBg,
                           title: Text(
                             'Аноним илгээх',
-                            style: GoogleFonts.nunito(fontSize: 14, color: AppTheme.darkText),
+                            style: GoogleFonts.onest(fontSize: 14, color: AppTheme.darkText),
                           ),
                           value: _anonymous,
                           onChanged: (v) => setState(() => _anonymous = v ?? true),
@@ -148,7 +148,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
                                   )
                                 : Text(
                                     'ИЛГЭЭХ',
-                                    style: GoogleFonts.nunito(
+                                    style: GoogleFonts.onest(
                                       fontWeight: FontWeight.w700,
                                       letterSpacing: 1.5,
                                       color: AppTheme.darkBg,

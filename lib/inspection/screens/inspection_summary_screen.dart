@@ -73,7 +73,7 @@ class _InspectionSummaryScreenState extends State<InspectionSummaryScreen> {
         SnackBar(
           content: Text(
             'Хүлээлцэх бичлэг оруулна уу',
-            style: GoogleFonts.nunito(fontWeight: FontWeight.w700),
+            style: GoogleFonts.onest(fontWeight: FontWeight.w700),
           ),
           backgroundColor: Colors.orange.shade800,
         ),
@@ -101,7 +101,7 @@ class _InspectionSummaryScreenState extends State<InspectionSummaryScreen> {
         SnackBar(
           content: Text(
             'Техник сонгоно уу',
-            style: GoogleFonts.nunito(fontWeight: FontWeight.w700),
+            style: GoogleFonts.onest(fontWeight: FontWeight.w700),
           ),
         ),
       );
@@ -125,7 +125,7 @@ class _InspectionSummaryScreenState extends State<InspectionSummaryScreen> {
         SnackBar(
           content: Text(
             'Серверт хадгалахад алдаа гарлаа. Дахин оролдоно уу.',
-            style: GoogleFonts.nunito(fontWeight: FontWeight.w700),
+            style: GoogleFonts.onest(fontWeight: FontWeight.w700),
           ),
           backgroundColor: Colors.orange.shade900,
         ),
@@ -140,7 +140,7 @@ class _InspectionSummaryScreenState extends State<InspectionSummaryScreen> {
       SnackBar(
         content: Text(
           'Хүлээлцэх амжилттай бүртгэгдлээ',
-          style: GoogleFonts.nunito(fontWeight: FontWeight.w700),
+          style: GoogleFonts.onest(fontWeight: FontWeight.w700),
         ),
         backgroundColor: const Color(0xFF1B5E4A),
       ),
@@ -181,7 +181,7 @@ class _InspectionSummaryScreenState extends State<InspectionSummaryScreen> {
                     child: Text(
                       locked ? 'Хүлээлцэх тайлан' : 'Дүгнэлт',
                       textAlign: TextAlign.center,
-                      style: GoogleFonts.nunito(
+                      style: GoogleFonts.onest(
                         fontSize: 15,
                         fontWeight: FontWeight.w800,
                         color: AppTheme.neon,
@@ -223,7 +223,7 @@ class _InspectionSummaryScreenState extends State<InspectionSummaryScreen> {
                   const SizedBox(height: 20),
                   Text(
                     defects.isEmpty ? 'Гэмтэл илрээгүй' : 'Илэрсэн гэмтэл',
-                    style: GoogleFonts.nunito(
+                    style: GoogleFonts.onest(
                       fontSize: 13,
                       fontWeight: FontWeight.w800,
                       color: AppTheme.mutedText,
@@ -247,7 +247,7 @@ class _InspectionSummaryScreenState extends State<InspectionSummaryScreen> {
                           Expanded(
                             child: Text(
                               'Бүх шалгасан зүйлс хэвийн. Техник хүлээлгэхэд бэлэн.',
-                              style: GoogleFonts.nunito(
+                              style: GoogleFonts.onest(
                                 fontWeight: FontWeight.w700,
                                 color: AppTheme.darkText,
                                 height: 1.35,
@@ -277,7 +277,7 @@ class _InspectionSummaryScreenState extends State<InspectionSummaryScreen> {
                             children: [
                               Text(
                                 d.category,
-                                style: GoogleFonts.nunito(
+                                style: GoogleFonts.onest(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w800,
                                   color: const Color(0xFFC4562A),
@@ -285,7 +285,7 @@ class _InspectionSummaryScreenState extends State<InspectionSummaryScreen> {
                               ),
                               Text(
                                 d.title,
-                                style: GoogleFonts.nunito(
+                                style: GoogleFonts.onest(
                                   fontWeight: FontWeight.w800,
                                   color: AppTheme.darkText,
                                 ),
@@ -294,7 +294,7 @@ class _InspectionSummaryScreenState extends State<InspectionSummaryScreen> {
                                 const SizedBox(height: 4),
                                 Text(
                                   d.note,
-                                  style: GoogleFonts.nunito(
+                                  style: GoogleFonts.onest(
                                     fontSize: 13,
                                     color: AppTheme.mutedText,
                                   ),
@@ -314,7 +314,7 @@ class _InspectionSummaryScreenState extends State<InspectionSummaryScreen> {
                   const SizedBox(height: 20),
                   Text(
                     'Ерөнхий тэмдэглэл',
-                    style: GoogleFonts.nunito(
+                    style: GoogleFonts.onest(
                       fontSize: 13,
                       fontWeight: FontWeight.w800,
                       color: AppTheme.mutedText,
@@ -325,13 +325,13 @@ class _InspectionSummaryScreenState extends State<InspectionSummaryScreen> {
                     controller: _note,
                     enabled: !locked,
                     maxLines: 3,
-                    style: GoogleFonts.nunito(
+                    style: GoogleFonts.onest(
                       fontWeight: FontWeight.w600,
                       color: AppTheme.darkText,
                     ),
                     decoration: InputDecoration(
                       hintText: 'Нэмэлт мэдээлэл…',
-                      hintStyle: GoogleFonts.nunito(color: AppTheme.mutedText),
+                      hintStyle: GoogleFonts.onest(color: AppTheme.mutedText),
                       filled: true,
                       fillColor: AppTheme.cardBg,
                       border: OutlineInputBorder(
@@ -348,7 +348,7 @@ class _InspectionSummaryScreenState extends State<InspectionSummaryScreen> {
                     const SizedBox(height: 20),
                     Text(
                       'Баталгаажуулалт',
-                      style: GoogleFonts.nunito(
+                      style: GoogleFonts.onest(
                         fontSize: 13,
                         fontWeight: FontWeight.w800,
                         color: AppTheme.mutedText,
@@ -378,7 +378,7 @@ class _InspectionSummaryScreenState extends State<InspectionSummaryScreen> {
                     Text(
                       'Дууссан: ${DateFormat('yyyy.MM.dd HH:mm').format(s.completedAt!)}',
                       textAlign: TextAlign.center,
-                      style: GoogleFonts.nunito(
+                      style: GoogleFonts.onest(
                         fontSize: 12,
                         color: AppTheme.mutedText,
                         fontWeight: FontWeight.w600,
@@ -418,7 +418,7 @@ class _InspectionSummaryScreenState extends State<InspectionSummaryScreen> {
                           )
                         : Text(
                             'Хүлээлцэх баталгаажуулах',
-                            style: GoogleFonts.nunito(
+                            style: GoogleFonts.onest(
                               fontWeight: FontWeight.w800,
                               fontSize: 16,
                             ),
@@ -463,7 +463,7 @@ class _VehicleHero extends StatelessWidget {
         children: [
           Text(
             session.kind.labelMn,
-            style: GoogleFonts.nunito(
+            style: GoogleFonts.onest(
               fontSize: 12,
               fontWeight: FontWeight.w800,
               color: AppTheme.neon,
@@ -473,7 +473,7 @@ class _VehicleHero extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             session.tractorPlate,
-            style: GoogleFonts.nunito(
+            style: GoogleFonts.onest(
               fontSize: 26,
               fontWeight: FontWeight.w900,
               color: AppTheme.darkText,
@@ -482,7 +482,7 @@ class _VehicleHero extends StatelessWidget {
           if (session.makeModelLabel.isNotEmpty)
             Text(
               session.makeModelLabel,
-              style: GoogleFonts.nunito(
+              style: GoogleFonts.onest(
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
                 color: AppTheme.neon,
@@ -500,7 +500,7 @@ class _VehicleHero extends StatelessWidget {
                 if (session.manufactureYear.isNotEmpty)
                   'Он: ${session.manufactureYear}',
               ].join(' · '),
-              style: GoogleFonts.nunito(
+              style: GoogleFonts.onest(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
                 color: AppTheme.mutedText,
@@ -510,7 +510,7 @@ class _VehicleHero extends StatelessWidget {
           if (session.companyName.isNotEmpty)
             Text(
               session.companyName,
-              style: GoogleFonts.nunito(
+              style: GoogleFonts.onest(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
                 color: AppTheme.mutedText,
@@ -527,7 +527,7 @@ class _VehicleHero extends StatelessWidget {
                 if (session.trailer1Year.isNotEmpty)
                   session.trailer1Year,
               ].join(' · '),
-              style: GoogleFonts.nunito(
+              style: GoogleFonts.onest(
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
                 color: AppTheme.mutedText,
@@ -544,7 +544,7 @@ class _VehicleHero extends StatelessWidget {
                 if (session.trailer2Year.isNotEmpty)
                   session.trailer2Year,
               ].join(' · '),
-              style: GoogleFonts.nunito(
+              style: GoogleFonts.onest(
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
                 color: AppTheme.mutedText,
@@ -559,7 +559,7 @@ class _VehicleHero extends StatelessWidget {
                 Expanded(
                   child: Text(
                     session.route,
-                    style: GoogleFonts.nunito(
+                    style: GoogleFonts.onest(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
                       color: AppTheme.mutedText,
@@ -588,7 +588,7 @@ class _VehicleHero extends StatelessWidget {
                 if (session.managerName.isNotEmpty)
                   'Менежер: ${session.managerName}',
               ].join('\n'),
-              style: GoogleFonts.nunito(
+              style: GoogleFonts.onest(
                 fontSize: 12,
                 height: 1.45,
                 fontWeight: FontWeight.w600,
@@ -632,7 +632,7 @@ class _MiniStat extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               value,
-              style: GoogleFonts.nunito(
+              style: GoogleFonts.onest(
                 fontSize: 16,
                 fontWeight: FontWeight.w900,
                 color: warn ? c : AppTheme.darkText,
@@ -640,7 +640,7 @@ class _MiniStat extends StatelessWidget {
             ),
             Text(
               label,
-              style: GoogleFonts.nunito(
+              style: GoogleFonts.onest(
                 fontSize: 10,
                 fontWeight: FontWeight.w600,
                 color: AppTheme.mutedText,
@@ -697,14 +697,14 @@ class _AckTile extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: GoogleFonts.nunito(
+                      style: GoogleFonts.onest(
                         fontWeight: FontWeight.w800,
                         color: AppTheme.darkText,
                       ),
                     ),
                     Text(
                       subtitle,
-                      style: GoogleFonts.nunito(
+                      style: GoogleFonts.onest(
                         fontSize: 12,
                         color: AppTheme.mutedText,
                       ),

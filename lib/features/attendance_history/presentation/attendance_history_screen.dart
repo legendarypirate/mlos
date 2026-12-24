@@ -99,7 +99,7 @@ class _AttendanceHistoryScreenState extends State<AttendanceHistoryScreen> {
           child: Text(
             attendanceMonthTitle(_month),
             textAlign: TextAlign.center,
-            style: GoogleFonts.nunito(
+            style: GoogleFonts.onest(
               fontSize: 15,
               fontWeight: FontWeight.w800,
               color: AppTheme.darkText,
@@ -121,7 +121,7 @@ class _AttendanceHistoryScreenState extends State<AttendanceHistoryScreen> {
     if (_loading && _items.isEmpty) {
       return ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        children: const [
+        children: [
           SizedBox(height: 80),
           Center(
             child: CircularProgressIndicator(
@@ -152,7 +152,7 @@ class _AttendanceHistoryScreenState extends State<AttendanceHistoryScreen> {
                 const SizedBox(height: 8),
                 Text(
                   'Энэ сард ирцийн бүртгэл байхгүй',
-                  style: GoogleFonts.nunito(
+                  style: GoogleFonts.onest(
                     fontSize: 13,
                     color: AppTheme.mutedText,
                   ),

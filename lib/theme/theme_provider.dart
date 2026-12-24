@@ -9,6 +9,9 @@ final ThemeProvider themeProvider = ThemeProvider();
 class ThemeProvider extends ChangeNotifier {
   static const _key = 'theme_mode';
 
+  /// Set once, on the first launch of the redesign build.
+  static const _redesignAppliedKey = 'theme_redesign_applied';
+
   ThemeMode _mode = ThemeMode.system;
   bool _ready = false;
 
@@ -57,6 +60,17 @@ class ThemeProvider extends ChangeNotifier {
       ThemeMode.system => 'system',
     };
     await prefs.setString(_key, value);
+  }
+
+  /// The old build saved 'dark' for everyone (it turned `system` into dark),
+  /// so on the first launch of the redesign switch to light once. After that
+  /// the user's own choice is always kept.
+  Future<void> applyRedesignDefaultOnce() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (prefs.getBool(_redesignAppliedKey) ?? false) return;
+    await setMode(ThemeMode.light);
+    await prefs.setString(_key, 'light');
+    await prefs.setBool(_redesignAppliedKey, true);
   }
 
   /// Toggle light ↔ dark (skips system so the switch is always visible).

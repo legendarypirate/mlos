@@ -37,7 +37,7 @@ class CorrectionRequestCard extends StatelessWidget {
                 ),
                 child: Text(
                   item.typeLabel(),
-                  style: GoogleFonts.nunito(
+                  style: GoogleFonts.onest(
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
                     color: AppTheme.primaryTeal,
@@ -53,7 +53,7 @@ class CorrectionRequestCard extends StatelessWidget {
                 ),
                 child: Text(
                   item.statusLabel(),
-                  style: GoogleFonts.nunito(
+                  style: GoogleFonts.onest(
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
                     color: statusColor,
@@ -65,12 +65,12 @@ class CorrectionRequestCard extends StatelessWidget {
           const SizedBox(height: 8),
           Row(
             children: [
-              const Icon(Icons.calendar_today, size: 14, color: AppTheme.primaryTeal),
+              Icon(Icons.calendar_today, size: 14, color: AppTheme.primaryTeal),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
                   item.workDate ?? '—',
-                  style: GoogleFonts.nunito(
+                  style: GoogleFonts.onest(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                     color: AppTheme.darkText,
@@ -82,12 +82,12 @@ class CorrectionRequestCard extends StatelessWidget {
           const SizedBox(height: 4),
           Row(
             children: [
-              const Icon(Icons.schedule, size: 14, color: AppTheme.primaryTeal),
+              Icon(Icons.schedule, size: 14, color: AppTheme.primaryTeal),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
                   item.formatTimes(displayFmt),
-                  style: GoogleFonts.nunito(
+                  style: GoogleFonts.onest(
                     fontSize: 12,
                     color: AppTheme.mutedText,
                     height: 1.35,
@@ -102,7 +102,7 @@ class CorrectionRequestCard extends StatelessWidget {
               item.reason!,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: GoogleFonts.nunito(
+              style: GoogleFonts.onest(
                 fontSize: 12,
                 color: AppTheme.mutedText,
                 height: 1.35,
@@ -120,7 +120,7 @@ class CorrectionRequestCard extends StatelessWidget {
               ),
               child: Text(
                 'Тайлбар: ${item.reviewNote}',
-                style: GoogleFonts.nunito(
+                style: GoogleFonts.onest(
                   fontSize: 11,
                   color: AppTheme.mutedText,
                 ),

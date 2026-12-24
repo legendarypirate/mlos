@@ -55,12 +55,12 @@ class _InfoDetailState extends State<InfoDetail> {
             const ScreenHeader(title: 'МЭДЭЭНИЙ ДЭЛГЭРЭНГҮЙ', showBack: true),
             Expanded(
               child: _isLoading
-                  ? const Center(child: CircularProgressIndicator(color: AppTheme.goldAccent))
+                  ? Center(child: CircularProgressIndicator(color: AppTheme.goldAccent))
                   : _infoData == null
                       ? Center(
                           child: Text(
                             'Мэдээлэл олдсонгүй',
-                            style: GoogleFonts.nunito(color: AppTheme.mutedText),
+                            style: GoogleFonts.onest(color: AppTheme.mutedText),
                           ),
                         )
                       : SingleChildScrollView(
@@ -87,7 +87,7 @@ class _InfoDetailState extends State<InfoDetail> {
                                     children: [
                                       Text(
                                         _infoData!['title'] ?? 'No Title',
-                                        style: GoogleFonts.nunito(
+                                        style: GoogleFonts.onest(
                                           fontSize: 20,
                                           fontWeight: FontWeight.w800,
                                           color: AppTheme.darkText,
@@ -98,7 +98,7 @@ class _InfoDetailState extends State<InfoDetail> {
                                         data: _infoData!['richtext'] ?? '',
                                         style: {
                                           "body": Style(
-                                            fontFamily: GoogleFonts.nunito().fontFamily,
+                                            fontFamily: GoogleFonts.onest().fontFamily,
                                             color: AppTheme.darkText,
                                             lineHeight: LineHeight(1.5),
                                           ),
@@ -122,7 +122,7 @@ class _InfoDetailState extends State<InfoDetail> {
                                           icon: const Icon(Icons.shopping_cart_outlined, color: AppTheme.darkBg),
                                           label: Text(
                                             'ХУДАЛДАН АВАХ',
-                                            style: GoogleFonts.nunito(
+                                            style: GoogleFonts.onest(
                                               fontWeight: FontWeight.w700,
                                               letterSpacing: 1.2,
                                               color: AppTheme.darkBg,
@@ -139,10 +139,10 @@ class _InfoDetailState extends State<InfoDetail> {
                                               child: OutlinedButton.icon(
                                                 onPressed: () {},
                                                 style: AppTheme.outlinedButtonStyle,
-                                                icon: const Icon(Icons.star_outline, color: AppTheme.primaryTeal, size: 18),
+                                                icon: Icon(Icons.star_outline, color: AppTheme.primaryTeal, size: 18),
                                                 label: Text(
                                                   'Үнэлгээ',
-                                                  style: GoogleFonts.nunito(
+                                                  style: GoogleFonts.onest(
                                                     fontWeight: FontWeight.w600,
                                                     color: AppTheme.primaryTeal,
                                                   ),
@@ -157,10 +157,10 @@ class _InfoDetailState extends State<InfoDetail> {
                                               child: OutlinedButton.icon(
                                                 onPressed: () {},
                                                 style: AppTheme.outlinedButtonStyle,
-                                                icon: const Icon(Icons.share_outlined, color: AppTheme.primaryTeal, size: 18),
+                                                icon: Icon(Icons.share_outlined, color: AppTheme.primaryTeal, size: 18),
                                                 label: Text(
                                                   'Хуваалцах',
-                                                  style: GoogleFonts.nunito(
+                                                  style: GoogleFonts.onest(
                                                     fontWeight: FontWeight.w600,
                                                     color: AppTheme.primaryTeal,
                                                   ),

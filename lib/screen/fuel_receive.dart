@@ -137,7 +137,7 @@ class _FuelReceiveScreenState extends State<FuelReceiveScreen> {
               Text(
                 _error ?? 'Олгогчийн дэлгэц дээрх QR кодыг хүрээнд байрлуулна уу',
                 textAlign: TextAlign.center,
-                style: GoogleFonts.nunito(
+                style: GoogleFonts.onest(
                   fontSize: 13,
                   fontWeight: _error != null ? FontWeight.w700 : FontWeight.w500,
                   color: _error != null ? const Color(0xFFED085B) : AppTheme.mutedText,
@@ -153,7 +153,7 @@ class _FuelReceiveScreenState extends State<FuelReceiveScreen> {
                     onPressed: _rescan,
                     child: Text(
                       'ДАХИН УНШУУЛАХ',
-                      style: GoogleFonts.nunito(
+                      style: GoogleFonts.onest(
                         fontWeight: FontWeight.w800,
                         color: AppTheme.onNeon,
                       ),
@@ -189,7 +189,7 @@ class _FuelReceiveScreenState extends State<FuelReceiveScreen> {
           const SizedBox(height: 16),
           Text(
             'Хүлээн авалт баталгаажлаа',
-            style: GoogleFonts.nunito(
+            style: GoogleFonts.onest(
               fontSize: 18,
               fontWeight: FontWeight.w800,
               color: AppTheme.darkText,
@@ -217,7 +217,7 @@ class _FuelReceiveScreenState extends State<FuelReceiveScreen> {
               onPressed: () => Navigator.pop(context),
               child: Text(
                 'ДУУСГАХ',
-                style: GoogleFonts.nunito(
+                style: GoogleFonts.onest(
                   fontWeight: FontWeight.w800,
                   color: AppTheme.onNeon,
                 ),
@@ -235,12 +235,12 @@ class _FuelReceiveScreenState extends State<FuelReceiveScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: GoogleFonts.nunito(color: AppTheme.mutedText, fontSize: 13)),
+          Text(label, style: GoogleFonts.onest(color: AppTheme.mutedText, fontSize: 13)),
           Flexible(
             child: Text(
               value,
               textAlign: TextAlign.right,
-              style: GoogleFonts.nunito(
+              style: GoogleFonts.onest(
                 color: AppTheme.darkText,
                 fontSize: 14,
                 fontWeight: FontWeight.w700,

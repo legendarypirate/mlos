@@ -299,7 +299,7 @@ class _HaulFormSheetState extends State<_HaulFormSheet> {
           parts.length > 1
               ? 'Чингэлэгийн дугаар (${parts.length})'
               : 'Чингэлэгийн дугаар',
-          style: GoogleFonts.nunito(
+          style: GoogleFonts.onest(
             fontWeight: FontWeight.w700,
             color: AppTheme.mutedText,
           ),
@@ -315,7 +315,7 @@ class _HaulFormSheetState extends State<_HaulFormSheet> {
                   width: 22,
                   child: Text(
                     '${entry.key + 1}.',
-                    style: GoogleFonts.nunito(
+                    style: GoogleFonts.onest(
                       fontWeight: FontWeight.w700,
                       color: AppTheme.mutedText,
                     ),
@@ -324,7 +324,7 @@ class _HaulFormSheetState extends State<_HaulFormSheet> {
                 Expanded(
                   child: Text(
                     entry.value,
-                    style: GoogleFonts.nunito(
+                    style: GoogleFonts.onest(
                       fontWeight: FontWeight.w800,
                       color: AppTheme.darkText,
                     ),
@@ -338,7 +338,7 @@ class _HaulFormSheetState extends State<_HaulFormSheet> {
           isUnload
               ? 'Энэ рейсийн чингэлэг — зөвхөн харах.'
               : 'Өмнөх алхамд оруулсан — дахин оруулах шаардлагагүй.',
-          style: GoogleFonts.nunito(fontSize: 12, color: AppTheme.mutedText),
+          style: GoogleFonts.onest(fontSize: 12, color: AppTheme.mutedText),
         ),
       ],
     );
@@ -350,7 +350,7 @@ class _HaulFormSheetState extends State<_HaulFormSheet> {
       children: [
         Text(
           'Чингэлэгийн дугаар',
-          style: GoogleFonts.nunito(
+          style: GoogleFonts.onest(
             fontWeight: FontWeight.w700,
             color: AppTheme.mutedText,
           ),
@@ -419,7 +419,7 @@ class _HaulFormSheetState extends State<_HaulFormSheet> {
             icon: const Icon(Icons.add, size: 18),
             label: Text(
               'Чингэлэг нэмэх',
-              style: GoogleFonts.nunito(fontWeight: FontWeight.w700),
+              style: GoogleFonts.onest(fontWeight: FontWeight.w700),
             ),
           ),
         ),
@@ -439,7 +439,7 @@ class _HaulFormSheetState extends State<_HaulFormSheet> {
             Text(
               _title,
               textAlign: TextAlign.center,
-              style: GoogleFonts.nunito(
+              style: GoogleFonts.onest(
                 fontSize: 16,
                 fontWeight: FontWeight.w800,
                 color: AppTheme.neon,
@@ -449,7 +449,7 @@ class _HaulFormSheetState extends State<_HaulFormSheet> {
             Text(
               '${widget.vehicle.plateNumber} · ${equipmentKindLabel(widget.vehicle.kind)}',
               textAlign: TextAlign.center,
-              style: GoogleFonts.nunito(
+              style: GoogleFonts.onest(
                 fontWeight: FontWeight.w700,
                 color: AppTheme.mutedText,
               ),

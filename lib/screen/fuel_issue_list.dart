@@ -141,7 +141,7 @@ class _FuelIssueListScreenState extends State<FuelIssueListScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(_error!, style: GoogleFonts.nunito(color: AppTheme.mutedText)),
+            Text(_error!, style: GoogleFonts.onest(color: AppTheme.mutedText)),
             const SizedBox(height: 12),
             OutlinedButton(onPressed: _load, child: const Text('Дахин оролдох')),
           ],
@@ -152,7 +152,7 @@ class _FuelIssueListScreenState extends State<FuelIssueListScreen> {
       return Center(
         child: Text(
           'Олголт олдсонгүй',
-          style: GoogleFonts.nunito(color: AppTheme.mutedText),
+          style: GoogleFonts.onest(color: AppTheme.mutedText),
         ),
       );
     }
@@ -187,7 +187,7 @@ class _FuelIssueListScreenState extends State<FuelIssueListScreen> {
               children: [
                 Text(
                   '$plate · ${_formatQty(issue['quantity'])}',
-                  style: GoogleFonts.nunito(
+                  style: GoogleFonts.onest(
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
                     color: AppTheme.darkText,
@@ -200,7 +200,7 @@ class _FuelIssueListScreenState extends State<FuelIssueListScreen> {
                     'Олгосон: ${_formatDay(issue['issueDate'])}',
                     if (driver != null) driver,
                   ].join(' · '),
-                  style: GoogleFonts.nunito(
+                  style: GoogleFonts.onest(
                     fontSize: 12,
                     color: AppTheme.mutedText,
                   ),
@@ -211,7 +211,7 @@ class _FuelIssueListScreenState extends State<FuelIssueListScreen> {
                       ? 'Падаан: ${_formatDay(issue['padanDate'])}'
                           '${receiver != null ? ' · $receiver' : ''}'
                       : 'Падаан бүртгээгүй',
-                  style: GoogleFonts.nunito(
+                  style: GoogleFonts.onest(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
                     color: hasPadan ? AppTheme.neon : AppTheme.mutedText,
@@ -290,7 +290,7 @@ class _PadanSheetState extends State<_PadanSheet> {
         padding: const EdgeInsets.only(bottom: 6),
         child: Text(
           text,
-          style: GoogleFonts.nunito(
+          style: GoogleFonts.onest(
             fontSize: 13,
             fontWeight: FontWeight.w700,
             color: AppTheme.darkText,
@@ -319,7 +319,7 @@ class _PadanSheetState extends State<_PadanSheet> {
           children: [
             Text(
               'Падааны мэдээлэл',
-              style: GoogleFonts.nunito(
+              style: GoogleFonts.onest(
                 fontSize: 17,
                 fontWeight: FontWeight.w800,
                 color: AppTheme.darkText,
@@ -327,7 +327,7 @@ class _PadanSheetState extends State<_PadanSheet> {
             ),
             Text(
               '${widget.issue['number'] ?? ''} · $plate',
-              style: GoogleFonts.nunito(fontSize: 12, color: AppTheme.mutedText),
+              style: GoogleFonts.onest(fontSize: 12, color: AppTheme.mutedText),
             ),
             const SizedBox(height: 16),
             _label('Падаан хүлээж авсан огноо *'),
@@ -341,7 +341,7 @@ class _PadanSheetState extends State<_PadanSheet> {
                     Expanded(
                       child: Text(
                         DateFormat('yyyy-MM-dd').format(_date),
-                        style: GoogleFonts.nunito(
+                        style: GoogleFonts.onest(
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
                           color: AppTheme.darkText,
@@ -372,17 +372,17 @@ class _PadanSheetState extends State<_PadanSheet> {
                 style: AppTheme.primaryButtonStyle,
                 onPressed: _saving ? null : _save,
                 child: _saving
-                    ? const SizedBox(
+                    ? SizedBox(
                         width: 20,
                         height: 20,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          color: Colors.white,
+                          color: AppTheme.onNeon,
                         ),
                       )
                     : Text(
                         'ХАДГАЛАХ',
-                        style: GoogleFonts.nunito(
+                        style: GoogleFonts.onest(
                           fontWeight: FontWeight.w800,
                           letterSpacing: 0.8,
                           color: AppTheme.onNeon,

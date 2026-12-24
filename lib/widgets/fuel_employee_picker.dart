@@ -83,7 +83,7 @@ class FuelEmployeePicker extends StatelessWidget {
             Expanded(
               child: Text(
                 empty ? emptyText : (label ?? hint),
-                style: GoogleFonts.nunito(
+                style: GoogleFonts.onest(
                   fontSize: 14,
                   fontWeight: label != null ? FontWeight.w700 : FontWeight.w500,
                   color: label != null ? AppTheme.darkText : AppTheme.mutedText,
@@ -181,7 +181,7 @@ class _FuelEmployeeSearchSheetState extends State<FuelEmployeeSearchSheet> {
                   ? Center(
                       child: Text(
                         'Олдсонгүй',
-                        style: GoogleFonts.nunito(color: AppTheme.mutedText),
+                        style: GoogleFonts.onest(color: AppTheme.mutedText),
                       ),
                     )
                   : ListView.separated(
@@ -196,7 +196,7 @@ class _FuelEmployeeSearchSheetState extends State<FuelEmployeeSearchSheet> {
                         return ListTile(
                           title: Text(
                             fuelEmployeeLabelOf(e),
-                            style: GoogleFonts.nunito(
+                            style: GoogleFonts.onest(
                               fontWeight: FontWeight.w700,
                               color: AppTheme.darkText,
                             ),

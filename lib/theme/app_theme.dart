@@ -3,39 +3,69 @@ import 'package:google_fonts/google_fonts.dart';
 
 import 'app_typography.dart';
 
-/// Neo-green brand aligned with the zam web (`--neon-green` / dark road theme).
+/// Raw colour values for the ХБТ redesign (design/SPEC.md → Colors).
+///
+/// Every token exists in a light and a dark variant. Screens should not use
+/// these directly: `lib/color/color.dart` exposes mode-aware getters.
 class AppTheme {
   AppTheme._();
 
-  static const Color neon = Color(0xFF21CDA8);
-  static const Color neonDim = Color(0xFF00C7A3);
-  static const Color neonDark = Color(0xFF009778);
-  static const Color neonBright = Color(0xFF00E0A5);
+  // ── Redesign tokens: light ───────────────────────────────────────────────
+  static const Color heroLight = Color(0xFF0A4D28);
+  static const Color accentLight = Color(0xFF0A4D28);
+  static const Color onAccentLight = Color(0xFFFFFFFF);
+  static const Color screenBgLight = Color(0xFFFFFFFF);
+  static const Color cardLight = Color(0xFFFFFFFF);
+  static const Color tintLight = Color(0xFFEAF2ED);
+  static const Color navPillLight = Color(0xFFD3E6DA);
+  static const Color textLight = Color(0xFF10231A);
+  static const Color mutedLight = Color(0xFF54655B);
+  static const Color lineLight = Color(0xFFE3EAE6);
+  static const Color controlBorderLight = Color(0xFF82948A);
+  static const Color dangerLight = Color(0xFFB3261E);
+  static const Color lateLight = Color(0xFF9A5B00);
 
-  static const Color ink = Color(0xFF121A26);
-  static const Color inkSoft = Color(0xFF1E2430);
+  // ── Redesign tokens: dark ────────────────────────────────────────────────
+  static const Color heroDark = Color(0xFF083D20);
+  static const Color accentDark = Color(0xFF7FD3A2);
+  static const Color onAccentDark = Color(0xFF0E1511);
+  static const Color screenBgDark = Color(0xFF0E1511);
+  static const Color cardDark = Color(0xFF19221D);
+  static const Color tintDark = Color(0xFF1D4A32);
+  static const Color navPillDark = Color(0xFF1D4A32);
+  static const Color textDark = Color(0xFFF1F5F2);
+  static const Color mutedDark = Color(0xFFA9B7AE);
+  static const Color lineDark = Color(0xFF2C3831);
+  static const Color controlBorderDark = Color(0xFF73857A);
+  static const Color dangerDark = Color(0xFFFF9A8F);
+  static const Color lateDark = Color(0xFFFFC24B);
 
-  static const Color lightBg = Color(0xFFF3F7F6);
-  static const Color lightCard = Color(0xFFFFFFFF);
-  static const Color lightMuted = Color(0xFF6B7580);
-  static const Color lightBorder = Color(0xFFE2EAE7);
+  // ── Redesign tokens: same in both modes ──────────────────────────────────
+  static const Color heroDeep = Color(0xFF05331A);
+  static const Color action = Color(0xFFFFC72C);
+  static const Color onAction = Color(0xFF10231A);
+  static const Color heroMuted = Color(0xFFD3E6DA);
+  static const Color warningBg = Color(0xFFFFF1C9);
+  static const Color warningText = Color(0xFF10231A);
+  static const Color warningIcon = Color(0xFF8A5200);
 
-  static const Color darkBg = Color(0xFF1C1C1E);
-  static const Color darkCard = Color(0xFF26282C);
-  static const Color darkMuted = Color(0xFF9A9AA0);
-  static const Color darkBorder = Color(0x14FFFFFF);
+  // ── Legacy surface names, remapped to the redesign tokens ────────────────
+  static const Color ink = textLight;
+  static const Color inkSoft = textLight;
 
-  static List<Color> get headerGradient => const [
-        Color(0xFF007A62),
-        neonDark,
-        neon,
-      ];
+  static const Color lightBg = screenBgLight;
+  static const Color lightCard = cardLight;
+  static const Color lightMuted = mutedLight;
+  static const Color lightBorder = lineLight;
 
-  static List<Color> get headerGradientDark => const [
-        Color(0xFF0A1F1A),
-        Color(0xFF0D3D32),
-        neonDark,
-      ];
+  static const Color darkBg = screenBgDark;
+  static const Color darkCard = cardDark;
+  static const Color darkMuted = mutedDark;
+  static const Color darkBorder = lineDark;
+
+  static List<Color> get headerGradient => const [heroLight, heroLight];
+
+  static List<Color> get headerGradientDark => const [heroDark, heroDark];
 
   static String? get fontFamily => AppTypography.fontFamily;
 
@@ -46,7 +76,7 @@ class AppTheme {
     double? height,
     double? letterSpacing,
   }) =>
-      GoogleFonts.nunito(
+      GoogleFonts.onest(
         fontSize: fontSize ?? AppTypography.body,
         fontWeight: fontWeight,
         color: color,
@@ -56,91 +86,91 @@ class AppTheme {
 
   static ThemeData get light => _build(
         brightness: Brightness.light,
-        primary: neonDark,
-        onPrimary: Colors.white,
-        secondary: neon,
-        surface: lightBg,
-        card: lightCard,
-        inkColor: inkSoft,
-        muted: lightMuted,
-        border: lightBorder,
-        scaffold: lightBg,
-        appBarBg: neon,
+        hero: heroLight,
+        accent: accentLight,
+        onAccent: onAccentLight,
+        screenBg: screenBgLight,
+        card: cardLight,
+        tint: tintLight,
+        navPill: navPillLight,
+        inkColor: textLight,
+        muted: mutedLight,
+        line: lineLight,
+        controlBorder: controlBorderLight,
+        danger: dangerLight,
       );
 
   static ThemeData get dark => _build(
         brightness: Brightness.dark,
-        primary: neon,
-        onPrimary: darkBg,
-        secondary: neonBright,
-        surface: darkBg,
-        card: darkCard,
-        inkColor: const Color(0xFFF5F5F7),
-        muted: darkMuted,
-        border: darkBorder,
-        scaffold: darkBg,
-        appBarBg: darkCard,
+        hero: heroDark,
+        accent: accentDark,
+        onAccent: onAccentDark,
+        screenBg: screenBgDark,
+        card: cardDark,
+        tint: tintDark,
+        navPill: navPillDark,
+        inkColor: textDark,
+        muted: mutedDark,
+        line: lineDark,
+        controlBorder: controlBorderDark,
+        danger: dangerDark,
       );
 
   static ThemeData _build({
     required Brightness brightness,
-    required Color primary,
-    required Color onPrimary,
-    required Color secondary,
-    required Color surface,
+    required Color hero,
+    required Color accent,
+    required Color onAccent,
+    required Color screenBg,
     required Color card,
+    required Color tint,
+    required Color navPill,
     required Color inkColor,
     required Color muted,
-    required Color border,
-    required Color scaffold,
-    required Color appBarBg,
+    required Color line,
+    required Color controlBorder,
+    required Color danger,
   }) {
     final isDark = brightness == Brightness.dark;
     final colorScheme = ColorScheme(
       brightness: brightness,
-      primary: primary,
-      onPrimary: onPrimary,
-      secondary: secondary,
-      onSecondary: isDark ? darkBg : ink,
-      error: const Color(0xFFED085B),
-      onError: Colors.white,
-      surface: surface,
+      primary: accent,
+      onPrimary: onAccent,
+      secondary: accent,
+      onSecondary: onAccent,
+      error: danger,
+      onError: isDark ? onAccentDark : Colors.white,
+      surface: screenBg,
       onSurface: inkColor,
       surfaceContainerHighest: card,
-      outline: border,
-      outlineVariant: border,
+      outline: controlBorder,
+      outlineVariant: line,
     );
 
     final textTheme = AppTypography.textTheme(ink: inkColor);
-    final nunito = AppTypography.fontFamily;
+    final family = AppTypography.fontFamily;
 
     return ThemeData(
       useMaterial3: true,
       brightness: brightness,
       colorScheme: colorScheme,
-      scaffoldBackgroundColor: scaffold,
-      fontFamily: nunito,
+      scaffoldBackgroundColor: screenBg,
+      fontFamily: family,
       textTheme: textTheme,
       primaryTextTheme: textTheme,
       appBarTheme: AppBarTheme(
-        backgroundColor: appBarBg,
-        foregroundColor: isDark ? neon : Colors.white,
+        backgroundColor: hero,
+        foregroundColor: Colors.white,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: true,
         titleTextStyle: AppTypography.style(
           AppTextVariant.subtitle,
-          color: isDark ? const Color(0xFFF5F5F7) : Colors.white,
+          color: Colors.white,
           weight: FontWeight.w700,
         ),
-        iconTheme: IconThemeData(
-          color: isDark ? const Color(0xFFF5F5F7) : Colors.white,
-          size: 20,
-        ),
-        actionsIconTheme: IconThemeData(
-          color: isDark ? const Color(0xFFF5F5F7) : Colors.white,
-          size: 20,
-        ),
+        iconTheme: const IconThemeData(color: Colors.white, size: 20),
+        actionsIconTheme: const IconThemeData(color: Colors.white, size: 20),
       ),
       cardTheme: CardThemeData(
         elevation: 0,
@@ -153,28 +183,28 @@ class AppTheme {
         backgroundColor: card,
         elevation: 0,
         height: 64,
-        indicatorColor: neon.withValues(alpha: isDark ? 0.22 : 0.16),
+        indicatorColor: navPill,
         indicatorShape: const StadiumBorder(),
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
           return AppTypography.style(
             AppTextVariant.micro,
             weight: selected ? FontWeight.w700 : FontWeight.w500,
-            color: selected ? (isDark ? neon : inkSoft) : muted,
+            color: selected ? accent : muted,
           );
         }),
         iconTheme: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
           return IconThemeData(
-            color: selected ? neon : muted,
+            color: selected ? accent : muted,
             size: 22,
           );
         }),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: primary,
-          foregroundColor: onPrimary,
+          backgroundColor: accent,
+          foregroundColor: onAccent,
           elevation: 0,
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -183,8 +213,8 @@ class AppTheme {
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: primary,
-          side: BorderSide(color: primary.withValues(alpha: 0.4)),
+          foregroundColor: accent,
+          side: BorderSide(color: controlBorder),
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           textStyle: AppTypography.style(AppTextVariant.button),
@@ -192,6 +222,7 @@ class AppTheme {
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
+          foregroundColor: accent,
           textStyle: AppTypography.style(AppTextVariant.subtitle),
         ),
       ),
@@ -200,28 +231,37 @@ class AppTheme {
         fillColor: card,
         labelStyle: AppTypography.style(AppTextVariant.caption, color: muted),
         hintStyle: AppTypography.style(AppTextVariant.caption, color: muted),
+        errorStyle: AppTypography.style(AppTextVariant.caption, color: danger),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: border),
+          borderSide: BorderSide(color: controlBorder),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: border),
+          borderSide: BorderSide(color: controlBorder),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: neon, width: 1.4),
+          borderSide: BorderSide(color: accent, width: 1.4),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: danger),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: danger, width: 1.4),
         ),
         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
-        backgroundColor: neon,
-        foregroundColor: isDark ? darkBg : Colors.white,
+        backgroundColor: accent,
+        foregroundColor: onAccent,
         elevation: 2,
       ),
       chipTheme: ChipThemeData(
-        backgroundColor: neon.withValues(alpha: isDark ? 0.16 : 0.1),
-        selectedColor: neon.withValues(alpha: 0.28),
+        backgroundColor: tint,
+        selectedColor: navPill,
         labelStyle: AppTypography.style(AppTextVariant.label),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         side: BorderSide.none,
@@ -235,9 +275,17 @@ class AppTheme {
         subtitleTextStyle:
             AppTypography.style(AppTextVariant.caption, color: muted),
       ),
-      dividerTheme: DividerThemeData(color: border, space: 1),
-      progressIndicatorTheme: const ProgressIndicatorThemeData(color: neon),
+      dividerTheme: DividerThemeData(color: line, space: 1),
+      progressIndicatorTheme: ProgressIndicatorThemeData(color: accent),
+      checkboxTheme: CheckboxThemeData(
+        fillColor: WidgetStateProperty.resolveWith((s) {
+          if (s.contains(WidgetState.selected)) return accent;
+          return null;
+        }),
+        checkColor: WidgetStatePropertyAll(onAccent),
+      ),
       dialogTheme: DialogThemeData(
+        backgroundColor: card,
         titleTextStyle: AppTypography.style(
           AppTextVariant.title,
           color: inkColor,
@@ -246,9 +294,13 @@ class AppTheme {
         contentTextStyle:
             AppTypography.style(AppTextVariant.body, color: inkColor),
       ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: card,
+        surfaceTintColor: Colors.transparent,
+      ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: neonDark,
+        backgroundColor: hero,
         contentTextStyle: AppTypography.style(
           AppTextVariant.body,
           color: Colors.white,
@@ -261,15 +313,15 @@ class AppTheme {
       ),
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith((s) {
-          if (s.contains(WidgetState.selected)) return neon;
-          return null;
+          if (s.contains(WidgetState.selected)) return onAccent;
+          return Colors.white;
         }),
         trackColor: WidgetStateProperty.resolveWith((s) {
-          if (s.contains(WidgetState.selected)) {
-            return neon.withValues(alpha: 0.35);
-          }
-          return null;
+          if (s.contains(WidgetState.selected)) return accent;
+          return controlBorder;
         }),
+        trackOutlineColor:
+            const WidgetStatePropertyAll(Colors.transparent),
       ),
     );
   }

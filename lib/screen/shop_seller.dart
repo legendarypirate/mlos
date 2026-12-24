@@ -61,7 +61,7 @@ class _ShopSellerScreenState extends State<ShopSellerScreen> {
 
   void _snack(String msg) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(msg, style: GoogleFonts.nunito(fontWeight: FontWeight.w700))),
+      SnackBar(content: Text(msg, style: GoogleFonts.onest(fontWeight: FontWeight.w700))),
     );
   }
 
@@ -89,7 +89,7 @@ class _ShopSellerScreenState extends State<ShopSellerScreen> {
       children: [
         Text(
           'Дүн оруулаад QR үүсгэнэ. Худалдан авагч уншуулна.',
-          style: GoogleFonts.nunito(
+          style: GoogleFonts.onest(
             fontSize: 13,
             fontWeight: FontWeight.w600,
             color: AppTheme.mutedText,
@@ -119,7 +119,7 @@ class _ShopSellerScreenState extends State<ShopSellerScreen> {
                     height: 22,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                : Text('QR үүсгэх', style: GoogleFonts.nunito(fontWeight: FontWeight.w800)),
+                : Text('QR үүсгэх', style: GoogleFonts.onest(fontWeight: FontWeight.w800)),
           ),
         ),
       ],
@@ -134,7 +134,7 @@ class _ShopSellerScreenState extends State<ShopSellerScreen> {
         Text(
           row['number']?.toString() ?? '',
           textAlign: TextAlign.center,
-          style: GoogleFonts.nunito(
+          style: GoogleFonts.onest(
             fontSize: 16,
             fontWeight: FontWeight.w800,
             color: AppTheme.darkText,
@@ -144,7 +144,7 @@ class _ShopSellerScreenState extends State<ShopSellerScreen> {
         Text(
           '${amount.toStringAsFixed(0)} ₮',
           textAlign: TextAlign.center,
-          style: GoogleFonts.nunito(
+          style: GoogleFonts.onest(
             fontSize: 28,
             fontWeight: FontWeight.w800,
             color: AppTheme.neon,
@@ -168,7 +168,7 @@ class _ShopSellerScreenState extends State<ShopSellerScreen> {
         const SizedBox(height: 20),
         OutlinedButton(
           onPressed: () => setState(() => _qr = null),
-          child: Text('Шинэ QR', style: GoogleFonts.nunito(fontWeight: FontWeight.w700)),
+          child: Text('Шинэ QR', style: GoogleFonts.onest(fontWeight: FontWeight.w700)),
         ),
       ],
     );

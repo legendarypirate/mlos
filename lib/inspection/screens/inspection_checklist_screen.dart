@@ -107,11 +107,11 @@ class _InspectionChecklistScreenState extends State<InspectionChecklistScreen> {
             (ctx) => AlertDialog(
               title: Text(
                 'Дуусаагүй зүйлс байна',
-                style: GoogleFonts.nunito(fontWeight: FontWeight.w800),
+                style: GoogleFonts.onest(fontWeight: FontWeight.w800),
               ),
               content: Text(
                 '$pending шалгуур хариулаагүй байна. Тэгсэн ч дүгнэлт рүү орох уу?',
-                style: GoogleFonts.nunito(),
+                style: GoogleFonts.onest(),
               ),
               actions: [
                 TextButton(
@@ -250,7 +250,7 @@ class _InspectionChecklistScreenState extends State<InspectionChecklistScreen> {
                 ),
                 child: Text(
                   'Дүгнэлт · баталгаажуулах',
-                  style: GoogleFonts.nunito(
+                  style: GoogleFonts.onest(
                     fontWeight: FontWeight.w800,
                     fontSize: 14,
                   ),
@@ -295,7 +295,7 @@ class _Bar extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: GoogleFonts.nunito(
+                  style: GoogleFonts.onest(
                     fontSize: 16,
                     fontWeight: FontWeight.w900,
                     color: AppTheme.neon,
@@ -306,7 +306,7 @@ class _Bar extends StatelessWidget {
                   textAlign: TextAlign.center,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.nunito(
+                  style: GoogleFonts.onest(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
                     color: AppTheme.mutedText,
@@ -339,7 +339,7 @@ class _SectionHeader extends StatelessWidget {
           Expanded(
             child: Text(
               plate.isEmpty ? section.labelMn : '${section.labelMn} · $plate',
-              style: GoogleFonts.nunito(
+              style: GoogleFonts.onest(
                 fontSize: 13,
                 fontWeight: FontWeight.w900,
                 color: AppTheme.darkText,
@@ -354,7 +354,7 @@ class _SectionHeader extends StatelessWidget {
             ),
             child: Text(
               '✓ Хэвийн',
-              style: GoogleFonts.nunito(
+              style: GoogleFonts.onest(
                 fontSize: 10,
                 fontWeight: FontWeight.w800,
                 color: const Color(0xFF2E7D32),
@@ -370,7 +370,7 @@ class _SectionHeader extends StatelessWidget {
             ),
             child: Text(
               '– Гэмтэл',
-              style: GoogleFonts.nunito(
+              style: GoogleFonts.onest(
                 fontSize: 10,
                 fontWeight: FontWeight.w800,
                 color: const Color(0xFFC4562A),
@@ -425,7 +425,7 @@ class _ProgressHeader extends StatelessWidget {
               const SizedBox(width: 12),
               Text(
                 '${(progress * 100).round()}%',
-                style: GoogleFonts.nunito(
+                style: GoogleFonts.onest(
                   fontWeight: FontWeight.w900,
                   fontSize: 15,
                   color: AppTheme.darkText,
@@ -465,7 +465,7 @@ class _Stat extends StatelessWidget {
         children: [
           Text(
             value,
-            style: GoogleFonts.nunito(
+            style: GoogleFonts.onest(
               fontSize: 18,
               fontWeight: FontWeight.w900,
               color: accent ?? AppTheme.darkText,
@@ -473,7 +473,7 @@ class _Stat extends StatelessWidget {
           ),
           Text(
             label,
-            style: GoogleFonts.nunito(
+            style: GoogleFonts.onest(
               fontSize: 11,
               fontWeight: FontWeight.w600,
               color: AppTheme.mutedText,
@@ -547,7 +547,7 @@ class _CategoryCard extends StatelessWidget {
                       children: [
                         Text(
                           '$index.',
-                          style: GoogleFonts.nunito(
+                          style: GoogleFonts.onest(
                             fontWeight: FontWeight.w800,
                             color: AppTheme.mutedText,
                             fontSize: 13,
@@ -557,7 +557,7 @@ class _CategoryCard extends StatelessWidget {
                         Expanded(
                           child: Text(
                             category.title,
-                            style: GoogleFonts.nunito(
+                            style: GoogleFonts.onest(
                               fontSize: 15,
                               fontWeight: FontWeight.w800,
                               color: AppTheme.darkText,
@@ -575,7 +575,7 @@ class _CategoryCard extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       category.subtitle,
-                      style: GoogleFonts.nunito(
+                      style: GoogleFonts.onest(
                         fontSize: 12,
                         color: AppTheme.mutedText,
                         fontWeight: FontWeight.w600,
@@ -599,7 +599,7 @@ class _CategoryCard extends StatelessWidget {
                       children: [
                         Text(
                           '$answered/$total',
-                          style: GoogleFonts.nunito(
+                          style: GoogleFonts.onest(
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
                             color: AppTheme.mutedText,
@@ -609,7 +609,7 @@ class _CategoryCard extends StatelessWidget {
                           const SizedBox(width: 8),
                           Text(
                             '$defects гэмтэл',
-                            style: GoogleFonts.nunito(
+                            style: GoogleFonts.onest(
                               fontSize: 11,
                               fontWeight: FontWeight.w800,
                               color: const Color(0xFFC4562A),
@@ -620,7 +620,7 @@ class _CategoryCard extends StatelessWidget {
                         if (total == 0)
                           Text(
                             'Хоосон',
-                            style: GoogleFonts.nunito(
+                            style: GoogleFonts.onest(
                               fontSize: 12,
                               fontWeight: FontWeight.w800,
                               color: AppTheme.mutedText,
@@ -631,7 +631,7 @@ class _CategoryCard extends StatelessWidget {
                             onTap: onQuickOk,
                             child: Text(
                               'Бүгд OK',
-                              style: GoogleFonts.nunito(
+                              style: GoogleFonts.onest(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w800,
                                 color: AppTheme.neon,

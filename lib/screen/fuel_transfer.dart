@@ -148,7 +148,7 @@ class _FuelTransferScreenState extends State<FuelTransferScreen> {
       SnackBar(
         content: Text(
           msg,
-          style: GoogleFonts.nunito(
+          style: GoogleFonts.onest(
             fontWeight: FontWeight.w700,
             color: Colors.white,
           ),
@@ -189,7 +189,7 @@ class _FuelTransferScreenState extends State<FuelTransferScreen> {
         children: [
           Text(
             'Хоёр техникийн хооронд түлш шилжүүлэх бүртгэл',
-            style: GoogleFonts.nunito(
+            style: GoogleFonts.onest(
               fontSize: 13,
               fontWeight: FontWeight.w600,
               color: AppTheme.mutedText,
@@ -285,7 +285,7 @@ class _FuelTransferScreenState extends State<FuelTransferScreen> {
             ),
             child: Text(
               _givingDriverName.isEmpty ? 'Нэвтэрсэн хэрэглэгч олдсонгүй' : _givingDriverName,
-              style: GoogleFonts.nunito(
+              style: GoogleFonts.onest(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
                 color: _givingDriverName.isEmpty ? AppTheme.mutedText : AppTheme.darkText,
@@ -326,7 +326,7 @@ class _FuelTransferScreenState extends State<FuelTransferScreen> {
                     )
                   : Text(
                       'Бүртгэх',
-                      style: GoogleFonts.nunito(fontWeight: FontWeight.w800),
+                      style: GoogleFonts.onest(fontWeight: FontWeight.w800),
                     ),
             ),
           ),
@@ -339,7 +339,7 @@ class _FuelTransferScreenState extends State<FuelTransferScreen> {
         padding: const EdgeInsets.only(bottom: 6),
         child: Text(
           text,
-          style: GoogleFonts.nunito(
+          style: GoogleFonts.onest(
             fontSize: 13,
             fontWeight: FontWeight.w700,
             color: AppTheme.darkText,
@@ -365,7 +365,7 @@ class _FuelTransferScreenState extends State<FuelTransferScreen> {
     return DropdownButtonFormField<String>(
       value: safe,
       isExpanded: true,
-      hint: Text(hint, style: GoogleFonts.nunito(color: AppTheme.mutedText)),
+      hint: Text(hint, style: GoogleFonts.onest(color: AppTheme.mutedText)),
       decoration: AppTheme.inputDecoration(hint: ''),
       items: items,
       onChanged: onChanged,

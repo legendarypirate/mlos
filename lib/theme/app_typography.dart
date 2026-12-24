@@ -3,7 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import 'app_theme.dart';
 
-/// Single source of truth for Nunito type scale across the app.
+/// Single source of truth for the Onest type scale across the app.
 ///
 /// Prefer [AppText] in UI. Prefer [AppTypography.style] when you need a [TextStyle].
 class AppTypography {
@@ -21,7 +21,7 @@ class AppTypography {
   static const double lineTight = 1.2;
   static const double lineNormal = 1.35;
 
-  static String? get fontFamily => GoogleFonts.nunito().fontFamily;
+  static String? get fontFamily => GoogleFonts.onest().fontFamily;
 
   static TextStyle style(
     AppTextVariant variant, {
@@ -32,7 +32,7 @@ class AppTypography {
     FontStyle? fontStyle,
   }) {
     final token = _token(variant);
-    return GoogleFonts.nunito(
+    return GoogleFonts.onest(
       fontSize: token.size,
       fontWeight: weight ?? token.weight,
       height: height ?? token.height,
@@ -107,7 +107,7 @@ class _TypeToken {
   final double letterSpacing;
 }
 
-/// Dynamic text — always Nunito + shared scale from [AppTypography].
+/// Dynamic text — always Onest + shared scale from [AppTypography].
 ///
 /// ```dart
 /// AppText('Hello', variant: AppTextVariant.title)

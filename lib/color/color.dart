@@ -7,9 +7,9 @@ import '../theme/theme_provider.dart';
 
 export '../theme/app_typography.dart';
 
-/// Legacy brand alias → neo green (Brigad / zam).
+/// Legacy brand alias → accent (follows light/dark mode).
 class AppColors {
-  static const Color primaryColor = neo.AppTheme.neon;
+  static Color get primaryColor => AppTheme.accent;
 }
 
 /// Legacy accessor — API base is shared ([AppConfig.apiBaseUrl]).
@@ -42,11 +42,42 @@ class AppTheme {
 
   static bool get isDark => themeProvider.isDarkLooking;
 
-  // ── Neo tokens (Brigad) ──────────────────────────────────────────────────
-  static const Color neon = neo.AppTheme.neon;
-  static const Color neonDim = neo.AppTheme.neonDim;
-  static const Color neonDark = neo.AppTheme.neonDark;
-  static const Color neonBright = neo.AppTheme.neonBright;
+  // ── Redesign tokens (design/SPEC.md → Colors), mode-aware ───────────────
+  static Color get hero => isDark ? neo.AppTheme.heroDark : neo.AppTheme.heroLight;
+  static const Color heroDeep = neo.AppTheme.heroDeep;
+  static Color get accent =>
+      isDark ? neo.AppTheme.accentDark : neo.AppTheme.accentLight;
+  static Color get onAccent =>
+      isDark ? neo.AppTheme.onAccentDark : neo.AppTheme.onAccentLight;
+  static const Color action = neo.AppTheme.action;
+  static const Color onAction = neo.AppTheme.onAction;
+  static Color get card => isDark ? neo.AppTheme.cardDark : neo.AppTheme.cardLight;
+  static Color get tint => isDark ? neo.AppTheme.tintDark : neo.AppTheme.tintLight;
+  static Color get navPill =>
+      isDark ? neo.AppTheme.navPillDark : neo.AppTheme.navPillLight;
+  static Color get text => isDark ? neo.AppTheme.textDark : neo.AppTheme.textLight;
+  static Color get muted =>
+      isDark ? neo.AppTheme.mutedDark : neo.AppTheme.mutedLight;
+  static Color get line => isDark ? neo.AppTheme.lineDark : neo.AppTheme.lineLight;
+  static Color get controlBorder => isDark
+      ? neo.AppTheme.controlBorderDark
+      : neo.AppTheme.controlBorderLight;
+  static const Color heroMuted = neo.AppTheme.heroMuted;
+  static Color get danger =>
+      isDark ? neo.AppTheme.dangerDark : neo.AppTheme.dangerLight;
+  static Color get late => isDark ? neo.AppTheme.lateDark : neo.AppTheme.lateLight;
+  static const Color warningBg = neo.AppTheme.warningBg;
+  static const Color warningText = neo.AppTheme.warningText;
+  static const Color warningIcon = neo.AppTheme.warningIcon;
+
+  // ── Legacy accent names ──────────────────────────────────────────────────
+  // `neon` is used both as a fill and as an icon/text colour, so it must
+  // follow the mode (light #0A4D28, dark #7FD3A2). `neonDark` is used as a
+  // fill behind white text, so it maps to hero.
+  static Color get neon => accent;
+  static Color get neonDim => accent;
+  static Color get neonDark => hero;
+  static Color get neonBright => accent;
 
   static const Color darkBg = neo.AppTheme.darkBg;
   static const Color darkCard = neo.AppTheme.darkCard;
@@ -65,22 +96,22 @@ class AppTheme {
 
   // ── Adaptive surfaces / text ─────────────────────────────────────────────
   static Color get screenBg => isDark ? darkBg : lightBg;
-  static Color get cardBg => isDark ? darkCard : lightCard;
-  static Color get darkText => isDark ? const Color(0xFFF5F5F7) : ink;
-  static Color get mutedText => isDark ? darkMuted : lightMuted;
+  static Color get cardBg => card;
+  static Color get darkText => text;
+  static Color get mutedText => muted;
   static Color get labelColor => mutedText;
-  static Color get borderColor => isDark ? darkBorder : lightBorder;
+  static Color get borderColor => line;
   static Color get navBg => cardBg;
   static Color get navInactive => mutedText;
   static Color get lightGrey => cardBg;
   static Color get logoutBg => cardBg;
-  static Color get lightTeal =>
-      isDark ? const Color(0xFF0D3D32) : const Color(0xFFE6F7F3);
-  static Color get onNeon => isDark ? darkBg : Colors.white;
+  static Color get lightTeal => tint;
+  static Color get onNeon => onAccent;
 
-  static const primaryTeal = neon;
-  static const goldAccent = neon;
-  static const finishedGreen = neonDark;
+  static Color get primaryTeal => accent;
+  static Color get goldAccent => accent;
+  // Used as a status text/badge colour, so it follows accent (not hero).
+  static Color get finishedGreen => accent;
 
   static BoxDecoration cardDecoration({double radius = 16}) => BoxDecoration(
         color: cardBg,
@@ -88,19 +119,19 @@ class AppTheme {
         border: Border.all(color: borderColor),
       );
 
-  static TextStyle get sectionTitle => GoogleFonts.nunito(
+  static TextStyle get sectionTitle => GoogleFonts.onest(
         fontSize: 22,
         fontWeight: FontWeight.w800,
         color: darkText,
       );
 
-  static TextStyle get cardTitle => GoogleFonts.nunito(
+  static TextStyle get cardTitle => GoogleFonts.onest(
         fontSize: 15,
         fontWeight: FontWeight.w700,
         color: darkText,
       );
 
-  static TextStyle get labelStyle => GoogleFonts.nunito(
+  static TextStyle get labelStyle => GoogleFonts.onest(
         fontSize: 11,
         fontWeight: FontWeight.w600,
         letterSpacing: 1.2,
@@ -116,7 +147,7 @@ class AppTheme {
   }) {
     return InputDecoration(
       hintText: hint,
-      hintStyle: GoogleFonts.nunito(color: mutedText, fontSize: 13),
+      hintStyle: GoogleFonts.onest(color: mutedText, fontSize: 13),
       prefixIcon: prefixIcon,
       suffixIcon: suffixIcon,
       filled: true,
@@ -133,11 +164,11 @@ class AppTheme {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: neon, width: 1.4),
+        borderSide: BorderSide(color: neon, width: 1.4),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFFED085B), width: 1),
+        borderSide: BorderSide(color: danger, width: 1),
       ),
     );
   }

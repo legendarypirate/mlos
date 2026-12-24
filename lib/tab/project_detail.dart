@@ -173,7 +173,7 @@ class _ProjectDetailPageState extends State<ProjectDetailPage> with SingleTicker
             TextField(
               controller: descController,
               maxLines: 3,
-              style: GoogleFonts.nunito(fontSize: 15, color: AppTheme.darkText),
+              style: GoogleFonts.onest(fontSize: 15, color: AppTheme.darkText),
               decoration: AppTheme.inputDecoration(hint: 'Тайлбар...'),
             ),
             const SizedBox(height: 20),
@@ -191,7 +191,7 @@ class _ProjectDetailPageState extends State<ProjectDetailPage> with SingleTicker
                 },
                 child: Text(
                   'ХАДГАЛАХ',
-                  style: GoogleFonts.nunito(
+                  style: GoogleFonts.onest(
                     fontWeight: FontWeight.w700,
                     letterSpacing: 1.2,
                     color: AppTheme.onNeon,
@@ -214,13 +214,13 @@ class _ProjectDetailPageState extends State<ProjectDetailPage> with SingleTicker
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
         title: Text(
           task['name'],
-          style: GoogleFonts.nunito(fontWeight: FontWeight.w700, color: AppTheme.darkText),
+          style: GoogleFonts.onest(fontWeight: FontWeight.w700, color: AppTheme.darkText),
         ),
         subtitle: Text(
           task['description'],
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: GoogleFonts.nunito(fontSize: 13, color: AppTheme.mutedText),
+          style: GoogleFonts.onest(fontSize: 13, color: AppTheme.mutedText),
         ),
         trailing: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
@@ -230,7 +230,7 @@ class _ProjectDetailPageState extends State<ProjectDetailPage> with SingleTicker
           ),
           child: Text(
             task['status'],
-            style: GoogleFonts.nunito(
+            style: GoogleFonts.onest(
               fontSize: 11,
               fontWeight: FontWeight.w600,
               color: _statusColor(task['status']),
@@ -252,10 +252,10 @@ class _ProjectDetailPageState extends State<ProjectDetailPage> with SingleTicker
       decoration: AppTheme.cardDecoration(radius: 14),
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-        title: Text(name, style: GoogleFonts.nunito(fontWeight: FontWeight.w700, color: AppTheme.darkText)),
+        title: Text(name, style: GoogleFonts.onest(fontWeight: FontWeight.w700, color: AppTheme.darkText)),
         subtitle: Text(
           'Тоо хэмжээ: $quantity $unit',
-          style: GoogleFonts.nunito(fontSize: 13, color: AppTheme.mutedText),
+          style: GoogleFonts.onest(fontSize: 13, color: AppTheme.mutedText),
         ),
         trailing: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
@@ -265,7 +265,7 @@ class _ProjectDetailPageState extends State<ProjectDetailPage> with SingleTicker
           ),
           child: Text(
             status,
-            style: GoogleFonts.nunito(fontSize: 11, fontWeight: FontWeight.w600, color: _statusColor(status)),
+            style: GoogleFonts.onest(fontSize: 11, fontWeight: FontWeight.w600, color: _statusColor(status)),
           ),
         ),
       ),
@@ -282,10 +282,10 @@ class _ProjectDetailPageState extends State<ProjectDetailPage> with SingleTicker
           const SizedBox(width: 10),
           Text(
             '$label: ',
-            style: GoogleFonts.nunito(fontWeight: FontWeight.w600, fontSize: 14, color: AppTheme.labelColor),
+            style: GoogleFonts.onest(fontWeight: FontWeight.w600, fontSize: 14, color: AppTheme.labelColor),
           ),
           Expanded(
-            child: Text(value ?? '', style: GoogleFonts.nunito(fontSize: 14, color: AppTheme.darkText)),
+            child: Text(value ?? '', style: GoogleFonts.onest(fontSize: 14, color: AppTheme.darkText)),
           ),
         ],
       ),
@@ -322,7 +322,7 @@ class _ProjectDetailPageState extends State<ProjectDetailPage> with SingleTicker
             const SizedBox(height: 8),
             TextField(
               controller: nameController,
-              style: GoogleFonts.nunito(fontSize: 15, color: AppTheme.darkText),
+              style: GoogleFonts.onest(fontSize: 15, color: AppTheme.darkText),
               decoration: AppTheme.inputDecoration(hint: 'Барааны нэр'),
             ),
             const SizedBox(height: 12),
@@ -331,7 +331,7 @@ class _ProjectDetailPageState extends State<ProjectDetailPage> with SingleTicker
             TextField(
               controller: qtyController,
               keyboardType: TextInputType.number,
-              style: GoogleFonts.nunito(fontSize: 15, color: AppTheme.darkText),
+              style: GoogleFonts.onest(fontSize: 15, color: AppTheme.darkText),
               decoration: AppTheme.inputDecoration(hint: '0'),
             ),
             const SizedBox(height: 12),
@@ -339,7 +339,7 @@ class _ProjectDetailPageState extends State<ProjectDetailPage> with SingleTicker
             const SizedBox(height: 8),
             TextField(
               controller: unitController,
-              style: GoogleFonts.nunito(fontSize: 15, color: AppTheme.darkText),
+              style: GoogleFonts.onest(fontSize: 15, color: AppTheme.darkText),
               decoration: AppTheme.inputDecoration(hint: 'ш, м, тн...'),
             ),
             const SizedBox(height: 20),
@@ -404,7 +404,7 @@ class _ProjectDetailPageState extends State<ProjectDetailPage> with SingleTicker
                 },
                 child: Text(
                   'ЗАХИАЛГА ӨГӨХ',
-                  style: GoogleFonts.nunito(
+                  style: GoogleFonts.onest(
                     fontWeight: FontWeight.w700,
                     letterSpacing: 1.2,
                     color: AppTheme.onNeon,
@@ -439,8 +439,8 @@ class _ProjectDetailPageState extends State<ProjectDetailPage> with SingleTicker
                 unselectedLabelColor: AppTheme.mutedText,
                 indicatorColor: AppTheme.primaryTeal,
                 indicatorWeight: 3,
-                labelStyle: GoogleFonts.nunito(fontWeight: FontWeight.w700, fontSize: 13),
-                unselectedLabelStyle: GoogleFonts.nunito(fontWeight: FontWeight.w500, fontSize: 13),
+                labelStyle: GoogleFonts.onest(fontWeight: FontWeight.w700, fontSize: 13),
+                unselectedLabelStyle: GoogleFonts.onest(fontWeight: FontWeight.w500, fontSize: 13),
                 tabs: const [
                   Tab(text: 'Дэлгэрэнгүй'),
                   Tab(text: 'Таскууд'),
@@ -479,12 +479,12 @@ class _ProjectDetailPageState extends State<ProjectDetailPage> with SingleTicker
                   Stack(
                     children: [
                       isLoading
-                          ? const Center(child: CircularProgressIndicator(color: AppTheme.goldAccent))
+                          ? Center(child: CircularProgressIndicator(color: AppTheme.goldAccent))
                           : materials.isEmpty
                               ? Center(
                                   child: Text(
                                     'Материал олдсонгүй',
-                                    style: GoogleFonts.nunito(color: AppTheme.mutedText),
+                                    style: GoogleFonts.onest(color: AppTheme.mutedText),
                                   ),
                                 )
                               : ListView.builder(
@@ -501,7 +501,7 @@ class _ProjectDetailPageState extends State<ProjectDetailPage> with SingleTicker
                           icon: Icon(Icons.add_shopping_cart, color: AppTheme.onNeon),
                           label: Text(
                             'Захиалга үүсгэх',
-                            style: GoogleFonts.nunito(color: AppTheme.onNeon, fontWeight: FontWeight.w600),
+                            style: GoogleFonts.onest(color: AppTheme.onNeon, fontWeight: FontWeight.w600),
                           ),
                         ),
                       ),

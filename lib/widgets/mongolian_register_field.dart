@@ -89,7 +89,7 @@ class _MongolianRegisterFieldState extends State<MongolianRegisterField> {
           ),
           child: Text(
             letter ?? label,
-            style: GoogleFonts.nunito(
+            style: GoogleFonts.onest(
               fontSize: letter == null ? 10 : 15,
               fontWeight: FontWeight.w800,
               color: letter == null ? AppTheme.mutedText : AppTheme.darkText,
@@ -108,7 +108,7 @@ class _MongolianRegisterFieldState extends State<MongolianRegisterField> {
           _activeLetterSlot == 0
               ? '1-р үсэг сонгоно уу'
               : '2-р үсэг сонгоно уу',
-          style: GoogleFonts.nunito(
+          style: GoogleFonts.onest(
             fontSize: 12,
             fontWeight: FontWeight.w700,
             color: AppTheme.mutedText,
@@ -138,7 +138,7 @@ class _MongolianRegisterFieldState extends State<MongolianRegisterField> {
                                 ),
                                 child: Text(
                                   letter,
-                                  style: GoogleFonts.nunito(
+                                  style: GoogleFonts.onest(
                                     fontSize: 14,
                                     fontWeight: FontWeight.w700,
                                     color: AppTheme.darkText,
@@ -169,7 +169,7 @@ class _MongolianRegisterFieldState extends State<MongolianRegisterField> {
         if (!widget.enabled)
           Text(
             widget.value.toValue() ?? '—',
-            style: GoogleFonts.nunito(
+            style: GoogleFonts.onest(
               fontSize: 15,
               fontWeight: FontWeight.w600,
               color: AppTheme.darkText,
@@ -189,7 +189,7 @@ class _MongolianRegisterFieldState extends State<MongolianRegisterField> {
                   keyboardType: TextInputType.number,
                   maxLength: mongolianRegisterDigitLength,
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  style: GoogleFonts.nunito(
+                  style: GoogleFonts.onest(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 1.2,
@@ -214,7 +214,7 @@ class _MongolianRegisterFieldState extends State<MongolianRegisterField> {
           const SizedBox(height: 8),
           Text(
             display,
-            style: GoogleFonts.nunito(
+            style: GoogleFonts.onest(
               fontSize: 12,
               color: AppTheme.mutedText,
               letterSpacing: 1.1,

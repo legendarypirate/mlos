@@ -98,7 +98,7 @@ class AttendanceHistoryItem {
   Color statusColor() {
     switch (status) {
       case 'present':
-        return AppTheme.neonDark;
+        return AppTheme.neon;
       case 'late':
         return const Color(0xFFE8A317);
       case 'absent':
