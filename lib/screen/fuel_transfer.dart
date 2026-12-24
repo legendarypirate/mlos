@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
@@ -9,6 +10,7 @@ import '../utils/api_error_message.dart';
 import '../widgets/form_fields.dart';
 import '../widgets/fuel_equipment_picker.dart';
 import '../widgets/main_button.dart';
+import 'fuel_silent_reload.dart';
 
 const _fuelTypes = [
   {'value': 'diesel', 'label': 'Дизель'},
@@ -21,13 +23,26 @@ const _fuelTypes = [
 /// Түлш шилжилт — register fuel moved between two vehicles.
 class FuelTransferScreen extends StatefulWidget {
   final bool embedded;
-  const FuelTransferScreen({super.key, this.embedded = false});
+
+  /// From the tab host: each change asks for a silent options reload.
+  final ValueListenable<int>? reload;
+
+  /// From the tab host: called after a successful save.
+  final VoidCallback? onSaved;
+
+  const FuelTransferScreen({
+    super.key,
+    this.embedded = false,
+    this.reload,
+    this.onSaved,
+  });
 
   @override
   State<FuelTransferScreen> createState() => _FuelTransferScreenState();
 }
 
-class _FuelTransferScreenState extends State<FuelTransferScreen> {
+class _FuelTransferScreenState extends State<FuelTransferScreen>
+    with FuelSilentReload<FuelTransferScreen> {
   final _formKey = GlobalKey<FormState>();
   final _quantityCtrl = TextEditingController();
   final _fromOdoCtrl = TextEditingController();
@@ -47,6 +62,7 @@ class _FuelTransferScreenState extends State<FuelTransferScreen> {
   void initState() {
     super.initState();
     _load();
+    listenForReload(widget.reload);
     mobileSessionStore.addListener(_syncGivingDriver);
     _syncGivingDriver();
   }
@@ -59,7 +75,14 @@ class _FuelTransferScreenState extends State<FuelTransferScreen> {
   String get _givingDriverName => mobileSessionStore.userName.trim();
 
   @override
+  void didUpdateWidget(FuelTransferScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    listenForReload(widget.reload);
+  }
+
+  @override
   void dispose() {
+    listenForReload(null);
     mobileSessionStore.removeListener(_syncGivingDriver);
     _quantityCtrl.dispose();
     _fromOdoCtrl.dispose();
@@ -69,20 +92,40 @@ class _FuelTransferScreenState extends State<FuelTransferScreen> {
     super.dispose();
   }
 
+  @override
+  bool get optionsReady => !_loading && _error == null;
+
+  @override
+  bool get submitInProgress => _submitting;
+
+  @override
+  void applyOptions(Map<String, List<Map<String, dynamic>>> opts) {
+    _equipment = opts['equipment'] ?? const [];
+    if (_fromId != null &&
+        !_equipment.any((e) => fuelEquipmentIdOf(e) == _fromId)) {
+      _fromId = null;
+    }
+    if (_toId != null &&
+        !_equipment.any((e) => fuelEquipmentIdOf(e) == _toId)) {
+      _toId = null;
+    }
+  }
+
   Future<void> _load() async {
+    final ticket = beginLoad();
     setState(() {
       _loading = true;
       _error = null;
     });
     try {
       final opts = await FuelService.loadOptions();
-      if (!mounted) return;
+      if (!mounted || !isLatestLoad(ticket)) return;
       setState(() {
-        _equipment = opts['equipment'] ?? const [];
+        applyOptions(opts);
         _loading = false;
       });
     } catch (e) {
-      if (!mounted) return;
+      if (!mounted || !isLatestLoad(ticket)) return;
       setState(() {
         _error = resolveApiError(e, fallback: 'Мэдээлэл ачаалахад алдаа гарлаа');
         _loading = false;
@@ -107,6 +150,7 @@ class _FuelTransferScreenState extends State<FuelTransferScreen> {
     }
 
     setState(() => _submitting = true);
+    var saved = false;
     try {
       final row = await FuelService.createTransfer({
         'transferDate': DateFormat('yyyy-MM-dd').format(DateTime.now()),
@@ -125,6 +169,7 @@ class _FuelTransferScreenState extends State<FuelTransferScreen> {
             : _receiverDriverCtrl.text.trim(),
         'notes': _notesCtrl.text.trim().isEmpty ? null : _notesCtrl.text.trim(),
       });
+      saved = true;
       if (!mounted) return;
       _snack('Шилжилт бүртгэгдлээ (${row['number'] ?? ''})', ok: true);
       _quantityCtrl.clear();
@@ -140,7 +185,10 @@ class _FuelTransferScreenState extends State<FuelTransferScreen> {
       if (!mounted) return;
       _snack(resolveApiError(e));
     } finally {
-      if (mounted) setState(() => _submitting = false);
+      if (mounted) {
+        setState(() => _submitting = false);
+        submitEnded(saved: saved, onSaved: widget.onSaved);
+      }
     }
   }
 

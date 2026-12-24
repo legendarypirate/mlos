@@ -55,6 +55,8 @@ class _HomeState extends State<Home> {
   int _selectedIndex = 0;
   bool _navReady = false;
   final GlobalKey<HomeScreenState> _homeKey = GlobalKey<HomeScreenState>();
+  final GlobalKey<FuelHubScreenState> _fuelKey =
+      GlobalKey<FuelHubScreenState>();
   final GlobalKey<InspectionHubScreenState> _handoverKey =
       GlobalKey<InspectionHubScreenState>();
   List<_NavDest> _destinations = const [];
@@ -88,10 +90,10 @@ class _HomeState extends State<Home> {
           child: InspectionHubScreen(key: _handoverKey),
         ),
       if (canFuel)
-        const _NavDest(
+        _NavDest(
           icon: Icons.local_gas_station_outlined,
           label: 'Шатахуун',
-          child: FuelHubScreen(),
+          child: FuelHubScreen(key: _fuelKey),
         ),
       const _NavDest(
         icon: Icons.grid_view_outlined,
@@ -133,6 +135,9 @@ class _HomeState extends State<Home> {
     setState(() => _selectedIndex = index);
     if (index == 0 && previous != 0) {
       mobileSessionStore.refreshProfile();
+    }
+    if (index != previous && _destinations[index].child is FuelHubScreen) {
+      _fuelKey.currentState?.reloadVisibleTab();
     }
   }
 

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
@@ -16,6 +17,7 @@ import '../widgets/fuel_equipment_picker.dart';
 import '../widgets/main_button.dart';
 import '../widgets/status_text.dart';
 import 'fuel_issue_list.dart';
+import 'fuel_silent_reload.dart';
 import '../widgets/screen_header.dart';
 
 /// Align with back_saas `FUEL_TYPES`.
@@ -45,13 +47,26 @@ String? _idOf(Map<String, dynamic> row) {
 class FuelDisbursementScreen extends StatefulWidget {
   /// When embedded inside a tab host, the screen skips its own Scaffold/header.
   final bool embedded;
-  const FuelDisbursementScreen({super.key, this.embedded = false});
+
+  /// From the tab host: each change asks for a silent options reload.
+  final ValueListenable<int>? reload;
+
+  /// From the tab host: called after a successful save.
+  final VoidCallback? onSaved;
+
+  const FuelDisbursementScreen({
+    super.key,
+    this.embedded = false,
+    this.reload,
+    this.onSaved,
+  });
 
   @override
   State<FuelDisbursementScreen> createState() => _FuelDisbursementScreenState();
 }
 
-class _FuelDisbursementScreenState extends State<FuelDisbursementScreen> {
+class _FuelDisbursementScreenState extends State<FuelDisbursementScreen>
+    with FuelSilentReload<FuelDisbursementScreen> {
   final _formKey = GlobalKey<FormState>();
   final _quantityCtrl = TextEditingController();
   final _odometerCtrl = TextEditingController();
@@ -79,10 +94,18 @@ class _FuelDisbursementScreenState extends State<FuelDisbursementScreen> {
   void initState() {
     super.initState();
     _load();
+    listenForReload(widget.reload);
+  }
+
+  @override
+  void didUpdateWidget(FuelDisbursementScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    listenForReload(widget.reload);
   }
 
   @override
   void dispose() {
+    listenForReload(null);
     _quantityCtrl.dispose();
     _odometerCtrl.dispose();
     _engineHoursCtrl.dispose();
@@ -90,23 +113,50 @@ class _FuelDisbursementScreenState extends State<FuelDisbursementScreen> {
     super.dispose();
   }
 
+  @override
+  bool get optionsReady => !_loading && _error == null;
+
+  @override
+  bool get submitInProgress => _submitting;
+
+  @override
+  void applyOptions(Map<String, List<Map<String, dynamic>>> opts) {
+    _tanks = opts['tanks'] ?? const [];
+    _equipment = opts['equipment'] ?? const [];
+    _users = opts['employees'] ?? const [];
+    _projects = opts['projects'] ?? const [];
+    if (_equipmentId != null &&
+        !_equipment.any((e) => fuelEquipmentIdOf(e) == _equipmentId)) {
+      _equipmentId = null;
+    }
+    if (_tankId != null && !_tanks.any((t) => _idOf(t) == _tankId)) {
+      _tankId = null;
+    }
+    if (_driverId != null &&
+        !_driverChoices().any((u) => _idOf(u) == _driverId)) {
+      _driverId = null;
+    }
+    if (_projectId != null &&
+        !_projects.any((p) => _idOf(p) == _projectId)) {
+      _projectId = null;
+    }
+  }
+
   Future<void> _load() async {
+    final ticket = beginLoad();
     setState(() {
       _loading = true;
       _error = null;
     });
     try {
       final opts = await FuelService.loadOptions();
-      if (!mounted) return;
+      if (!mounted || !isLatestLoad(ticket)) return;
       setState(() {
-        _tanks = opts['tanks'] ?? const [];
-        _equipment = opts['equipment'] ?? const [];
-        _users = opts['employees'] ?? const [];
-        _projects = opts['projects'] ?? const [];
+        applyOptions(opts);
         _loading = false;
       });
     } catch (e) {
-      if (!mounted) return;
+      if (!mounted || !isLatestLoad(ticket)) return;
       setState(() {
         _error = resolveApiError(e, fallback: 'Мэдээлэл ачаалахад алдаа гарлаа');
         _loading = false;
@@ -163,6 +213,7 @@ class _FuelDisbursementScreenState extends State<FuelDisbursementScreen> {
     }
 
     setState(() => _submitting = true);
+    var saved = false;
     try {
       final photoUrl = await CloudinaryUpload.uploadImage(
         filePath: _truckPhoto!.path,
@@ -185,6 +236,7 @@ class _FuelDisbursementScreenState extends State<FuelDisbursementScreen> {
         'notes': _notesCtrl.text.trim().isEmpty ? null : _notesCtrl.text.trim(),
         'truckFrontPhotoUrl': photoUrl,
       });
+      saved = true;
       if (!mounted) return;
       await Navigator.push(
         context,
@@ -194,7 +246,10 @@ class _FuelDisbursementScreenState extends State<FuelDisbursementScreen> {
     } catch (e) {
       if (mounted) _snack(resolveApiError(e));
     } finally {
-      if (mounted) setState(() => _submitting = false);
+      if (mounted) {
+        setState(() => _submitting = false);
+        submitEnded(saved: saved, onSaved: widget.onSaved);
+      }
     }
   }
 

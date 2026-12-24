@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
@@ -8,6 +9,7 @@ import '../utils/api_error_message.dart';
 import '../widgets/form_fields.dart';
 import '../widgets/fuel_equipment_picker.dart';
 import '../widgets/main_button.dart';
+import 'fuel_silent_reload.dart';
 
 const _fuelTypes = [
   {'value': 'diesel', 'label': 'Дизель'},
@@ -25,13 +27,26 @@ const _stations = [
 /// Түлш авалт — purchase from Chinese or UB station onto a vehicle.
 class FuelIntakeScreen extends StatefulWidget {
   final bool embedded;
-  const FuelIntakeScreen({super.key, this.embedded = false});
+
+  /// From the tab host: each change asks for a silent options reload.
+  final ValueListenable<int>? reload;
+
+  /// From the tab host: called after a successful save.
+  final VoidCallback? onSaved;
+
+  const FuelIntakeScreen({
+    super.key,
+    this.embedded = false,
+    this.reload,
+    this.onSaved,
+  });
 
   @override
   State<FuelIntakeScreen> createState() => _FuelIntakeScreenState();
 }
 
-class _FuelIntakeScreenState extends State<FuelIntakeScreen> {
+class _FuelIntakeScreenState extends State<FuelIntakeScreen>
+    with FuelSilentReload<FuelIntakeScreen> {
   final _formKey = GlobalKey<FormState>();
   final _quantityCtrl = TextEditingController();
   final _unitPriceCtrl = TextEditingController();
@@ -53,10 +68,18 @@ class _FuelIntakeScreenState extends State<FuelIntakeScreen> {
   void initState() {
     super.initState();
     _load();
+    listenForReload(widget.reload);
+  }
+
+  @override
+  void didUpdateWidget(FuelIntakeScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    listenForReload(widget.reload);
   }
 
   @override
   void dispose() {
+    listenForReload(null);
     _quantityCtrl.dispose();
     _unitPriceCtrl.dispose();
     _invoiceCtrl.dispose();
@@ -67,20 +90,36 @@ class _FuelIntakeScreenState extends State<FuelIntakeScreen> {
     super.dispose();
   }
 
+  @override
+  bool get optionsReady => !_loading && _error == null;
+
+  @override
+  bool get submitInProgress => _submitting;
+
+  @override
+  void applyOptions(Map<String, List<Map<String, dynamic>>> opts) {
+    _equipment = opts['equipment'] ?? const [];
+    if (_equipmentId != null &&
+        !_equipment.any((e) => fuelEquipmentIdOf(e) == _equipmentId)) {
+      _equipmentId = null;
+    }
+  }
+
   Future<void> _load() async {
+    final ticket = beginLoad();
     setState(() {
       _loading = true;
       _error = null;
     });
     try {
       final opts = await FuelService.loadOptions();
-      if (!mounted) return;
+      if (!mounted || !isLatestLoad(ticket)) return;
       setState(() {
-        _equipment = opts['equipment'] ?? const [];
+        applyOptions(opts);
         _loading = false;
       });
     } catch (e) {
-      if (!mounted) return;
+      if (!mounted || !isLatestLoad(ticket)) return;
       setState(() {
         _error = resolveApiError(e, fallback: 'Мэдээлэл ачаалахад алдаа гарлаа');
         _loading = false;
@@ -104,6 +143,7 @@ class _FuelIntakeScreenState extends State<FuelIntakeScreen> {
         : num.tryParse(_unitPriceCtrl.text.trim());
 
     setState(() => _submitting = true);
+    var saved = false;
     try {
       final row = await FuelService.createIntake({
         'intakeDate': DateFormat('yyyy-MM-dd').format(DateTime.now()),
@@ -125,6 +165,7 @@ class _FuelIntakeScreenState extends State<FuelIntakeScreen> {
             _driverCtrl.text.trim().isEmpty ? null : _driverCtrl.text.trim(),
         'notes': _notesCtrl.text.trim().isEmpty ? null : _notesCtrl.text.trim(),
       });
+      saved = true;
       if (!mounted) return;
       _snack('Авалт бүртгэгдлээ (${row['number'] ?? ''})', ok: true);
       _quantityCtrl.clear();
@@ -139,7 +180,10 @@ class _FuelIntakeScreenState extends State<FuelIntakeScreen> {
       if (!mounted) return;
       _snack(resolveApiError(e));
     } finally {
-      if (mounted) setState(() => _submitting = false);
+      if (mounted) {
+        setState(() => _submitting = false);
+        submitEnded(saved: saved, onSaved: widget.onSaved);
+      }
     }
   }
 
