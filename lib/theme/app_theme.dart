@@ -73,6 +73,7 @@ class AppTheme {
   // Snackbars (unchanged values, moved here from the pages).
   static const Color snackBg = Color(0xFF1F2937);
   static const Color snackSuccess = Color(0xFF1B5E4A);
+  static const Color dangerSnack = Color(0xFFB42318);
 
   // ── Legacy surface names, remapped to the redesign tokens ────────────────
   static const Color ink = textLight;

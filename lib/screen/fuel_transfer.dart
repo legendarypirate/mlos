@@ -6,7 +6,9 @@ import '../color/color.dart';
 import '../services/fuel_service.dart';
 import '../services/mobile_session_store.dart';
 import '../utils/api_error_message.dart';
+import '../widgets/form_fields.dart';
 import '../widgets/fuel_equipment_picker.dart';
+import '../widgets/main_button.dart';
 
 const _fuelTypes = [
   {'value': 'diesel', 'label': 'Дизель'},
@@ -143,22 +145,7 @@ class _FuelTransferScreenState extends State<FuelTransferScreen> {
   }
 
   void _snack(String msg, {bool ok = false}) {
-    ScaffoldMessenger.of(context).clearSnackBars();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          msg,
-          style: GoogleFonts.onest(
-            fontWeight: FontWeight.w700,
-            color: Colors.white,
-          ),
-        ),
-        behavior: SnackBarBehavior.floating,
-        backgroundColor:
-            ok ? AppTheme.neonDark : const Color(0xFFED085B),
-        margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-      ),
-    );
+    showAppSnack(context, msg, ok: ok, error: !ok);
   }
 
   @override
@@ -167,54 +154,47 @@ class _FuelTransferScreenState extends State<FuelTransferScreen> {
       return const Center(child: CircularProgressIndicator());
     }
     if (_error != null) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(_error!, textAlign: TextAlign.center),
-              const SizedBox(height: 12),
-              TextButton(onPressed: _load, child: const Text('Дахин оролдох')),
-            ],
-          ),
-        ),
-      );
+      return ErrorRetry(message: _error!, onRetry: _load);
     }
 
-    return Form(
-      key: _formKey,
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
-        children: [
-          Text(
-            'Хоёр техникийн хооронд түлш шилжүүлэх бүртгэл',
-            style: GoogleFonts.onest(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: AppTheme.mutedText,
-            ),
+    return FormPageBody(
+      formKey: _formKey,
+      button: MainButton(
+        label: 'Бүртгэх',
+        loading: _submitting,
+        onPressed: _submitting ? null : _submit,
+      ),
+      children: [
+        Text(
+          'Хоёр техникийн хооронд түлш шилжүүлэх бүртгэл',
+          style: GoogleFonts.onest(
+            fontSize: 14,
+            height: 20 / 14,
+            color: AppTheme.muted,
           ),
-          const SizedBox(height: 14),
-          _label('Өгсөн техник'),
-          FuelEquipmentPicker(
+        ),
+        LabeledField(
+          label: 'Өгсөн техник',
+          child: FuelEquipmentPicker(
             equipment: _equipment,
             value: _fromId,
             hint: 'Өгсөн техник хайх…',
             includeLatestIntake: true,
             onChanged: (id) => setState(() => _fromId = id),
           ),
-          const SizedBox(height: 12),
-          _label('Авсан техник'),
-          FuelEquipmentPicker(
+        ),
+        LabeledField(
+          label: 'Авсан техник',
+          child: FuelEquipmentPicker(
             equipment: _equipment,
             value: _toId,
             hint: 'Авсан техник хайх…',
             onChanged: (id) => setState(() => _toId = id),
           ),
-          const SizedBox(height: 12),
-          _label('Түлшний төрөл'),
-          _dropdown(
+        ),
+        LabeledField(
+          label: 'Түлшний төрөл',
+          child: AppDropdown<String>(
             value: _fuelType,
             hint: 'Төрөл',
             items: _fuelTypes
@@ -229,146 +209,91 @@ class _FuelTransferScreenState extends State<FuelTransferScreen> {
               if (v != null) setState(() => _fuelType = v);
             },
           ),
-          const SizedBox(height: 12),
-          _label('Тоо хэмжээ (литр)'),
-          TextFormField(
+        ),
+        LabeledField(
+          label: 'Тоо хэмжээ (литр)',
+          child: BigNumberField(
             controller: _quantityCtrl,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: AppTheme.inputDecoration(hint: 'Жишээ: 200'),
+            hint: 'Жишээ: 200',
             validator: (v) {
               final n = num.tryParse(v?.trim() ?? '');
               if (n == null || n <= 0) return 'Литрийн хэмжээ оруулна уу';
               return null;
             },
           ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _label('Өгсөн км'),
-                    TextFormField(
-                      controller: _fromOdoCtrl,
-                      keyboardType: TextInputType.number,
-                      decoration: AppTheme.inputDecoration(hint: 'Сонголттой'),
-                    ),
-                  ],
+        ),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: LabeledField(
+                label: 'Өгсөн км',
+                child: TextFormField(
+                  controller: _fromOdoCtrl,
+                  keyboardType: TextInputType.number,
+                  style: appInputTextStyle,
+                  decoration: appInputDecoration(hint: 'Сонголттой'),
                 ),
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _label('Авсан км'),
-                    TextFormField(
-                      controller: _toOdoCtrl,
-                      keyboardType: TextInputType.number,
-                      decoration: AppTheme.inputDecoration(hint: 'Сонголттой'),
-                    ),
-                  ],
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: LabeledField(
+                label: 'Авсан км',
+                child: TextFormField(
+                  controller: _toOdoCtrl,
+                  keyboardType: TextInputType.number,
+                  style: appInputTextStyle,
+                  decoration: appInputDecoration(hint: 'Сонголттой'),
                 ),
               ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          _label('Өгсөн жолооч'),
-          Container(
-            width: double.infinity,
+            ),
+          ],
+        ),
+        LabeledField(
+          label: 'Өгсөн жолооч',
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 52),
+            alignment: Alignment.centerLeft,
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
               color: AppTheme.screenBg,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppTheme.borderColor),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: AppTheme.line, width: 1.5),
             ),
             child: Text(
-              _givingDriverName.isEmpty ? 'Нэвтэрсэн хэрэглэгч олдсонгүй' : _givingDriverName,
+              _givingDriverName.isEmpty
+                  ? 'Нэвтэрсэн хэрэглэгч олдсонгүй'
+                  : _givingDriverName,
               style: GoogleFonts.onest(
-                fontSize: 14,
+                fontSize: 16,
                 fontWeight: FontWeight.w600,
-                color: _givingDriverName.isEmpty ? AppTheme.mutedText : AppTheme.darkText,
+                color: _givingDriverName.isEmpty
+                    ? AppTheme.muted
+                    : AppTheme.text,
               ),
             ),
-          ),
-          const SizedBox(height: 12),
-          _label('Авсан жолооч'),
-          TextFormField(
-            controller: _receiverDriverCtrl,
-            textCapitalization: TextCapitalization.words,
-            decoration: AppTheme.inputDecoration(hint: 'Авсан техникийн жолооч'),
-          ),
-          const SizedBox(height: 12),
-          _label('Тайлбар'),
-          TextFormField(
-            controller: _notesCtrl,
-            maxLines: 3,
-            decoration: AppTheme.inputDecoration(hint: 'Сонголттой'),
-          ),
-          const SizedBox(height: 20),
-          SizedBox(
-            height: 50,
-            child: ElevatedButton(
-              onPressed: _submitting ? null : _submit,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppTheme.neon,
-                foregroundColor: Colors.black,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
-              ),
-              child: _submitting
-                  ? const SizedBox(
-                      width: 22,
-                      height: 22,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : Text(
-                      'Бүртгэх',
-                      style: GoogleFonts.onest(fontWeight: FontWeight.w800),
-                    ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _label(String text) => Padding(
-        padding: const EdgeInsets.only(bottom: 6),
-        child: Text(
-          text,
-          style: GoogleFonts.onest(
-            fontSize: 13,
-            fontWeight: FontWeight.w700,
-            color: AppTheme.darkText,
           ),
         ),
-      );
-
-  Widget _dropdown({
-    required String? value,
-    required String hint,
-    required List<DropdownMenuItem<String>> items,
-    required ValueChanged<String?> onChanged,
-  }) {
-    String? safe;
-    if (value != null) {
-      for (final item in items) {
-        if (item.value == value) {
-          safe = value;
-          break;
-        }
-      }
-    }
-    return DropdownButtonFormField<String>(
-      value: safe,
-      isExpanded: true,
-      hint: Text(hint, style: GoogleFonts.onest(color: AppTheme.mutedText)),
-      decoration: AppTheme.inputDecoration(hint: ''),
-      items: items,
-      onChanged: onChanged,
+        LabeledField(
+          label: 'Авсан жолооч',
+          child: TextFormField(
+            controller: _receiverDriverCtrl,
+            textCapitalization: TextCapitalization.words,
+            style: appInputTextStyle,
+            decoration: appInputDecoration(hint: 'Авсан техникийн жолооч'),
+          ),
+        ),
+        LabeledField(
+          label: 'Тайлбар',
+          child: TextFormField(
+            controller: _notesCtrl,
+            maxLines: 3,
+            style: appInputTextStyle,
+            decoration: appInputDecoration(hint: 'Сонголттой'),
+          ),
+        ),
+      ],
     );
   }
 }

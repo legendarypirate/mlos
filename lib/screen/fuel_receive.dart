@@ -6,6 +6,7 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../color/color.dart';
 import '../services/fuel_service.dart';
+import '../widgets/main_button.dart';
 import '../widgets/screen_header.dart';
 
 /// Postgres numeric columns arrive as strings in JSON — parse defensively.
@@ -107,6 +108,7 @@ class _FuelReceiveScreenState extends State<FuelReceiveScreen> {
   }
 
   Widget _scannerView() {
+    final error = _error;
     return Column(
       children: [
         Expanded(
@@ -114,52 +116,42 @@ class _FuelReceiveScreenState extends State<FuelReceiveScreen> {
             alignment: Alignment.center,
             children: [
               MobileScanner(controller: _controller, onDetect: _onDetect),
+              // Clear frame, no colour over the camera.
               Container(
                 width: 240,
                 height: 240,
                 decoration: BoxDecoration(
-                  border: Border.all(color: AppTheme.neon, width: 3),
-                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: Colors.white, width: 3),
+                  borderRadius: BorderRadius.circular(20),
                 ),
               ),
               if (_handling)
                 const Positioned(
                   bottom: 40,
-                  child: CircularProgressIndicator(),
+                  child: CircularProgressIndicator(color: Colors.white),
                 ),
             ],
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.all(20),
+        Container(
+          width: double.infinity,
+          color: AppTheme.screenBg,
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
           child: Column(
             children: [
               Text(
-                _error ?? 'Олгогчийн дэлгэц дээрх QR кодыг хүрээнд байрлуулна уу',
+                error ?? 'Олгогчийн дэлгэц дээрх QR кодыг хүрээнд байрлуулна уу',
                 textAlign: TextAlign.center,
                 style: GoogleFonts.onest(
-                  fontSize: 13,
-                  fontWeight: _error != null ? FontWeight.w700 : FontWeight.w500,
-                  color: _error != null ? const Color(0xFFED085B) : AppTheme.mutedText,
+                  fontSize: 16,
+                  height: 22 / 16,
+                  fontWeight: error != null ? FontWeight.w700 : FontWeight.w500,
+                  color: error != null ? AppTheme.danger : AppTheme.text,
                 ),
               ),
-              if (_error != null) ...[
+              if (error != null) ...[
                 const SizedBox(height: 12),
-                SizedBox(
-                  width: double.infinity,
-                  height: 46,
-                  child: ElevatedButton(
-                    style: AppTheme.primaryButtonStyle,
-                    onPressed: _rescan,
-                    child: Text(
-                      'ДАХИН УНШУУЛАХ',
-                      style: GoogleFonts.onest(
-                        fontWeight: FontWeight.w800,
-                        color: AppTheme.onNeon,
-                      ),
-                    ),
-                  ),
-                ),
+                MainButton(label: 'Дахин уншуулах', onPressed: _rescan),
               ],
             ],
           ),
@@ -173,76 +165,94 @@ class _FuelReceiveScreenState extends State<FuelReceiveScreen> {
     final qty = _toNum(issue['quantity']);
     final eq = issue['equipment'] as Map?;
     final tank = issue['tank'] as Map?;
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(20, 24, 20, 28),
-      child: Column(
-        children: [
-          Container(
-            width: 96,
-            height: 96,
-            decoration: BoxDecoration(
-              color: AppTheme.neon.withValues(alpha: 0.16),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(Icons.check_circle, color: AppTheme.neon, size: 64),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            'Хүлээн авалт баталгаажлаа',
-            style: GoogleFonts.onest(
-              fontSize: 18,
-              fontWeight: FontWeight.w800,
-              color: AppTheme.darkText,
-            ),
-          ),
-          const SizedBox(height: 20),
-          Container(
-            padding: const EdgeInsets.all(18),
-            decoration: AppTheme.cardDecoration(),
+    return Column(
+      children: [
+        Expanded(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                Container(
+                  padding: const EdgeInsets.fromLTRB(20, 24, 20, 22),
+                  decoration: BoxDecoration(
+                    color: AppTheme.tint,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Column(
+                    children: [
+                      Icon(
+                        Icons.check_circle_rounded,
+                        color: AppTheme.accent,
+                        size: 64,
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        'Хүлээн авалт баталгаажлаа',
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.onest(
+                          fontSize: 19,
+                          height: 26 / 19,
+                          fontWeight: FontWeight.w800,
+                          color: AppTheme.text,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        '${qty.toStringAsFixed(1)} л',
+                        style: GoogleFonts.onest(
+                          fontSize: 34,
+                          height: 41 / 34,
+                          fontWeight: FontWeight.w800,
+                          color: AppTheme.text,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 8),
                 _row('Баримт', '${issue['number'] ?? '-'}'),
                 _row('Тоо хэмжээ', '${qty.toStringAsFixed(1)} л'),
                 _row('Техник', '${eq?['name'] ?? '-'}'),
-                _row('Сав', '${tank?['name'] ?? '-'}'),
+                _row('Сав', '${tank?['name'] ?? '-'}', last: true),
               ],
             ),
           ),
-          const SizedBox(height: 24),
-          SizedBox(
-            width: double.infinity,
-            height: 48,
-            child: ElevatedButton(
-              style: AppTheme.primaryButtonStyle,
-              onPressed: () => Navigator.pop(context),
-              child: Text(
-                'ДУУСГАХ',
-                style: GoogleFonts.onest(
-                  fontWeight: FontWeight.w800,
-                  color: AppTheme.onNeon,
-                ),
-              ),
-            ),
+        ),
+        BottomActionBar(
+          child: MainButton(
+            label: 'Дуусгах',
+            onPressed: () => Navigator.pop(context),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
-  Widget _row(String label, String value) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
+  Widget _row(String label, String value, {bool last = false}) {
+    return Container(
+      constraints: const BoxConstraints(minHeight: 52),
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      decoration: last
+          ? null
+          : BoxDecoration(
+              border: Border(bottom: BorderSide(color: AppTheme.line)),
+            ),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: GoogleFonts.onest(color: AppTheme.mutedText, fontSize: 13)),
-          Flexible(
+          Text(
+            label,
+            style: GoogleFonts.onest(color: AppTheme.muted, fontSize: 15),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
             child: Text(
               value,
               textAlign: TextAlign.right,
               style: GoogleFonts.onest(
-                color: AppTheme.darkText,
-                fontSize: 14,
+                color: AppTheme.text,
+                fontSize: 16,
                 fontWeight: FontWeight.w700,
               ),
             ),

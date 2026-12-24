@@ -5,7 +5,9 @@ import 'package:intl/intl.dart';
 import '../color/color.dart';
 import '../services/fuel_service.dart';
 import '../utils/api_error_message.dart';
+import '../widgets/form_fields.dart';
 import '../widgets/fuel_equipment_picker.dart';
+import '../widgets/main_button.dart';
 
 const _fuelTypes = [
   {'value': 'diesel', 'label': 'Дизель'},
@@ -142,22 +144,7 @@ class _FuelIntakeScreenState extends State<FuelIntakeScreen> {
   }
 
   void _snack(String msg, {bool ok = false}) {
-    ScaffoldMessenger.of(context).clearSnackBars();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          msg,
-          style: GoogleFonts.onest(
-            fontWeight: FontWeight.w700,
-            color: Colors.white,
-          ),
-        ),
-        behavior: SnackBarBehavior.floating,
-        backgroundColor:
-            ok ? AppTheme.neonDark : const Color(0xFFED085B),
-        margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-      ),
-    );
+    showAppSnack(context, msg, ok: ok, error: !ok);
   }
 
   @override
@@ -166,37 +153,28 @@ class _FuelIntakeScreenState extends State<FuelIntakeScreen> {
       return const Center(child: CircularProgressIndicator());
     }
     if (_error != null) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(_error!, textAlign: TextAlign.center),
-              const SizedBox(height: 12),
-              TextButton(onPressed: _load, child: const Text('Дахин оролдох')),
-            ],
-          ),
-        ),
-      );
+      return ErrorRetry(message: _error!, onRetry: _load);
     }
 
-    return Form(
-      key: _formKey,
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
-        children: [
-          Text(
-            'Хятад эсвэл УБ станцаас техник рүү түлш авалт',
-            style: GoogleFonts.onest(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: AppTheme.mutedText,
-            ),
+    return FormPageBody(
+      formKey: _formKey,
+      button: MainButton(
+        label: 'Бүртгэх',
+        loading: _submitting,
+        onPressed: _submitting ? null : _submit,
+      ),
+      children: [
+        Text(
+          'Хятад эсвэл УБ станцаас техник рүү түлш авалт',
+          style: GoogleFonts.onest(
+            fontSize: 14,
+            height: 20 / 14,
+            color: AppTheme.muted,
           ),
-          const SizedBox(height: 14),
-          _label('Станц'),
-          _dropdown(
+        ),
+        LabeledField(
+          label: 'Станц',
+          child: AppDropdown<String>(
             value: _stationKind,
             hint: 'Станц',
             items: _stations
@@ -211,23 +189,27 @@ class _FuelIntakeScreenState extends State<FuelIntakeScreen> {
               if (v != null) setState(() => _stationKind = v);
             },
           ),
-          const SizedBox(height: 12),
-          _label('Станцын нэр'),
-          TextFormField(
+        ),
+        LabeledField(
+          label: 'Станцын нэр',
+          child: TextFormField(
             controller: _stationNameCtrl,
-            decoration: AppTheme.inputDecoration(hint: 'Сонголттой'),
+            style: appInputTextStyle,
+            decoration: appInputDecoration(hint: 'Сонголттой'),
           ),
-          const SizedBox(height: 12),
-          _label('Техник'),
-          FuelEquipmentPicker(
+        ),
+        LabeledField(
+          label: 'Техник',
+          child: FuelEquipmentPicker(
             equipment: _equipment,
             value: _equipmentId,
             hint: 'Техник хайх…',
             onChanged: (id) => setState(() => _equipmentId = id),
           ),
-          const SizedBox(height: 12),
-          _label('Түлшний төрөл'),
-          _dropdown(
+        ),
+        LabeledField(
+          label: 'Түлшний төрөл',
+          child: AppDropdown<String>(
             value: _fuelType,
             hint: 'Төрөл',
             items: _fuelTypes
@@ -242,153 +224,75 @@ class _FuelIntakeScreenState extends State<FuelIntakeScreen> {
               if (v != null) setState(() => _fuelType = v);
             },
           ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _label('Литр'),
-                    TextFormField(
-                      controller: _quantityCtrl,
-                      keyboardType:
-                          const TextInputType.numberWithOptions(decimal: true),
-                      decoration: AppTheme.inputDecoration(hint: '200'),
-                      validator: (v) {
-                        final n = num.tryParse(v?.trim() ?? '');
-                        if (n == null || n <= 0) return 'Оруулна уу';
-                        return null;
-                      },
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _label('Нэгж үнэ'),
-                    TextFormField(
-                      controller: _unitPriceCtrl,
-                      keyboardType:
-                          const TextInputType.numberWithOptions(decimal: true),
-                      decoration: AppTheme.inputDecoration(hint: 'Сонголттой'),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _label('Нэхэмжлэх №'),
-                    TextFormField(
-                      controller: _invoiceCtrl,
-                      decoration: AppTheme.inputDecoration(hint: 'Сонголттой'),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _label('Одометр'),
-                    TextFormField(
-                      controller: _odometerCtrl,
-                      keyboardType: TextInputType.number,
-                      decoration: AppTheme.inputDecoration(hint: 'Сонголттой'),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          _label('Жолоочын нэр'),
-          TextFormField(
-            controller: _driverCtrl,
-            textCapitalization: TextCapitalization.words,
-            decoration: AppTheme.inputDecoration(hint: 'Жолоочийн нэр'),
-          ),
-          const SizedBox(height: 12),
-          _label('Тайлбар'),
-          TextFormField(
-            controller: _notesCtrl,
-            maxLines: 3,
-            decoration: AppTheme.inputDecoration(hint: 'Сонголттой'),
-          ),
-          const SizedBox(height: 20),
-          SizedBox(
-            height: 50,
-            child: ElevatedButton(
-              onPressed: _submitting ? null : _submit,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppTheme.neon,
-                foregroundColor: Colors.black,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
-              ),
-              child: _submitting
-                  ? const SizedBox(
-                      width: 22,
-                      height: 22,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : Text(
-                      'Бүртгэх',
-                      style: GoogleFonts.onest(fontWeight: FontWeight.w800),
-                    ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _label(String text) => Padding(
-        padding: const EdgeInsets.only(bottom: 6),
-        child: Text(
-          text,
-          style: GoogleFonts.onest(
-            fontSize: 13,
-            fontWeight: FontWeight.w700,
-            color: AppTheme.darkText,
+        ),
+        LabeledField(
+          label: 'Литр',
+          child: BigNumberField(
+            controller: _quantityCtrl,
+            hint: '200',
+            validator: (v) {
+              final n = num.tryParse(v?.trim() ?? '');
+              if (n == null || n <= 0) return 'Оруулна уу';
+              return null;
+            },
           ),
         ),
-      );
-
-  Widget _dropdown({
-    required String? value,
-    required String hint,
-    required List<DropdownMenuItem<String>> items,
-    required ValueChanged<String?> onChanged,
-  }) {
-    String? safe;
-    if (value != null) {
-      for (final item in items) {
-        if (item.value == value) {
-          safe = value;
-          break;
-        }
-      }
-    }
-    return DropdownButtonFormField<String>(
-      value: safe,
-      isExpanded: true,
-      hint: Text(hint, style: GoogleFonts.onest(color: AppTheme.mutedText)),
-      decoration: AppTheme.inputDecoration(hint: ''),
-      items: items,
-      onChanged: onChanged,
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: LabeledField(
+                label: 'Нэгж үнэ',
+                child: TextFormField(
+                  controller: _unitPriceCtrl,
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                  style: appInputTextStyle,
+                  decoration: appInputDecoration(hint: 'Сонголттой'),
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: LabeledField(
+                label: 'Нэхэмжлэх №',
+                child: TextFormField(
+                  controller: _invoiceCtrl,
+                  style: appInputTextStyle,
+                  decoration: appInputDecoration(hint: 'Сонголттой'),
+                ),
+              ),
+            ),
+          ],
+        ),
+        LabeledField(
+          label: 'Одометр',
+          child: TextFormField(
+            controller: _odometerCtrl,
+            keyboardType: TextInputType.number,
+            style: appInputTextStyle,
+            decoration: appInputDecoration(hint: 'Сонголттой'),
+          ),
+        ),
+        LabeledField(
+          label: 'Жолоочын нэр',
+          child: TextFormField(
+            controller: _driverCtrl,
+            textCapitalization: TextCapitalization.words,
+            style: appInputTextStyle,
+            decoration: appInputDecoration(hint: 'Жолоочийн нэр'),
+          ),
+        ),
+        LabeledField(
+          label: 'Тайлбар',
+          child: TextFormField(
+            controller: _notesCtrl,
+            maxLines: 3,
+            style: appInputTextStyle,
+            decoration: appInputDecoration(hint: 'Сонголттой'),
+          ),
+        ),
+      ],
     );
   }
 }

@@ -185,10 +185,10 @@ class _PinCell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final borderColor = active
-        ? AppTheme.neon
+        ? AppTheme.accent
         : filled
-            ? AppTheme.neon.withValues(alpha: 0.55)
-            : AppTheme.borderColor;
+            ? AppTheme.accent.withValues(alpha: 0.6)
+            : AppTheme.controlBorder;
 
     return ExcludeSemantics(
       child: AnimatedContainer(
@@ -197,18 +197,18 @@ class _PinCell extends StatelessWidget {
         height: size * 1.15,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: AppTheme.isDark ? const Color(0xFF1C1C1E) : AppTheme.lightCard,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: borderColor, width: active ? 2 : 1),
+          color: AppTheme.card,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: borderColor, width: active ? 2 : 1.5),
         ),
         child: active && char.isEmpty
-            ? Container(width: 2, height: 22, color: AppTheme.neon)
+            ? Container(width: 2, height: 22, color: AppTheme.accent)
             : Text(
                 char,
                 style: GoogleFonts.onest(
-                  fontSize: 20,
+                  fontSize: 22,
                   fontWeight: FontWeight.w800,
-                  color: AppTheme.darkText,
+                  color: AppTheme.text,
                   letterSpacing: 0.5,
                 ),
               ),

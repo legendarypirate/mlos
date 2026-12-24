@@ -67,6 +67,12 @@ InputDecoration appInputDecoration({
       fontWeight: FontWeight.w500,
       color: AppTheme.muted,
     ),
+    errorStyle: GoogleFonts.onest(
+      fontSize: 14,
+      fontWeight: FontWeight.w600,
+      color: AppTheme.danger,
+    ),
+    errorMaxLines: 3,
     prefixIcon: prefixIcon,
     suffixIcon: suffixIcon,
     filled: true,
@@ -239,6 +245,143 @@ class PickerField extends StatelessWidget {
         ),
         if (error != null) FieldError(error),
       ],
+    );
+  }
+}
+
+/// Label above any field widget, with the spacing of the redesign.
+class LabeledField extends StatelessWidget {
+  const LabeledField({super.key, required this.label, required this.child});
+
+  final String label;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [FieldLabel(label), const SizedBox(height: 6), child],
+    );
+  }
+}
+
+/// Dropdown in the input look. A [value] that is not among [items] shows
+/// the hint instead of failing.
+class AppDropdown<T> extends StatelessWidget {
+  const AppDropdown({
+    super.key,
+    required this.value,
+    required this.hint,
+    required this.items,
+    required this.onChanged,
+    this.validator,
+  });
+
+  final T? value;
+  final String hint;
+  final List<DropdownMenuItem<T>> items;
+  final ValueChanged<T?>? onChanged;
+  final FormFieldValidator<T>? validator;
+
+  @override
+  Widget build(BuildContext context) {
+    T? safe;
+    if (value != null) {
+      for (final item in items) {
+        if (item.value == value) {
+          safe = value;
+          break;
+        }
+      }
+    }
+    return DropdownButtonFormField<T>(
+      // ignore: deprecated_member_use
+      value: safe,
+      isExpanded: true,
+      validator: validator,
+      style: appInputTextStyle,
+      dropdownColor: AppTheme.card,
+      borderRadius: BorderRadius.circular(14),
+      icon: Icon(Icons.expand_more_rounded, color: AppTheme.muted),
+      hint: Text(
+        hint,
+        overflow: TextOverflow.ellipsis,
+        style: GoogleFonts.onest(
+          fontSize: 16,
+          fontWeight: FontWeight.w500,
+          color: AppTheme.muted,
+        ),
+      ),
+      decoration: appInputDecoration(),
+      items: items,
+      onChanged: onChanged,
+    );
+  }
+}
+
+/// The biggest input on a fuel form: liters.
+class BigNumberField extends StatelessWidget {
+  const BigNumberField({
+    super.key,
+    required this.controller,
+    this.hint = '0',
+    this.unit = 'л',
+    this.validator,
+    this.enabled = true,
+  });
+
+  final TextEditingController controller;
+  final String hint;
+  final String unit;
+  final FormFieldValidator<String>? validator;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) {
+    final big = GoogleFonts.onest(
+      fontSize: 30,
+      height: 36 / 30,
+      fontWeight: FontWeight.w800,
+      letterSpacing: -0.5,
+      color: AppTheme.text,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+    return TextFormField(
+      controller: controller,
+      enabled: enabled,
+      validator: validator,
+      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+      style: big,
+      decoration: appInputDecoration(
+        hint: hint,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 14,
+        ),
+        suffixIcon: Padding(
+          padding: const EdgeInsets.only(right: 16),
+          child: Align(
+            widthFactor: 1,
+            alignment: Alignment.centerRight,
+            child: Text(
+              unit,
+              style: GoogleFonts.onest(
+                fontSize: 20,
+                fontWeight: FontWeight.w700,
+                color: AppTheme.muted,
+              ),
+            ),
+          ),
+        ),
+      ).copyWith(
+        hintStyle: GoogleFonts.onest(
+          fontSize: 20,
+          height: 36 / 20,
+          fontWeight: FontWeight.w600,
+          color: AppTheme.muted,
+        ),
+      ),
     );
   }
 }

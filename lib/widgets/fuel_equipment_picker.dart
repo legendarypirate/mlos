@@ -3,6 +3,8 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 
 import '../color/color.dart';
+import 'empty_state.dart';
+import 'form_fields.dart';
 
 String? fuelEquipmentIdOf(Map<String, dynamic> row) {
   final id = row['id'];
@@ -142,9 +144,9 @@ class FuelEquipmentPicker extends StatelessWidget {
     final selectedId = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppTheme.cardBg,
+      backgroundColor: AppTheme.card,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       builder: (ctx) => FuelEquipmentSearchSheet(
         equipment: equipment,
@@ -164,27 +166,11 @@ class FuelEquipmentPicker extends StatelessWidget {
       withLatestIntake: includeLatestIntake,
     );
     final empty = equipment.isEmpty;
-    return InkWell(
+    return PickerField(
+      value: empty ? null : label,
+      hint: empty ? 'Техник олдсонгүй' : hint,
+      icon: Icons.search,
       onTap: empty ? null : () => _open(context),
-      borderRadius: BorderRadius.circular(12),
-      child: InputDecorator(
-        decoration: AppTheme.inputDecoration(hint: ''),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                empty ? 'Техник олдсонгүй' : (label ?? hint),
-                style: GoogleFonts.onest(
-                  fontSize: 14,
-                  fontWeight: label != null ? FontWeight.w700 : FontWeight.w500,
-                  color: label != null ? AppTheme.darkText : AppTheme.mutedText,
-                ),
-              ),
-            ),
-            Icon(Icons.search, size: 20, color: AppTheme.mutedText),
-          ],
-        ),
-      ),
     );
   }
 }
@@ -277,23 +263,24 @@ class _FuelEquipmentSearchSheetState extends State<FuelEquipmentSearchSheet> {
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: AppTheme.borderColor,
+                color: AppTheme.line,
                 borderRadius: BorderRadius.circular(4),
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+              padding: const EdgeInsets.fromLTRB(20, 14, 20, 8),
               child: TextField(
                 controller: _query,
                 autofocus: true,
-                decoration: AppTheme.inputDecoration(
+                style: appInputTextStyle,
+                decoration: appInputDecoration(
                   hint: 'Улсын дугаар хайх…',
-                ).copyWith(
-                  prefixIcon: Icon(Icons.search, color: AppTheme.mutedText),
+                  prefixIcon: Icon(Icons.search, color: AppTheme.muted),
                   suffixIcon: _query.text.isEmpty
                       ? null
                       : IconButton(
-                          icon: Icon(Icons.clear, color: AppTheme.mutedText),
+                          tooltip: 'Арилгах',
+                          icon: Icon(Icons.clear, color: AppTheme.muted),
                           onPressed: () => _query.clear(),
                         ),
                 ),
@@ -301,11 +288,9 @@ class _FuelEquipmentSearchSheetState extends State<FuelEquipmentSearchSheet> {
             ),
             Expanded(
               child: _rows.isEmpty
-                  ? Center(
-                      child: Text(
-                        'Олдсонгүй',
-                        style: GoogleFonts.onest(color: AppTheme.mutedText),
-                      ),
+                  ? const EmptyState(
+                      icon: Icons.search_off_rounded,
+                      title: 'Олдсонгүй',
                     )
                   : ListView.separated(
                       itemCount: _rows.length,
@@ -316,20 +301,22 @@ class _FuelEquipmentSearchSheetState extends State<FuelEquipmentSearchSheet> {
                         }
                         return Divider(
                           height: 1,
-                          color: AppTheme.borderColor,
+                          indent: 20,
+                          endIndent: 20,
+                          color: AppTheme.line,
                         );
                       },
                       itemBuilder: (context, i) {
                         final row = _rows[i];
                         if (row.isHeader) {
                           return Padding(
-                            padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
+                            padding: const EdgeInsets.fromLTRB(20, 14, 20, 6),
                             child: Text(
                               row.header!,
                               style: GoogleFonts.onest(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w800,
-                                color: AppTheme.mutedText,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w700,
+                                color: AppTheme.muted,
                               ),
                             ),
                           );
@@ -347,13 +334,17 @@ class _FuelEquipmentSearchSheetState extends State<FuelEquipmentSearchSheet> {
                             : null;
                         final fleet = fuelEquipmentFleetLabelOf(e);
                         return ListTile(
+                          minTileHeight: 60,
+                          contentPadding:
+                              const EdgeInsets.symmetric(horizontal: 20),
                           title: Text(
                             label,
                             style: GoogleFonts.onest(
+                              fontSize: 16,
                               fontWeight: FontWeight.w700,
                               color: blocked
-                                  ? AppTheme.mutedText
-                                  : AppTheme.darkText,
+                                  ? AppTheme.muted
+                                  : AppTheme.text,
                             ),
                           ),
                           subtitle: Text(
@@ -362,8 +353,10 @@ class _FuelEquipmentSearchSheetState extends State<FuelEquipmentSearchSheet> {
                               if (blockReason != null) blockReason,
                             ].join(' · '),
                             style: GoogleFonts.onest(
-                              fontSize: 11,
-                              color: AppTheme.mutedText,
+                              fontSize: 14,
+                              color: blockReason != null
+                                  ? AppTheme.late
+                                  : AppTheme.muted,
                             ),
                           ),
                           enabled: !blocked,

@@ -11,7 +11,10 @@ import '../color/color.dart';
 import '../services/cloudinary_upload.dart';
 import '../services/fuel_service.dart';
 import '../utils/api_error_message.dart';
+import '../widgets/form_fields.dart';
 import '../widgets/fuel_equipment_picker.dart';
+import '../widgets/main_button.dart';
+import '../widgets/status_text.dart';
 import 'fuel_issue_list.dart';
 import '../widgets/screen_header.dart';
 
@@ -229,22 +232,7 @@ class _FuelDisbursementScreenState extends State<FuelDisbursementScreen> {
   }
 
   void _snack(String msg, {bool ok = false}) {
-    ScaffoldMessenger.of(context).clearSnackBars();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          msg,
-          style: GoogleFonts.onest(
-            fontWeight: FontWeight.w700,
-            color: Colors.white,
-          ),
-        ),
-        behavior: SnackBarBehavior.floating,
-        backgroundColor:
-            ok ? AppTheme.neonDark : const Color(0xFFED085B),
-        margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-      ),
-    );
+    showAppSnack(context, msg, ok: ok, error: !ok);
   }
 
   @override
@@ -270,218 +258,197 @@ class _FuelDisbursementScreenState extends State<FuelDisbursementScreen> {
     );
   }
 
-  Widget _errorView() {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(_error!, style: GoogleFonts.onest(color: AppTheme.mutedText)),
-          const SizedBox(height: 12),
-          OutlinedButton(onPressed: _load, child: const Text('Дахин оролдох')),
-        ],
-      ),
-    );
-  }
+  Widget _errorView() => ErrorRetry(message: _error!, onRetry: _load);
 
   Widget _form() {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
-      child: Form(
-        key: _formKey,
-        child: Column(
+    final blocked = _selectedEquipmentRow();
+    return FormPageBody(
+      formKey: _formKey,
+      button: MainButton(
+        label: 'Олголт үүсгэх',
+        loading: _submitting,
+        onPressed: _submitting ? null : _submit,
+      ),
+      children: [
+        SecondaryButton(
+          label: 'Олголтууд · Падааны мэдээлэл',
+          icon: Icons.receipt_long_outlined,
+          height: 52,
+          onPressed: () => Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => const FuelIssueListScreen(),
+            ),
+          ),
+        ),
+        LabeledField(label: 'Түлш олгосон огноо *', child: _dateField()),
+        LabeledField(
+          label: 'Техник / машин *',
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              FuelEquipmentPicker(
+                equipment: _equipment,
+                value: _equipmentId,
+                respectFuelIssueGate: true,
+                onChanged: (id) => setState(() => _equipmentId = id),
+              ),
+              if (blocked != null && fuelEquipmentIssueBlocked(blocked))
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: StatusText(
+                    fuelEquipmentIssueBlockReason(blocked)!,
+                    tone: StatusTone.warning,
+                  ),
+                ),
+            ],
+          ),
+        ),
+        LabeledField(
+          label: 'Жолооч (заавал биш)',
+          child: AppDropdown<String>(
+            value: _driverId,
+            hint: 'Сонгох',
+            items: _driverChoices()
+                .map((u) {
+                  final id = _idOf(u);
+                  if (id == null) return null;
+                  return DropdownMenuItem<String>(
+                    value: id,
+                    child: Text(
+                      _employeeLabel(u),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  );
+                })
+                .whereType<DropdownMenuItem<String>>()
+                .toList(),
+            onChanged: (v) => setState(() => _driverId = v),
+          ),
+        ),
+        LabeledField(
+          label: 'Тоо хэмжээ (литр) *',
+          child: BigNumberField(
+            controller: _quantityCtrl,
+            hint: '0.0',
+            validator: (v) =>
+                (v == null || v.trim().isEmpty) ? 'Заавал' : null,
+          ),
+        ),
+        LabeledField(
+          label: 'Сав *',
+          child: AppDropdown<String>(
+            value: _tankId,
+            hint: _tanks.isEmpty ? 'Сав олдсонгүй' : 'Сонгох',
+            items: _tanks
+                .map((t) {
+                  final id = _idOf(t);
+                  if (id == null) return null;
+                  final stock =
+                      _toNum(t['currentStock'] ?? t['current_stock']);
+                  return DropdownMenuItem<String>(
+                    value: id,
+                    child: Text(
+                      '${t['name']} — ${stock.toStringAsFixed(0)} л',
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  );
+                })
+                .whereType<DropdownMenuItem<String>>()
+                .toList(),
+            onChanged: (v) {
+              setState(() {
+                _tankId = v;
+                final tank = _tanks.firstWhere(
+                  (t) => _idOf(t) == v,
+                  orElse: () => const {},
+                );
+                final ft = tank['fuelType'] ?? tank['fuel_type'];
+                if (ft is String && ft.isNotEmpty) _fuelType = ft;
+              });
+            },
+          ),
+        ),
+        LabeledField(
+          label: 'Түлшний төрөл *',
+          child: AppDropdown<String>(
+            value: _fuelType,
+            hint: 'Сонгох',
+            items: _fuelTypes
+                .map((t) => DropdownMenuItem<String>(
+                      value: t['value'],
+                      child: Text(t['label']!),
+                    ))
+                .toList(),
+            onChanged: (v) => setState(() => _fuelType = v ?? 'diesel'),
+          ),
+        ),
+        Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SizedBox(
-              width: double.infinity,
-              child: OutlinedButton.icon(
-                onPressed: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => const FuelIssueListScreen(),
-                  ),
-                ),
-                icon: const Icon(Icons.receipt_long_outlined, size: 18),
-                label: Text(
-                  'Олголтууд · Падааны мэдээлэл',
-                  style: GoogleFonts.onest(fontWeight: FontWeight.w700),
+            Expanded(
+              child: LabeledField(
+                label: 'Гүйлт (км, заавал биш)',
+                child: TextFormField(
+                  controller: _odometerCtrl,
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                  style: appInputTextStyle,
+                  decoration: appInputDecoration(hint: '0'),
                 ),
               ),
             ),
-            const SizedBox(height: 16),
-            _label('Түлш олгосон огноо *'),
-            _dateField(),
-            const SizedBox(height: 16),
-            _label('Техник / машин *'),
-            FuelEquipmentPicker(
-              equipment: _equipment,
-              value: _equipmentId,
-              respectFuelIssueGate: true,
-              onChanged: (id) => setState(() => _equipmentId = id),
-            ),
-            if (_selectedEquipmentRow() case final row?
-                when fuelEquipmentIssueBlocked(row))
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Text(
-                  fuelEquipmentIssueBlockReason(row)!,
-                  style: GoogleFonts.onest(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: AppTheme.mutedText,
-                  ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: LabeledField(
+                label: 'Мотор цаг (заавал биш)',
+                child: TextFormField(
+                  controller: _engineHoursCtrl,
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                  style: appInputTextStyle,
+                  decoration: appInputDecoration(hint: '0'),
                 ),
-              ),
-            const SizedBox(height: 16),
-            _label('Жолооч (заавал биш)'),
-            _dropdown<String>(
-              value: _driverId,
-              hint: 'Сонгох',
-              items: _driverChoices()
-                  .map((u) {
-                    final id = _idOf(u);
-                    if (id == null) return null;
-                    return DropdownMenuItem<String>(
-                      value: id,
-                      child: Text(
-                        _employeeLabel(u),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    );
-                  })
-                  .whereType<DropdownMenuItem<String>>()
-                  .toList(),
-              onChanged: (v) => setState(() => _driverId = v),
-            ),
-            const SizedBox(height: 16),
-            _label('Тоо хэмжээ (литр) *'),
-            TextFormField(
-              controller: _quantityCtrl,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: AppTheme.inputDecoration(hint: '0.0'),
-              validator: (v) =>
-                  (v == null || v.trim().isEmpty) ? 'Заавал' : null,
-            ),
-            const SizedBox(height: 16),
-            _label('Сав *'),
-            _dropdown<String>(
-              value: _tankId,
-              hint: _tanks.isEmpty ? 'Сав олдсонгүй' : 'Сонгох',
-              items: _tanks
-                  .map((t) {
-                    final id = _idOf(t);
-                    if (id == null) return null;
-                    final stock =
-                        _toNum(t['currentStock'] ?? t['current_stock']);
-                    return DropdownMenuItem<String>(
-                      value: id,
-                      child: Text(
-                        '${t['name']} — ${stock.toStringAsFixed(0)} л',
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    );
-                  })
-                  .whereType<DropdownMenuItem<String>>()
-                  .toList(),
-              onChanged: (v) {
-                setState(() {
-                  _tankId = v;
-                  final tank = _tanks.firstWhere(
-                    (t) => _idOf(t) == v,
-                    orElse: () => const {},
-                  );
-                  final ft = tank['fuelType'] ?? tank['fuel_type'];
-                  if (ft is String && ft.isNotEmpty) _fuelType = ft;
-                });
-              },
-            ),
-            const SizedBox(height: 16),
-            _label('Түлшний төрөл *'),
-            _dropdown<String>(
-              value: _fuelType,
-              hint: 'Сонгох',
-              items: _fuelTypes
-                  .map((t) => DropdownMenuItem<String>(
-                        value: t['value'],
-                        child: Text(t['label']!),
-                      ))
-                  .toList(),
-              onChanged: (v) => setState(() => _fuelType = v ?? 'diesel'),
-            ),
-            const SizedBox(height: 16),
-            _label('Гүйлт (км, заавал биш)'),
-            TextFormField(
-              controller: _odometerCtrl,
-              keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true),
-              decoration: AppTheme.inputDecoration(hint: '0'),
-            ),
-            const SizedBox(height: 16),
-            _label('Мотор цаг (заавал биш)'),
-            TextFormField(
-              controller: _engineHoursCtrl,
-              keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true),
-              decoration: AppTheme.inputDecoration(hint: '0'),
-            ),
-            const SizedBox(height: 16),
-            _label('Нэмэлт түлшний зөвшөөрөл'),
-            TextFormField(
-              controller: _notesCtrl,
-              decoration: AppTheme.inputDecoration(hint: 'Нэмэлт түлшний зөвшөөрөл'),
-            ),
-            const SizedBox(height: 16),
-            _label('Машины урд талын зураг *'),
-            _truckPhotoField(),
-            const SizedBox(height: 16),
-            _label('Төсөл (заавал биш)'),
-            _dropdown<String>(
-              value: _projectId,
-              hint: 'Сонгох',
-              items: _projects
-                  .map((p) {
-                    final id = _idOf(p);
-                    if (id == null) return null;
-                    return DropdownMenuItem<String>(
-                      value: id,
-                      child: Text(
-                        '${p['name'] ?? ''}',
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    );
-                  })
-                  .whereType<DropdownMenuItem<String>>()
-                  .toList(),
-              onChanged: (v) => setState(() => _projectId = v),
-            ),
-            const SizedBox(height: 24),
-            SizedBox(
-              width: double.infinity,
-              height: 48,
-              child: ElevatedButton(
-                style: AppTheme.primaryButtonStyle,
-                onPressed: _submitting ? null : _submit,
-                child: _submitting
-                    ? SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: AppTheme.onNeon,
-                        ),
-                      )
-                    : Text(
-                        'ОЛГОЛТ ҮҮСГЭХ',
-                        style: GoogleFonts.onest(
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 0.8,
-                          color: AppTheme.onNeon,
-                        ),
-                      ),
               ),
             ),
           ],
         ),
-      ),
+        LabeledField(
+          label: 'Нэмэлт түлшний зөвшөөрөл',
+          child: TextFormField(
+            controller: _notesCtrl,
+            style: appInputTextStyle,
+            decoration: appInputDecoration(hint: 'Нэмэлт түлшний зөвшөөрөл'),
+          ),
+        ),
+        LabeledField(
+          label: 'Машины урд талын зураг *',
+          child: _truckPhotoField(),
+        ),
+        LabeledField(
+          label: 'Төсөл (заавал биш)',
+          child: AppDropdown<String>(
+            value: _projectId,
+            hint: 'Сонгох',
+            items: _projects
+                .map((p) {
+                  final id = _idOf(p);
+                  if (id == null) return null;
+                  return DropdownMenuItem<String>(
+                    value: id,
+                    child: Text(
+                      '${p['name'] ?? ''}',
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  );
+                })
+                .whereType<DropdownMenuItem<String>>()
+                .toList(),
+            onChanged: (v) => setState(() => _projectId = v),
+          ),
+        ),
+      ],
     );
   }
 
@@ -503,86 +470,92 @@ class _FuelDisbursementScreenState extends State<FuelDisbursementScreen> {
   }
 
   Widget _truckPhotoField() {
-    return InkWell(
-      onTap: _submitting || _truckPhoto != null ? null : _captureTruckFront,
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        width: double.infinity,
-        height: 180,
-        decoration: BoxDecoration(
-          color: AppTheme.cardBg,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppTheme.borderColor),
+    final photo = _truckPhoto;
+    if (photo == null) {
+      return Material(
+        color: AppTheme.card,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: AppTheme.controlBorder, width: 1.5),
         ),
         clipBehavior: Clip.antiAlias,
-        child: _truckPhoto == null
-            ? Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    Icons.photo_camera_outlined,
-                    size: 36,
-                    color: AppTheme.mutedText,
+        child: InkWell(
+          onTap: _submitting ? null : _captureTruckFront,
+          child: SizedBox(
+            height: 132,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  Icons.photo_camera_outlined,
+                  size: 34,
+                  color: AppTheme.accent,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Урд талын зураг авах',
+                  style: GoogleFonts.onest(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color: AppTheme.accent,
                   ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Урд талын зураг авах',
-                    style: GoogleFonts.onest(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: AppTheme.mutedText,
-                    ),
-                  ),
-                ],
-              )
-            : Stack(
-                fit: StackFit.expand,
-                children: [
-                  Image.file(File(_truckPhoto!.path), fit: BoxFit.cover),
-                  Positioned(
-                    right: 10,
-                    bottom: 10,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        _photoActionChip(
-                          'Арилгах',
-                          onTap: _clearTruckPhoto,
-                        ),
-                        const SizedBox(width: 8),
-                        _photoActionChip(
-                          'Дахин авах',
-                          onTap: _captureTruckFront,
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-      ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(16),
+          child: SizedBox(
+            height: 180,
+            child: Image.file(File(photo.path), fit: BoxFit.cover),
+          ),
+        ),
+        const SizedBox(height: 4),
+        Row(
+          children: [
+            _photoAction(
+              'Дахин авах',
+              Icons.photo_camera_outlined,
+              AppTheme.accent,
+              _captureTruckFront,
+            ),
+            const SizedBox(width: 8),
+            _photoAction(
+              'Арилгах',
+              Icons.delete_outline_rounded,
+              AppTheme.danger,
+              _clearTruckPhoto,
+            ),
+          ],
+        ),
+      ],
     );
   }
 
-  Widget _photoActionChip(String label, {VoidCallback? onTap}) {
-    return GestureDetector(
-      onTap: _submitting ? null : onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: 10,
-          vertical: 6,
-        ),
-        decoration: BoxDecoration(
-          color: Colors.black.withValues(alpha: 0.55),
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: Text(
-          label,
-          style: GoogleFonts.onest(
-            fontSize: 12,
-            fontWeight: FontWeight.w700,
-            color: Colors.white,
-          ),
-        ),
+  Widget _photoAction(
+    String label,
+    IconData icon,
+    Color color,
+    VoidCallback onTap,
+  ) {
+    return TextButton.icon(
+      onPressed: _submitting ? null : onTap,
+      style: TextButton.styleFrom(
+        foregroundColor: color,
+        minimumSize: const Size(0, 44),
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+      ),
+      icon: Icon(icon, size: 20),
+      label: Text(
+        label,
+        style: GoogleFonts.onest(fontSize: 15, fontWeight: FontWeight.w700),
       ),
     );
   }
@@ -594,7 +567,7 @@ class _FuelDisbursementScreenState extends State<FuelDisbursementScreen> {
       initialDate: _issueDate,
       firstDate: DateTime(2020),
       lastDate: DateTime.now().add(const Duration(days: 365)),
-      helpText: 'ТҮЛШ ОЛГОСОН ОГНОО',
+      helpText: 'Түлш олгосон огноо',
     );
     if (picked == null || !mounted) return;
     setState(() {
@@ -603,64 +576,11 @@ class _FuelDisbursementScreenState extends State<FuelDisbursementScreen> {
   }
 
   Widget _dateField() {
-    return InkWell(
+    return PickerField(
+      value: DateFormat('yyyy-MM-dd').format(_issueDate),
+      hint: '',
+      icon: Icons.calendar_today_outlined,
       onTap: _submitting ? null : _pickIssueDate,
-      borderRadius: BorderRadius.circular(12),
-      child: InputDecorator(
-        decoration: AppTheme.inputDecoration(hint: ''),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                DateFormat('yyyy-MM-dd').format(_issueDate),
-                style: GoogleFonts.onest(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                  color: AppTheme.darkText,
-                ),
-              ),
-            ),
-            Icon(Icons.calendar_today_outlined, size: 20, color: AppTheme.mutedText),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _label(String text) => Padding(
-        padding: const EdgeInsets.only(bottom: 6),
-        child: Text(
-          text,
-          style: GoogleFonts.onest(
-            fontSize: 13,
-            fontWeight: FontWeight.w700,
-            color: AppTheme.darkText,
-          ),
-        ),
-      );
-
-  Widget _dropdown<T>({
-    required T? value,
-    required String hint,
-    required List<DropdownMenuItem<T>> items,
-    required ValueChanged<T?> onChanged,
-  }) {
-    T? safeValue;
-    if (value != null) {
-      for (final item in items) {
-        if (item.value == value) {
-          safeValue = value;
-          break;
-        }
-      }
-    }
-    return DropdownButtonFormField<T>(
-      value: safeValue,
-      isExpanded: true,
-      hint: Text(hint, style: GoogleFonts.onest(color: AppTheme.mutedText)),
-      decoration: AppTheme.inputDecoration(hint: ''),
-      items: items,
-      onChanged: onChanged,
     );
   }
 }
@@ -725,55 +645,50 @@ class _FuelQrScreenState extends State<FuelQrScreen> {
     return Scaffold(
       backgroundColor: AppTheme.screenBg,
       body: SafeArea(
+        bottom: false,
         child: Column(
           children: [
             const ScreenHeader(title: 'Олголт', showBack: true),
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+                padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
                 child: Column(
                   children: [
                     Text(
                       '${_issue['number'] ?? ''}',
                       style: GoogleFonts.onest(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
-                        color: AppTheme.darkText,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: AppTheme.muted,
                       ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       '${qty.toStringAsFixed(1)} литр',
                       style: GoogleFonts.onest(
-                        fontSize: 14,
-                        color: AppTheme.mutedText,
+                        fontSize: 34,
+                        height: 41 / 34,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.5,
+                        color: AppTheme.text,
+                        fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 24),
                     if (_verified)
                       _verifiedCard()
                     else if (_hasQr)
                       _qrCard()
                     else
                       _successCard(),
-                    const SizedBox(height: 20),
-                    SizedBox(
-                      width: double.infinity,
-                      height: 48,
-                      child: ElevatedButton(
-                        style: AppTheme.primaryButtonStyle,
-                        onPressed: () => Navigator.pop(context),
-                        child: Text(
-                          'ДУУСГАХ',
-                          style: GoogleFonts.onest(
-                            fontWeight: FontWeight.w800,
-                            color: AppTheme.onNeon,
-                          ),
-                        ),
-                      ),
-                    ),
                   ],
                 ),
+              ),
+            ),
+            BottomActionBar(
+              child: MainButton(
+                label: 'Дуусгах',
+                onPressed: () => Navigator.pop(context),
               ),
             ),
           ],
@@ -782,122 +697,111 @@ class _FuelQrScreenState extends State<FuelQrScreen> {
     );
   }
 
-  Widget _successCard() {
+  Widget _doneBox({required String title, String? text}) {
     return Container(
-      padding: const EdgeInsets.all(28),
-      decoration: AppTheme.cardDecoration(),
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(20, 28, 20, 24),
+      decoration: BoxDecoration(
+        color: AppTheme.tint,
+        borderRadius: BorderRadius.circular(20),
+      ),
       child: Column(
         children: [
-          Container(
-            width: 84,
-            height: 84,
-            decoration: BoxDecoration(
-              color: AppTheme.neon.withValues(alpha: 0.16),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(Icons.check_circle, color: AppTheme.neon, size: 56),
-          ),
-          const SizedBox(height: 16),
+          Icon(Icons.check_circle_rounded, color: AppTheme.accent, size: 64),
+          const SizedBox(height: 14),
           Text(
-            'Олголт амжилттай бүртгэгдлээ',
+            title,
             textAlign: TextAlign.center,
             style: GoogleFonts.onest(
-              fontSize: 16,
+              fontSize: 19,
+              height: 26 / 19,
               fontWeight: FontWeight.w800,
-              color: AppTheme.darkText,
+              color: AppTheme.text,
             ),
           ),
-          const SizedBox(height: 6),
-          Text(
-            'Савны үлдэгдлээс хасагдсан',
-            style: GoogleFonts.onest(fontSize: 13, color: AppTheme.mutedText),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _qrCard() {
-    return Container(
-      padding: const EdgeInsets.all(24),
-      decoration: AppTheme.cardDecoration(),
-      child: Column(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(16),
-            color: Colors.white,
-            child: QrImageView(
-              data: _qrData,
-              version: QrVersions.auto,
-              size: 220,
-            ),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            'Түлш хүлээн авагч жолооч энэ QR-ийг апп-аараа уншуулна',
-            textAlign: TextAlign.center,
-            style: GoogleFonts.onest(fontSize: 13, color: AppTheme.mutedText),
-          ),
-          const SizedBox(height: 12),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const SizedBox(
-                width: 16,
-                height: 16,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                'Баталгаажилт хүлээж байна…',
-                style: GoogleFonts.onest(
-                  fontSize: 12,
-                  color: AppTheme.mutedText,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _verifiedCard() {
-    final verifier = (_issue['verifier'] as Map?)?['username'];
-    return Container(
-      padding: const EdgeInsets.all(28),
-      decoration: AppTheme.cardDecoration(),
-      child: Column(
-        children: [
-          Container(
-            width: 84,
-            height: 84,
-            decoration: BoxDecoration(
-              color: AppTheme.neon.withValues(alpha: 0.16),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(Icons.check_circle, color: AppTheme.neon, size: 56),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            'Хоёр тал баталгаажууллаа',
-            style: GoogleFonts.onest(
-              fontSize: 16,
-              fontWeight: FontWeight.w800,
-              color: AppTheme.darkText,
-            ),
-          ),
-          if (verifier != null) ...[
+          if (text != null) ...[
             const SizedBox(height: 6),
             Text(
-              'Хүлээн авсан: $verifier',
-              style:
-                  GoogleFonts.onest(fontSize: 13, color: AppTheme.mutedText),
+              text,
+              textAlign: TextAlign.center,
+              style: GoogleFonts.onest(fontSize: 15, color: AppTheme.muted),
             ),
           ],
         ],
       ),
     );
   }
-}
 
+  Widget _successCard() => _doneBox(
+    title: 'Олголт амжилттай бүртгэгдлээ',
+    text: 'Савны үлдэгдлээс хасагдсан',
+  );
+
+  Widget _qrCard() {
+    return Column(
+      children: [
+        // Always black on white with a white margin, in dark mode too.
+        Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: AppTheme.line),
+          ),
+          child: QrImageView(
+            data: _qrData,
+            version: QrVersions.auto,
+            size: 240,
+            backgroundColor: Colors.white,
+            eyeStyle: const QrEyeStyle(
+              eyeShape: QrEyeShape.square,
+              color: Colors.black,
+            ),
+            dataModuleStyle: const QrDataModuleStyle(
+              dataModuleShape: QrDataModuleShape.square,
+              color: Colors.black,
+            ),
+          ),
+        ),
+        const SizedBox(height: 18),
+        Text(
+          'Түлш хүлээн авагч жолооч энэ QR-ийг апп-аараа уншуулна',
+          textAlign: TextAlign.center,
+          style: GoogleFonts.onest(
+            fontSize: 16,
+            height: 22 / 16,
+            fontWeight: FontWeight.w600,
+            color: AppTheme.text,
+          ),
+        ),
+        const SizedBox(height: 12),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            SizedBox(
+              width: 18,
+              height: 18,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: AppTheme.accent,
+              ),
+            ),
+            const SizedBox(width: 10),
+            Text(
+              'Баталгаажилт хүлээж байна…',
+              style: GoogleFonts.onest(fontSize: 14, color: AppTheme.muted),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _verifiedCard() {
+    final verifier = (_issue['verifier'] as Map?)?['username'];
+    return _doneBox(
+      title: 'Хоёр тал баталгаажууллаа',
+      text: verifier != null ? 'Хүлээн авсан: $verifier' : null,
+    );
+  }
+}

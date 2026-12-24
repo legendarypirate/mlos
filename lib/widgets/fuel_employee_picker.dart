@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../color/color.dart';
+import 'empty_state.dart';
+import 'form_fields.dart';
 
 String? fuelEmployeeIdOf(Map<String, dynamic> row) {
   final id = row['id'];
@@ -56,9 +58,9 @@ class FuelEmployeePicker extends StatelessWidget {
     final selectedId = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppTheme.cardBg,
+      backgroundColor: AppTheme.card,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       builder: (ctx) => FuelEmployeeSearchSheet(
         employees: employees,
@@ -73,27 +75,11 @@ class FuelEmployeePicker extends StatelessWidget {
   Widget build(BuildContext context) {
     final label = fuelEmployeeLabelById(employees, value);
     final empty = employees.isEmpty;
-    return InkWell(
+    return PickerField(
+      value: empty ? null : label,
+      hint: empty ? emptyText : hint,
+      icon: Icons.search,
       onTap: empty ? null : () => _open(context),
-      borderRadius: BorderRadius.circular(12),
-      child: InputDecorator(
-        decoration: AppTheme.inputDecoration(hint: ''),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                empty ? emptyText : (label ?? hint),
-                style: GoogleFonts.onest(
-                  fontSize: 14,
-                  fontWeight: label != null ? FontWeight.w700 : FontWeight.w500,
-                  color: label != null ? AppTheme.darkText : AppTheme.mutedText,
-                ),
-              ),
-            ),
-            Icon(Icons.search, size: 20, color: AppTheme.mutedText),
-          ],
-        ),
-      ),
     );
   }
 }
@@ -154,23 +140,24 @@ class _FuelEmployeeSearchSheetState extends State<FuelEmployeeSearchSheet> {
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: AppTheme.borderColor,
+                color: AppTheme.line,
                 borderRadius: BorderRadius.circular(4),
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+              padding: const EdgeInsets.fromLTRB(20, 14, 20, 8),
               child: TextField(
                 controller: _query,
                 autofocus: true,
-                decoration: AppTheme.inputDecoration(
+                style: appInputTextStyle,
+                decoration: appInputDecoration(
                   hint: widget.searchHint,
-                ).copyWith(
-                  prefixIcon: Icon(Icons.search, color: AppTheme.mutedText),
+                  prefixIcon: Icon(Icons.search, color: AppTheme.muted),
                   suffixIcon: _query.text.isEmpty
                       ? null
                       : IconButton(
-                          icon: Icon(Icons.clear, color: AppTheme.mutedText),
+                          tooltip: 'Арилгах',
+                          icon: Icon(Icons.clear, color: AppTheme.muted),
                           onPressed: () => _query.clear(),
                         ),
                 ),
@@ -178,27 +165,31 @@ class _FuelEmployeeSearchSheetState extends State<FuelEmployeeSearchSheet> {
             ),
             Expanded(
               child: _rows.isEmpty
-                  ? Center(
-                      child: Text(
-                        'Олдсонгүй',
-                        style: GoogleFonts.onest(color: AppTheme.mutedText),
-                      ),
+                  ? const EmptyState(
+                      icon: Icons.search_off_rounded,
+                      title: 'Олдсонгүй',
                     )
                   : ListView.separated(
                       itemCount: _rows.length,
                       separatorBuilder: (_, __) => Divider(
                         height: 1,
-                        color: AppTheme.borderColor,
+                        indent: 20,
+                        endIndent: 20,
+                        color: AppTheme.line,
                       ),
                       itemBuilder: (context, i) {
                         final e = _rows[i];
                         final id = fuelEmployeeIdOf(e);
                         return ListTile(
+                          minTileHeight: 56,
+                          contentPadding:
+                              const EdgeInsets.symmetric(horizontal: 20),
                           title: Text(
                             fuelEmployeeLabelOf(e),
                             style: GoogleFonts.onest(
+                              fontSize: 16,
                               fontWeight: FontWeight.w700,
-                              color: AppTheme.darkText,
+                              color: AppTheme.text,
                             ),
                           ),
                           onTap: id == null

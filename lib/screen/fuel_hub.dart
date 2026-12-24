@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../color/color.dart';
+import '../widgets/app_tab_bar.dart';
+import '../widgets/empty_state.dart';
 import '../widgets/screen_header.dart';
 import 'fuel_disbursement.dart';
 import 'fuel_intake.dart';
@@ -98,19 +99,12 @@ class _FuelHubScreenState extends State<FuelHubScreen> {
           child: Column(
             children: [
               ScreenHeader(title: 'Шатахуун', showBack: widget.showBack),
-              Expanded(
+              const Expanded(
                 child: Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Text(
-                      'Түлшний эрх олгогдоогүй байна.\nАдмин Roles → Mobile permissions-оос тохируулна уу.',
-                      textAlign: TextAlign.center,
-                      style: GoogleFonts.onest(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: AppTheme.mutedText,
-                      ),
-                    ),
+                  child: EmptyState(
+                    icon: Icons.lock_outline_rounded,
+                    title:
+                        'Түлшний эрх олгогдоогүй байна.\nАдмин Roles → Mobile permissions-оос тохируулна уу.',
                   ),
                 ),
               ),
@@ -133,27 +127,7 @@ class _FuelHubScreenState extends State<FuelHubScreen> {
           child: Column(
             children: [
               ScreenHeader(title: 'Шатахуун', showBack: widget.showBack),
-              Container(
-                color: AppTheme.cardBg,
-                child: TabBar(
-                  isScrollable: tabs.length > 3,
-                  indicatorSize: TabBarIndicatorSize.tab,
-                  labelColor: AppTheme.neon,
-                  unselectedLabelColor: AppTheme.mutedText,
-                  indicatorColor: AppTheme.neon,
-                  indicatorWeight: 2.5,
-                  labelPadding: const EdgeInsets.symmetric(horizontal: 12),
-                  labelStyle: GoogleFonts.onest(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w800,
-                  ),
-                  unselectedLabelStyle: GoogleFonts.onest(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                  ),
-                  tabs: tabs,
-                ),
-              ),
+              AppTabBar(tabs: tabs),
               Expanded(
                 child: TabBarView(
                   physics: const NeverScrollableScrollPhysics(),
