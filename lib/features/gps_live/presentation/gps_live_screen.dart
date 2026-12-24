@@ -318,6 +318,11 @@ class _GpsLiveScreenState extends State<GpsLiveScreen> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: _mapCredit(),
+                        ),
+                        const SizedBox(height: 8),
                         if (_selected != null) _selectedCard(_selected!),
                         const SizedBox(height: 8),
                         MainButton(
@@ -333,6 +338,29 @@ class _GpsLiveScreenState extends State<GpsLiveScreen> {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  /// OpenStreetMap tile credit. Sits above the bottom card and button, so it
+  /// never covers them; its own background keeps it readable on any tile.
+  Widget _mapCredit() {
+    return IgnorePointer(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+        decoration: BoxDecoration(
+          color: AppTheme.card.withValues(alpha: 0.92),
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: AppTheme.line),
+        ),
+        child: Text(
+          '© OpenStreetMap contributors',
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w500,
+            color: AppTheme.text,
+          ),
         ),
       ),
     );
