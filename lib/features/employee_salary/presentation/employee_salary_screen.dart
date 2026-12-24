@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart' hide TextDirection;
 import 'package:skyradio/color/color.dart';
-import 'package:skyradio/features/leave_request/presentation/widgets/leave_type_chip.dart';
+import 'package:skyradio/widgets/list_row.dart';
+import 'package:skyradio/widgets/main_button.dart';
 import 'package:skyradio/widgets/screen_header.dart';
+import 'package:skyradio/widgets/segmented_tabs.dart';
 
 import '../data/employee_salary_models.dart';
 import '../data/employee_salary_repository.dart';
@@ -90,40 +92,28 @@ class _EmployeeSalaryScreenState extends State<EmployeeSalaryScreen> {
     return Scaffold(
       backgroundColor: AppTheme.screenBg,
       body: SafeArea(
+        bottom: false,
         child: Column(
           children: [
             const ScreenHeader(title: 'Миний цалин', showBack: true),
             Padding(
-              padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+              padding: const EdgeInsets.fromLTRB(8, 10, 8, 0),
               child: _buildMonthBar(),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: LeaveTypeChip(
-                      value: 'advance',
-                      label: 'Урьдчилгаа',
-                      selected: _payoutMode == 'advance',
-                      onTap: () => _setPayoutMode('advance'),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: LeaveTypeChip(
-                      value: 'remaining',
-                      label: 'Сүүл цалин',
-                      selected: _payoutMode == 'remaining',
-                      onTap: () => _setPayoutMode('remaining'),
-                    ),
-                  ),
+              padding: const EdgeInsets.fromLTRB(20, 6, 20, 4),
+              child: SegmentedTabs<String>(
+                segments: const [
+                  ('advance', 'Урьдчилгаа'),
+                  ('remaining', 'Сүүл цалин'),
                 ],
+                selected: _payoutMode,
+                onChanged: _setPayoutMode,
               ),
             ),
             Expanded(
               child: RefreshIndicator(
-                color: AppTheme.neon,
+                color: AppTheme.accent,
                 onRefresh: _load,
                 child: _buildBody(),
               ),
@@ -138,25 +128,31 @@ class _EmployeeSalaryScreenState extends State<EmployeeSalaryScreen> {
     return Row(
       children: [
         IconButton(
+          tooltip: 'Өмнөх сар',
+          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
           onPressed: () => _shiftMonth(-1),
-          icon: Icon(Icons.chevron_left, color: AppTheme.darkText),
+          icon: Icon(Icons.chevron_left_rounded, size: 28, color: AppTheme.text),
         ),
         Expanded(
           child: Text(
             salaryMonthTitle(_month),
             textAlign: TextAlign.center,
             style: GoogleFonts.onest(
-              fontSize: 15,
+              fontSize: 19,
+              height: 26 / 19,
               fontWeight: FontWeight.w800,
-              color: AppTheme.darkText,
+              color: AppTheme.text,
             ),
           ),
         ),
         IconButton(
+          tooltip: 'Дараагийн сар',
+          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
           onPressed: _canGoForward ? () => _shiftMonth(1) : null,
           icon: Icon(
-            Icons.chevron_right,
-            color: _canGoForward ? AppTheme.darkText : AppTheme.mutedText,
+            Icons.chevron_right_rounded,
+            size: 28,
+            color: _canGoForward ? AppTheme.text : AppTheme.controlBorder,
           ),
         ),
       ],
@@ -168,10 +164,10 @@ class _EmployeeSalaryScreenState extends State<EmployeeSalaryScreen> {
       return ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         children: [
-          SizedBox(height: 80),
+          const SizedBox(height: 80),
           Center(
             child: CircularProgressIndicator(
-              color: AppTheme.primaryTeal,
+              color: AppTheme.accent,
               strokeWidth: 2.5,
             ),
           ),
@@ -182,164 +178,137 @@ class _EmployeeSalaryScreenState extends State<EmployeeSalaryScreen> {
     if (_error != null && _detail == null) {
       return ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-        children: [
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 16),
-            decoration: AppTheme.cardDecoration(radius: 12),
-            child: Column(
-              children: [
-                Icon(
-                  Icons.error_outline,
-                  size: 32,
-                  color: AppTheme.mutedText.withValues(alpha: 0.5),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  _error!,
-                  textAlign: TextAlign.center,
-                  style: GoogleFonts.onest(
-                    fontSize: 13,
-                    color: AppTheme.mutedText,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
+        padding: const EdgeInsets.fromLTRB(20, 40, 20, 24),
+        children: [ErrorRetry(message: _error!, onRetry: _load)],
       );
     }
 
     final detail = _detail!;
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
       children: [
+        // The net amount: the biggest number on the page.
         Container(
           width: double.infinity,
-          padding: const EdgeInsets.all(16),
-          decoration: AppTheme.cardDecoration(radius: 12),
+          padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
+          decoration: BoxDecoration(
+            color: AppTheme.tint,
+            borderRadius: BorderRadius.circular(20),
+          ),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 detail.payoutLabel,
                 style: GoogleFonts.onest(
-                  fontSize: 13,
+                  fontSize: 15,
                   fontWeight: FontWeight.w700,
-                  color: AppTheme.mutedText,
+                  color: AppTheme.muted,
                 ),
               ),
               const SizedBox(height: 4),
-              Text(
-                _mnt(detail.payoutAmount),
-                style: GoogleFonts.onest(
-                  fontSize: 26,
-                  fontWeight: FontWeight.w800,
-                  color: AppTheme.neon,
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  _mnt(detail.payoutAmount),
+                  maxLines: 1,
+                  style: GoogleFonts.onest(
+                    fontSize: 36,
+                    height: 44 / 36,
+                    fontWeight: FontWeight.w800,
+                    color: AppTheme.text,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
                 ),
               ),
               if ((detail.departmentName ?? '').isNotEmpty) ...[
-                const SizedBox(height: 6),
+                const SizedBox(height: 4),
                 Text(
                   detail.departmentName!,
                   style: GoogleFonts.onest(
-                    fontSize: 12,
-                    color: AppTheme.mutedText,
+                    fontSize: 14,
+                    color: AppTheme.muted,
                   ),
                 ),
               ],
             ],
           ),
         ),
-        const SizedBox(height: 10),
-        _card(
+        const SizedBox(height: 24),
+        _section(
           title: 'Ажилласан',
-          child: Column(
-            children: [
-              _row('Ажиллах', _days(detail.expectedDays)),
-              _row('Тооцох', _days(detail.billableDays)),
-              _row('Илүү', _days(detail.overtimeDays)),
-              _row('Тасалсан', _days(detail.absentDays)),
-            ],
-          ),
+          children: [
+            _row('Ажиллах', _days(detail.expectedDays)),
+            _row('Тооцох', _days(detail.billableDays)),
+            _row('Илүү', _days(detail.overtimeDays)),
+            _row('Тасалсан', _days(detail.absentDays)),
+          ],
         ),
-        const SizedBox(height: 10),
-        _componentCard(detail.primary, detail.isAdvance),
-        if (detail.other != null) ...[
-          const SizedBox(height: 10),
-          _componentCard(detail.other!, detail.isAdvance),
-        ],
-        if (detail.note.trim().isNotEmpty) ...[
-          const SizedBox(height: 10),
-          _card(
+        _componentSection(detail.primary, detail.isAdvance),
+        if (detail.other != null)
+          _componentSection(detail.other!, detail.isAdvance),
+        if (detail.note.trim().isNotEmpty)
+          _section(
             title: 'Тэмдэглэл',
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                detail.note,
-                style: GoogleFonts.onest(
-                  fontSize: 13,
-                  color: AppTheme.darkText,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(
+                  detail.note,
+                  style: GoogleFonts.onest(
+                    fontSize: 16,
+                    height: 23 / 16,
+                    color: AppTheme.text,
+                  ),
                 ),
               ),
-            ),
+            ],
           ),
-        ],
       ],
     );
   }
 
-  Widget _componentCard(EmployeeSalaryComponent component, bool highlightAdvance) {
-    return _card(
+  Widget _componentSection(EmployeeSalaryComponent component, bool highlightAdvance) {
+    return _section(
       title: component.typeLabel,
-      child: Column(
-        children: [
-          _row('Цалин', _mnt(component.salary)),
-          _row('Нийт олговол', _mnt(component.grossPay)),
-          if (component.absentDeduction != 0)
-            _row('Тасалсан', '-${_mnt(component.absentDeduction)}', danger: true),
-          if (!component.withoutNdsh) ...[
-            _row('НДШ', '-${_mnt(component.ndsh)}', danger: true),
-            _row('ХХОАТ', '-${_mnt(component.hhoat)}', danger: true),
-          ],
-          if (component.shop != 0) _row('Дэлгүүр', '-${_mnt(component.shop)}', danger: true),
-          if (component.deduction != 0)
-            _row('Суутгал', '-${_mnt(component.deduction)}', danger: true),
-          _row('Олгох дүн', _mnt(component.netPay), strong: true),
-          _row(
-            'Урьдчилгаа',
-            _mnt(component.advanceSalary),
-            highlight: highlightAdvance,
-          ),
-          _row(
-            'Сүүл цалин',
-            _mnt(component.remainingSalary),
-            highlight: !highlightAdvance,
-          ),
+      children: [
+        _row('Цалин', _mnt(component.salary)),
+        _row('Нийт олговол', _mnt(component.grossPay)),
+        if (component.absentDeduction != 0)
+          _row('Тасалсан', '-${_mnt(component.absentDeduction)}', danger: true),
+        if (!component.withoutNdsh) ...[
+          _row('НДШ', '-${_mnt(component.ndsh)}', danger: true),
+          _row('ХХОАТ', '-${_mnt(component.hhoat)}', danger: true),
         ],
-      ),
+        if (component.shop != 0) _row('Дэлгүүр', '-${_mnt(component.shop)}', danger: true),
+        if (component.deduction != 0)
+          _row('Суутгал', '-${_mnt(component.deduction)}', danger: true),
+        _row('Олгох дүн', _mnt(component.netPay), strong: true),
+        _row(
+          'Урьдчилгаа',
+          _mnt(component.advanceSalary),
+          highlight: highlightAdvance,
+        ),
+        _row(
+          'Сүүл цалин',
+          _mnt(component.remainingSalary),
+          highlight: !highlightAdvance,
+        ),
+      ],
     );
   }
 
-  Widget _card({required String title, required Widget child}) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
-      decoration: AppTheme.cardDecoration(radius: 12),
+  Widget _section({required String title, required List<Widget> children}) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 24),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            title,
-            style: GoogleFonts.onest(
-              fontSize: 13,
-              fontWeight: FontWeight.w800,
-              color: AppTheme.darkText,
-            ),
-          ),
-          const SizedBox(height: 8),
-          child,
+          SectionTitle(title),
+          const SizedBox(height: 4),
+          ...children,
         ],
       ),
     );
@@ -352,35 +321,40 @@ class _EmployeeSalaryScreenState extends State<EmployeeSalaryScreen> {
     bool strong = false,
     bool highlight = false,
   }) {
+    final bold = highlight || strong;
     return Container(
-      margin: const EdgeInsets.only(bottom: 4),
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-      decoration: BoxDecoration(
-        color: highlight ? AppTheme.neon.withValues(alpha: 0.12) : Colors.transparent,
-        borderRadius: BorderRadius.circular(8),
-      ),
+      constraints: const BoxConstraints(minHeight: 48),
+      padding: EdgeInsets.symmetric(horizontal: highlight ? 12 : 0, vertical: 10),
+      decoration: highlight
+          ? BoxDecoration(
+              color: AppTheme.segmentBg,
+              borderRadius: BorderRadius.circular(12),
+            )
+          : BoxDecoration(
+              border: Border(bottom: BorderSide(color: AppTheme.line)),
+            ),
       child: Row(
         children: [
           Expanded(
             child: Text(
               label,
               style: GoogleFonts.onest(
-                fontSize: 13,
-                fontWeight: highlight || strong ? FontWeight.w800 : FontWeight.w600,
-                color: AppTheme.mutedText,
+                fontSize: 16,
+                height: 22 / 16,
+                fontWeight: bold ? FontWeight.w800 : FontWeight.w500,
+                color: bold ? AppTheme.text : AppTheme.muted,
               ),
             ),
           ),
+          const SizedBox(width: 12),
           Text(
             value,
             style: GoogleFonts.onest(
-              fontSize: 13,
-              fontWeight: FontWeight.w800,
-              color: danger
-                  ? const Color(0xFFED085B)
-                  : highlight
-                      ? AppTheme.neon
-                      : AppTheme.darkText,
+              fontSize: 16,
+              height: 22 / 16,
+              fontWeight: bold ? FontWeight.w800 : FontWeight.w700,
+              color: danger ? AppTheme.danger : AppTheme.text,
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
         ],

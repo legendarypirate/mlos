@@ -7,6 +7,9 @@ import 'package:skyradio/services/api_client.dart';
 import 'package:skyradio/services/biometric_service.dart';
 import 'package:skyradio/services/mobile_session_store.dart';
 import 'package:skyradio/utils/api_error_message.dart';
+import 'package:skyradio/widgets/form_fields.dart';
+import 'package:skyradio/widgets/main_button.dart';
+import 'package:skyradio/widgets/screen_header.dart';
 import 'package:skyradio/widgets/top_alert.dart';
 
 /// First mobile login — user must set their own password before using the app.
@@ -86,6 +89,9 @@ class _MobileChangePasswordScreenState extends State<MobileChangePasswordScreen>
       context: context,
       builder:
           (ctx) => AlertDialog(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
+            ),
             title: Text(
               BiometricService.setupPromptTitle,
               style: GoogleFonts.onest(fontWeight: FontWeight.w800),
@@ -114,131 +120,106 @@ class _MobileChangePasswordScreenState extends State<MobileChangePasswordScreen>
 
   @override
   Widget build(BuildContext context) {
-    final dark = AppTheme.isDark;
-
     return PopScope(
       canPop: false,
       child: Scaffold(
         backgroundColor: AppTheme.screenBg,
-        appBar: AppBar(
-          automaticallyImplyLeading: false,
-          backgroundColor: AppTheme.screenBg,
-          elevation: 0,
-          title: Text(
-            'Нууц үг солих',
-            style: GoogleFonts.onest(
-              fontWeight: FontWeight.w800,
-              color: dark ? Colors.white : AppTheme.darkText,
-            ),
-          ),
-        ),
         body: SafeArea(
-          child: Form(
-            key: _formKey,
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: AppTheme.neon.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: AppTheme.neon.withValues(alpha: 0.35)),
+          bottom: false,
+          child: Column(
+            children: [
+              const ScreenHeader(
+                title: 'Нууц үг солих',
+                showBack: false,
+                showBell: false,
+              ),
+              Expanded(
+                child: FormPageBody(
+                  formKey: _formKey,
+                  button: MainButton(
+                    label: 'Хадгалах',
+                    loading: _submitting,
+                    onPressed: _submitting ? null : _submit,
                   ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Icon(Icons.lock_reset, color: AppTheme.neon, size: 28),
-                      const SizedBox(width: 12),
-                      Expanded(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: AppTheme.tint,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Icon(Icons.lock_reset, color: AppTheme.accent, size: 28),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              'Админаас өгсөн түр нууц үгээ оруулаад шинэ нууц үгээ '
+                              'тохируулна уу. Энэ алхмыг зөвхөн анхны апп нэвтрэлтээр '
+                              'хийнэ.',
+                              style: GoogleFonts.onest(
+                                fontSize: 15,
+                                height: 22 / 15,
+                                color: AppTheme.text,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    _buildField(
+                      label: 'Одоогийн нууц үг',
+                      controller: _currentController,
+                      visible: _currentVisible,
+                      onToggle: () => setState(() => _currentVisible = !_currentVisible),
+                      validator: (v) {
+                        if (v == null || v.isEmpty) return 'Одоогийн нууц үг оруулна уу';
+                        return null;
+                      },
+                    ),
+                    _buildField(
+                      label: 'Шинэ нууц үг',
+                      controller: _newController,
+                      visible: _newVisible,
+                      onToggle: () => setState(() => _newVisible = !_newVisible),
+                      validator: (v) {
+                        if (v == null || v.isEmpty) return 'Шинэ нууц үг оруулна уу';
+                        if (v.length < 8) return 'Дор хаяж 8 тэмдэгт байх ёстой';
+                        return null;
+                      },
+                    ),
+                    _buildField(
+                      label: 'Шинэ нууц үг баталгаажуулах',
+                      controller: _confirmController,
+                      visible: _confirmVisible,
+                      onToggle: () => setState(() => _confirmVisible = !_confirmVisible),
+                      validator: (v) {
+                        if (v == null || v.isEmpty) return 'Нууц үгээ давтан оруулна уу';
+                        if (v != _newController.text) return 'Нууц үг таарахгүй байна';
+                        return null;
+                      },
+                    ),
+                    Center(
+                      child: TextButton(
+                        onPressed: _submitting ? null : () => ApiClient.logout(),
+                        style: TextButton.styleFrom(
+                          minimumSize: const Size(120, 48),
+                          foregroundColor: AppTheme.muted,
+                        ),
                         child: Text(
-                          'Админаас өгсөн түр нууц үгээ оруулаад шинэ нууц үгээ '
-                          'тохируулна уу. Энэ алхмыг зөвхөн анхны апп нэвтрэлтээр '
-                          'хийнэ.',
+                          'Гарах',
                           style: GoogleFonts.onest(
-                            fontSize: 14,
-                            height: 1.45,
-                            color: dark ? Colors.white70 : AppTheme.mutedText,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                       ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 24),
-                _buildField(
-                  label: 'ОДООГИЙН НУУЦ ҮГ',
-                  controller: _currentController,
-                  visible: _currentVisible,
-                  onToggle: () => setState(() => _currentVisible = !_currentVisible),
-                  validator: (v) {
-                    if (v == null || v.isEmpty) return 'Одоогийн нууц үг оруулна уу';
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 16),
-                _buildField(
-                  label: 'ШИНЭ НУУЦ ҮГ',
-                  controller: _newController,
-                  visible: _newVisible,
-                  onToggle: () => setState(() => _newVisible = !_newVisible),
-                  validator: (v) {
-                    if (v == null || v.isEmpty) return 'Шинэ нууц үг оруулна уу';
-                    if (v.length < 8) return 'Дор хаяж 8 тэмдэгт байх ёстой';
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 16),
-                _buildField(
-                  label: 'ШИНЭ НУУЦ ҮГ БАТАЛГААЖУУЛАХ',
-                  controller: _confirmController,
-                  visible: _confirmVisible,
-                  onToggle: () => setState(() => _confirmVisible = !_confirmVisible),
-                  validator: (v) {
-                    if (v == null || v.isEmpty) return 'Нууц үгээ давтан оруулна уу';
-                    if (v != _newController.text) return 'Нууц үг таарахгүй байна';
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 28),
-                SizedBox(
-                  height: 48,
-                  child: FilledButton(
-                    onPressed: _submitting ? null : _submit,
-                    style: AppTheme.primaryButtonStyle,
-                    child:
-                        _submitting
-                            ? SizedBox(
-                              width: 22,
-                              height: 22,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: AppTheme.onNeon,
-                              ),
-                            )
-                            : Text(
-                              'Хадгалах',
-                              style: GoogleFonts.onest(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w700,
-                                color: AppTheme.onNeon,
-                              ),
-                            ),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                TextButton(
-                  onPressed: _submitting ? null : () => ApiClient.logout(),
-                  child: Text(
-                    'Гарах',
-                    style: GoogleFonts.onest(
-                      fontWeight: FontWeight.w600,
-                      color: AppTheme.mutedText,
                     ),
-                  ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
@@ -252,38 +233,28 @@ class _MobileChangePasswordScreenState extends State<MobileChangePasswordScreen>
     required VoidCallback onToggle,
     required String? Function(String?) validator,
   }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: GoogleFonts.onest(
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
-            letterSpacing: 1.1,
-            color: AppTheme.mutedText,
-          ),
-        ),
-        const SizedBox(height: 8),
-        TextFormField(
-          controller: controller,
-          obscureText: !visible,
-          validator: validator,
-          style: GoogleFonts.onest(fontSize: 15, color: AppTheme.darkText),
-          decoration: AppTheme.inputDecoration(
-            hint: '••••••••',
-            prefixIcon: const Icon(Icons.lock_outline, color: Color(0xFF9E9E9E), size: 20),
-            suffixIcon: IconButton(
-              icon: Icon(
-                visible ? Icons.visibility_outlined : Icons.visibility_off_outlined,
-                color: const Color(0xFF9E9E9E),
-                size: 20,
-              ),
-              onPressed: onToggle,
+    return LabeledField(
+      label: label,
+      child: TextFormField(
+        controller: controller,
+        obscureText: !visible,
+        validator: validator,
+        style: appInputTextStyle,
+        decoration: appInputDecoration(
+          hint: '••••••••',
+          prefixIcon: Icon(Icons.lock_outline, color: AppTheme.muted, size: 22),
+          suffixIcon: IconButton(
+            tooltip: visible ? 'Нуух' : 'Харуулах',
+            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+            icon: Icon(
+              visible ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+              color: AppTheme.muted,
+              size: 22,
             ),
+            onPressed: onToggle,
           ),
         ),
-      ],
+      ),
     );
   }
 }

@@ -4,7 +4,13 @@ import 'package:intl/intl.dart' hide TextDirection;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:skyradio/color/color.dart';
 import 'package:skyradio/widgets/custom_date_time_picker.dart';
+import 'package:skyradio/widgets/confirm_dialog.dart';
+import 'package:skyradio/widgets/empty_state.dart';
+import 'package:skyradio/widgets/form_fields.dart';
+import 'package:skyradio/widgets/list_row.dart';
+import 'package:skyradio/widgets/main_button.dart';
 import 'package:skyradio/widgets/screen_header.dart';
+import 'package:skyradio/widgets/status_text.dart';
 
 import '../data/personal_notes_models.dart';
 import '../data/personal_notes_repository.dart';
@@ -74,7 +80,7 @@ class _PersonalNotesScreenState extends State<PersonalNotesScreen> {
   Future<void> _pickDeadline() async {
     final picked = await showCustomDateTimePicker(
       context: context,
-      title: 'ХУГАЦАА',
+      title: 'Хугацаа',
       initial: _deadline ?? DateTime.now().add(const Duration(hours: 1)),
       minDate: DateTime.now().subtract(const Duration(minutes: 5)),
       maxDate: DateTime.now().add(const Duration(days: 365 * 2)),
@@ -85,12 +91,7 @@ class _PersonalNotesScreenState extends State<PersonalNotesScreen> {
 
   Future<void> _submit() async {
     if (!_authed) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Хэрэглэгчийн мэдээлэл олдсонгүй'),
-          backgroundColor: Colors.red,
-        ),
-      );
+      showAppSnack(context, 'Хэрэглэгчийн мэдээлэл олдсонгүй', error: true);
       return;
     }
     if (!_formKey.currentState!.validate()) return;
@@ -106,12 +107,7 @@ class _PersonalNotesScreenState extends State<PersonalNotesScreen> {
     if (!mounted) return;
     setState(() => _loading = false);
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(result.message),
-        backgroundColor: result.ok ? AppTheme.snackSuccess : Colors.red,
-      ),
-    );
+    showAppSnack(context, result.message, ok: result.ok, error: !result.ok);
     if (!result.ok) return;
 
     _titleController.clear();
@@ -121,26 +117,17 @@ class _PersonalNotesScreenState extends State<PersonalNotesScreen> {
   }
 
   Future<void> _delete(PersonalNoteItem note) async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Устгах уу?'),
-        content: Text(note.title),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Болих')),
-          TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Устгах')),
-        ],
-      ),
+    final ok = await confirmDanger(
+      context,
+      title: 'Устгах уу?',
+      text: note.title,
+      confirm: 'Устгах',
+      cancel: 'Болих',
     );
-    if (ok != true) return;
+    if (!ok || !mounted) return;
     final result = await _repo.delete(note.id);
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(result.message),
-        backgroundColor: result.ok ? AppTheme.snackSuccess : Colors.red,
-      ),
-    );
+    showAppSnack(context, result.message, ok: result.ok, error: !result.ok);
     if (result.ok) await _loadNotes();
   }
 
@@ -149,49 +136,36 @@ class _PersonalNotesScreenState extends State<PersonalNotesScreen> {
     return Scaffold(
       backgroundColor: AppTheme.screenBg,
       body: SafeArea(
+        bottom: false,
         child: Column(
           children: [
             const ScreenHeader(title: 'Тэмдэглэл', showBack: true),
             Expanded(
               child: RefreshIndicator(
                 onRefresh: _loadNotes,
-                color: AppTheme.neon,
+                color: AppTheme.accent,
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
                   children: [
-                    _buildFormCard(),
-                    const SizedBox(height: 16),
-                    Text(
-                      'Миний тэмдэглэл',
-                      style: GoogleFonts.onest(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                        color: AppTheme.darkText,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
+                    _buildForm(),
+                    const SizedBox(height: 28),
+                    const SectionTitle('Миний тэмдэглэл'),
+                    const SizedBox(height: 4),
                     if (_listLoading)
                       Padding(
-                        padding: EdgeInsets.all(24),
-                        child: Center(child: CircularProgressIndicator(color: AppTheme.neon)),
+                        padding: const EdgeInsets.all(24),
+                        child: Center(
+                          child: CircularProgressIndicator(color: AppTheme.accent),
+                        ),
                       )
                     else if (_notes.isEmpty)
-                      Container(
-                        padding: const EdgeInsets.all(24),
-                        decoration: AppTheme.cardDecoration(radius: 14),
-                        child: Column(
-                          children: [
-                            Icon(Icons.sticky_note_2_outlined, size: 40, color: AppTheme.mutedText),
-                            const SizedBox(height: 8),
-                            Text(
-                              'Тэмдэглэл байхгүй байна',
-                              style: GoogleFonts.onest(color: AppTheme.mutedText),
-                            ),
-                          ],
-                        ),
+                      const EmptyState(
+                        icon: Icons.sticky_note_2_outlined,
+                        title: 'Тэмдэглэл байхгүй байна',
                       )
                     else
-                      ..._notes.map(_buildNoteCard),
+                      ..._notes.map(_buildNoteRow),
                   ],
                 ),
               ),
@@ -199,118 +173,93 @@ class _PersonalNotesScreenState extends State<PersonalNotesScreen> {
           ],
         ),
       ),
-    );
-  }
-
-  Widget _buildFormCard() {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: AppTheme.cardDecoration(radius: 14),
-      child: Form(
-        key: _formKey,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Шинэ тэмдэглэл', style: AppTheme.cardTitle),
-            const SizedBox(height: 4),
-            Text(
-              'Хугацаа сонговол тухайн цагт мэдэгдэл ирнэ',
-              style: GoogleFonts.onest(fontSize: 12, color: AppTheme.mutedText),
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
-              controller: _titleController,
-              decoration: AppTheme.inputDecoration(hint: 'Гарчиг'),
-              validator: (v) =>
-                  (v == null || v.trim().isEmpty) ? 'Гарчиг оруулна уу' : null,
-            ),
-            const SizedBox(height: 10),
-            TextFormField(
-              controller: _bodyController,
-              maxLines: 3,
-              decoration: AppTheme.inputDecoration(hint: 'Дэлгэрэнгүй (сонголттой)'),
-            ),
-            const SizedBox(height: 10),
-            InkWell(
-              onTap: _pickDeadline,
-              borderRadius: BorderRadius.circular(10),
-              child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
-                decoration: BoxDecoration(
-                  border: Border.all(color: AppTheme.borderColor),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Row(
-                  children: [
-                    Icon(Icons.alarm_outlined, size: 18, color: AppTheme.primaryTeal),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        _deadline == null
-                            ? 'Хугацаа (сонголттой)'
-                            : _displayFmt.format(_deadline!),
-                        style: GoogleFonts.onest(
-                          fontSize: 14,
-                          color: _deadline == null ? AppTheme.mutedText : AppTheme.darkText,
-                        ),
-                      ),
-                    ),
-                    if (_deadline != null)
-                      IconButton(
-                        visualDensity: VisualDensity.compact,
-                        onPressed: () => setState(() => _deadline = null),
-                        icon: const Icon(Icons.close, size: 18),
-                      ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 14),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton(
-                style: AppTheme.primaryButtonStyle,
-                onPressed: _loading ? null : _submit,
-                child: _loading
-                    ? SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: AppTheme.onNeon),
-                      )
-                    : const Text('Хадгалах'),
-              ),
-            ),
-          ],
+      bottomNavigationBar: BottomActionBar(
+        child: MainButton(
+          label: 'Хадгалах',
+          loading: _loading,
+          onPressed: _loading ? null : _submit,
         ),
       ),
     );
   }
 
-  Widget _buildNoteCard(PersonalNoteItem note) {
+  Widget _buildForm() {
+    // A Column inside the ListView: the fields stay alive (and keep their
+    // text) while the list below scrolls.
+    return Form(
+      key: _formKey,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const SectionTitle('Шинэ тэмдэглэл'),
+          const SizedBox(height: 4),
+          Text(
+            'Хугацаа сонговол тухайн цагт мэдэгдэл ирнэ',
+            style: GoogleFonts.onest(fontSize: 14, height: 19 / 14, color: AppTheme.muted),
+          ),
+          const SizedBox(height: 16),
+          TextFormField(
+            controller: _titleController,
+            style: appInputTextStyle,
+            decoration: appInputDecoration(hint: 'Гарчиг'),
+            validator: (v) =>
+                (v == null || v.trim().isEmpty) ? 'Гарчиг оруулна уу' : null,
+          ),
+          const SizedBox(height: 12),
+          TextFormField(
+            controller: _bodyController,
+            maxLines: 3,
+            style: appInputTextStyle,
+            decoration: appInputDecoration(hint: 'Дэлгэрэнгүй (сонголттой)'),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: PickerField(
+                  value: _deadline == null ? null : _displayFmt.format(_deadline!),
+                  hint: 'Хугацаа (сонголттой)',
+                  icon: Icons.alarm_outlined,
+                  onTap: _pickDeadline,
+                ),
+              ),
+              if (_deadline != null) ...[
+                const SizedBox(width: 4),
+                IconButton(
+                  tooltip: 'Арилгах',
+                  constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                  onPressed: () => setState(() => _deadline = null),
+                  icon: Icon(Icons.close_rounded, color: AppTheme.text),
+                ),
+              ],
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildNoteRow(PersonalNoteItem note) {
     final deadline = note.deadlineDate;
     final past = note.isPastDeadline;
     return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(14),
-      decoration: AppTheme.cardDecoration(radius: 14),
+      constraints: const BoxConstraints(minHeight: 64),
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: AppTheme.line)),
+      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: AppTheme.lightTeal,
-              borderRadius: BorderRadius.circular(10),
-            ),
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
             child: Icon(
               note.hasDeadline ? Icons.alarm_outlined : Icons.sticky_note_2_outlined,
-              color: AppTheme.primaryTeal,
-              size: 18,
+              color: AppTheme.accent,
+              size: 22,
             ),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -318,37 +267,40 @@ class _PersonalNotesScreenState extends State<PersonalNotesScreen> {
                 Text(
                   note.title,
                   style: GoogleFonts.onest(
-                    fontSize: 15,
+                    fontSize: 16,
+                    height: 22 / 16,
                     fontWeight: FontWeight.w700,
-                    color: AppTheme.darkText,
+                    color: AppTheme.text,
                   ),
                 ),
                 if (note.body != null && note.body!.trim().isNotEmpty) ...[
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 2),
                   Text(
                     note.body!,
-                    style: GoogleFonts.onest(fontSize: 13, color: AppTheme.mutedText),
+                    style: GoogleFonts.onest(
+                      fontSize: 14,
+                      height: 20 / 14,
+                      color: AppTheme.muted,
+                    ),
                   ),
                 ],
                 if (deadline != null) ...[
-                  const SizedBox(height: 6),
-                  Text(
+                  const SizedBox(height: 4),
+                  StatusText(
                     past
                         ? 'Хугацаа өнгөрсөн · ${_displayFmt.format(deadline.toLocal())}'
                         : 'Хугацаа · ${_displayFmt.format(deadline.toLocal())}',
-                    style: GoogleFonts.onest(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: past ? Colors.orange.shade700 : AppTheme.primaryTeal,
-                    ),
+                    tone: past ? StatusTone.warning : StatusTone.muted,
                   ),
                 ],
               ],
             ),
           ),
           IconButton(
+            tooltip: 'Устгах',
+            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
             onPressed: () => _delete(note),
-            icon: Icon(Icons.delete_outline, color: AppTheme.mutedText, size: 20),
+            icon: Icon(Icons.delete_outline, color: AppTheme.muted, size: 22),
           ),
         ],
       ),

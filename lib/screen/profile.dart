@@ -16,9 +16,14 @@ import '../services/mobile_session_store.dart';
 import '../utils/bank_account_validator.dart';
 import '../widgets/mongolian_register_field.dart';
 import '../theme/theme_provider.dart';
+import '../widgets/confirm_dialog.dart';
+import '../widgets/form_fields.dart';
+import '../widgets/hero_header.dart';
+import '../widgets/list_row.dart';
+import '../widgets/main_button.dart';
 import '../widgets/notification_bell_button.dart';
 import '../widgets/payroll_bank_badge.dart';
-import '../widgets/theme_mode_switch.dart';
+import '../widgets/screen_header.dart';
 
 const _familyRelationOptions = ['spouse', 'child', 'parent', 'sibling', 'other'];
 const _emergencyRelationOptions = [
@@ -114,9 +119,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       _applyProfile(data);
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Алдаа: $e'), backgroundColor: Colors.red),
-      );
+      showAppSnack(context, 'Алдаа: $e', error: true);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -205,18 +208,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
       _applyProfile(unwrapApiPayload(decoded));
       if (!mounted) return;
       setState(() => _editing = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Хадгалагдлаа'),
-          backgroundColor: AppTheme.snackSuccess,
-        ),
-      );
+      showAppSnack(context, 'Хадгалагдлаа', ok: true);
       Navigator.pop(context, true);
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Алдаа: $e'), backgroundColor: Colors.red),
-      );
+      showAppSnack(context, 'Алдаа: $e', error: true);
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -294,17 +290,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
         throw Exception('Хариу буруу байна');
       _applyProfile(unwrapApiPayload(decoded));
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Профайл зураг шинэчлэгдлээ'),
-          backgroundColor: AppTheme.snackSuccess,
-        ),
-      );
+      showAppSnack(context, 'Профайл зураг шинэчлэгдлээ', ok: true);
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Алдаа: $e'), backgroundColor: Colors.red),
-      );
+      showAppSnack(context, 'Алдаа: $e', error: true);
     } finally {
       if (mounted) setState(() => _uploadingPhoto = false);
     }
@@ -424,7 +413,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppTheme.cardBg,
+      backgroundColor: AppTheme.card,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
       builder:
           (ctx) => _sheetWrapper(
             title: isEdit ? 'Боловсрол засах' : 'Боловсрол нэмэх',
@@ -505,7 +497,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppTheme.cardBg,
+      backgroundColor: AppTheme.card,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
       builder:
           (ctx) => StatefulBuilder(
             builder:
@@ -587,7 +582,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppTheme.cardBg,
+      backgroundColor: AppTheme.card,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
       builder:
           (ctx) => StatefulBuilder(
             builder:
@@ -607,11 +605,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         const SizedBox(height: 12),
                         _sheetInput('Ажил', work),
                         const SizedBox(height: 12),
-                        DropdownButtonFormField<String>(
+                        LabeledField(
+                          label: 'Хамаарал',
+                          child: DropdownButtonFormField<String>(
                           value: relationType,
-                          decoration: AppTheme.inputDecoration(
-                            hint: 'Хамаарал',
-                          ),
+                          style: appInputTextStyle,
+                          dropdownColor: AppTheme.card,
+                          borderRadius: BorderRadius.circular(14),
+                          decoration: appInputDecoration(),
                           items:
                               _familyRelationOptions
                                   .map(
@@ -628,6 +629,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                   birthDate = null;
                                 }
                               }),
+                        ),
                         ),
                         if (relationType == 'child') ...[
                           const SizedBox(height: 12),
@@ -701,7 +703,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppTheme.cardBg,
+      backgroundColor: AppTheme.card,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
       builder:
           (ctx) => StatefulBuilder(
             builder:
@@ -723,11 +728,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         const SizedBox(height: 12),
                         _sheetInput('Хаяг', address, maxLines: 2),
                         const SizedBox(height: 12),
-                        DropdownButtonFormField<String>(
+                        LabeledField(
+                          label: 'Хамаарал',
+                          child: DropdownButtonFormField<String>(
                           value: relationType,
-                          decoration: AppTheme.inputDecoration(
-                            hint: 'Хамаарал',
-                          ),
+                          style: appInputTextStyle,
+                          dropdownColor: AppTheme.card,
+                          borderRadius: BorderRadius.circular(14),
+                          decoration: appInputDecoration(),
                           items:
                               _emergencyRelationOptions
                                   .map(
@@ -742,6 +750,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 () =>
                                     relationType = v ?? _emergencyRelationOptions.first,
                               ),
+                        ),
                         ),
                         const SizedBox(height: 16),
                         _sheetSubmit(() async {
@@ -788,240 +797,205 @@ class _ProfileScreenState extends State<ProfileScreen> {
         return Scaffold(
           backgroundColor: AppTheme.screenBg,
           body: SafeArea(
-            child:
-                _loading
-                    ? Center(
-                      child: CircularProgressIndicator(color: AppTheme.neon),
-                    )
-                    : SingleChildScrollView(
-                      padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
-                      child: Form(
-                        key: _formKey,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            _buildProfileTopBar(),
-                            Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 2),
-                              child: _buildProfileHeader(position),
-                            ),
-                            const SizedBox(height: 24),
-                            _buildCompletionCard(percent),
-                            const SizedBox(height: 16),
-                            _buildInfoCard(),
-                            const SizedBox(height: 16),
-                            _buildSectionCard(
-                              title: 'Боловсрол',
-                              icon: Icons.school_outlined,
-                              action: () => _showSchoolSheet(),
-                              child:
-                                  _schools.isEmpty
-                                      ? _emptyText('Боловсролын мэдээлэл алга')
-                                      : Column(
-                                        children:
-                                            _schools
-                                                .map(
-                                                  (item) => _listTile(
-                                                    title:
-                                                        item['name']?.toString() ??
-                                                        '—',
-                                                    subtitle:
-                                                        '${item['profession'] ?? ''} ${item['degree'] ?? ''}'
-                                                            .trim(),
-                                                    trailing: _schoolYearsLabel(
-                                                      item['years'] as Map?,
-                                                    ),
-                                                    onEdit:
-                                                        () => _showSchoolSheet(
-                                                          existing:
-                                                              Map<String, dynamic>.from(
-                                                                item as Map,
-                                                              ),
-                                                        ),
-                                                  ),
-                                                )
-                                                .toList(),
-                                      ),
-                            ),
-                            const SizedBox(height: 16),
-                            _buildSectionCard(
-                              title: 'Гавъяа шагнал',
-                              icon: Icons.workspace_premium_outlined,
-                              action: () => _showAwardSheet(),
-                              child:
-                                  _awards.isEmpty
-                                      ? _emptyText('Шагналын мэдээлэл алга')
-                                      : Column(
-                                        children:
-                                            _awards
-                                                .map(
-                                                  (item) => _listTile(
-                                                    title:
-                                                        item['type']?.toString() ??
-                                                        '—',
-                                                    subtitle:
-                                                        item['notes']?.toString() ??
-                                                        '',
-                                                    trailing: _formatDate(
-                                                      item['awardedAt'],
-                                                    ),
-                                                    onEdit:
-                                                        () => _showAwardSheet(
-                                                          existing:
-                                                              Map<String, dynamic>.from(
-                                                                item as Map,
-                                                              ),
-                                                        ),
-                                                  ),
-                                                )
-                                                .toList(),
-                                      ),
-                            ),
-                            const SizedBox(height: 16),
-                            _buildSectionCard(
-                              title: 'Гэр бүлийн байдал',
-                              icon: Icons.family_restroom_outlined,
-                              action: () => _showFamilySheet(),
-                              child:
-                                  _families.isEmpty
-                                      ? _emptyText('Гэр бүлийн мэдээлэл алга')
-                                      : Column(
-                                        children:
-                                            _families
-                                                .map(
-                                                  (item) => _listTile(
-                                                    title:
-                                                        item['fullName']
-                                                            ?.toString() ??
-                                                        '—',
-                                                    subtitle: _familySubtitle(item),
-                                                    trailing:
-                                                        item['work']?.toString() ??
-                                                        '',
-                                                    onEdit:
-                                                        () => _showFamilySheet(
-                                                          existing:
-                                                              Map<String, dynamic>.from(
-                                                                item as Map,
-                                                              ),
-                                                        ),
-                                                  ),
-                                                )
-                                                .toList(),
-                                      ),
-                            ),
-                            const SizedBox(height: 16),
-                            _buildSectionCard(
-                              title: 'Яаралтай үед холбоо барих',
-                              icon: Icons.contact_phone_outlined,
-                              action: () => _showEmergencySheet(),
-                              child:
-                                  _emergencyContacts.isEmpty
-                                      ? _emptyText('Яаралтай холбоо алга')
-                                      : Column(
-                                        children:
-                                            _emergencyContacts
-                                                .map(
-                                                  (item) => _listTile(
-                                                    title:
-                                                        item['fullName']
-                                                            ?.toString() ??
-                                                        '—',
-                                                    subtitle:
-                                                        '${_familyRelation(item['relationType'])} · ${item['phone'] ?? '—'}',
-                                                    trailing:
-                                                        item['address']
-                                                            ?.toString() ??
-                                                        '',
-                                                    onEdit:
-                                                        () => _showEmergencySheet(
-                                                          existing:
-                                                              Map<String, dynamic>.from(
-                                                                item as Map,
-                                                              ),
-                                                        ),
-                                                  ),
-                                                )
-                                                .toList(),
-                                      ),
-                            ),
-                            if (_editing) ...[
-                              const SizedBox(height: 20),
-                              SizedBox(
-                                height: 44,
-                                width: double.infinity,
-                                child: ElevatedButton(
-                                  onPressed: _saving ? null : _saveProfile,
-                                  style: AppTheme.primaryButtonStyle,
-                                  child:
-                                      _saving
-                                          ? const SizedBox(
-                                            width: 22,
-                                            height: 22,
-                                            child: CircularProgressIndicator(
-                                              strokeWidth: 2,
-                                              color: AppTheme.darkBg,
-                                            ),
-                                          )
-                                          : Text(
-                                            'ХАДГАЛАХ',
-                                            style: GoogleFonts.onest(
-                                              fontWeight: FontWeight.w700,
-                                              letterSpacing: 1.5,
-                                              color: AppTheme.darkBg,
-                                            ),
-                                          ),
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
+            bottom: false,
+            child: Column(
+              children: [
+                ScreenHeader(
+                  title: 'Хувийн мэдээлэл',
+                  showBack: true,
+                  onBack: () => Navigator.pop(context, false),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      HeroCircleButton(
+                        icon: themeProvider.icon,
+                        tooltip: themeProvider.label,
+                        onPressed: themeProvider.cycle,
                       ),
-                    ),
+                      const SizedBox(width: 10),
+                      const NotificationBellButton(onHero: true),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child:
+                      _loading
+                          ? Center(
+                            child: CircularProgressIndicator(
+                              color: AppTheme.accent,
+                            ),
+                          )
+                          // One scroll view with a Column: every field stays
+                          // alive (and keeps its text and validation) while
+                          // the page scrolls.
+                          : SingleChildScrollView(
+                            keyboardDismissBehavior:
+                                ScrollViewKeyboardDismissBehavior.onDrag,
+                            padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
+                            child: Form(
+                              key: _formKey,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  _buildProfileHeader(position),
+                                  const SizedBox(height: 20),
+                                  _buildCompletionCard(percent),
+                                  const SizedBox(height: 28),
+                                  _buildInfoCard(),
+                                  const SizedBox(height: 28),
+                                  _buildSectionCard(
+                                    title: 'Боловсрол',
+                                    icon: Icons.school_outlined,
+                                    action: () => _showSchoolSheet(),
+                                    child:
+                                        _schools.isEmpty
+                                            ? _emptyText('Боловсролын мэдээлэл алга')
+                                            : Column(
+                                              children:
+                                                  _schools
+                                                      .map(
+                                                        (item) => _listTile(
+                                                          title:
+                                                              item['name']?.toString() ??
+                                                              '—',
+                                                          subtitle:
+                                                              '${item['profession'] ?? ''} ${item['degree'] ?? ''}'
+                                                                  .trim(),
+                                                          trailing: _schoolYearsLabel(
+                                                            item['years'] as Map?,
+                                                          ),
+                                                          onEdit:
+                                                              () => _showSchoolSheet(
+                                                                existing:
+                                                                    Map<String, dynamic>.from(
+                                                                      item as Map,
+                                                                    ),
+                                                              ),
+                                                        ),
+                                                      )
+                                                      .toList(),
+                                            ),
+                                  ),
+                                  _buildSectionCard(
+                                    title: 'Гавъяа шагнал',
+                                    icon: Icons.workspace_premium_outlined,
+                                    action: () => _showAwardSheet(),
+                                    child:
+                                        _awards.isEmpty
+                                            ? _emptyText('Шагналын мэдээлэл алга')
+                                            : Column(
+                                              children:
+                                                  _awards
+                                                      .map(
+                                                        (item) => _listTile(
+                                                          title:
+                                                              item['type']?.toString() ??
+                                                              '—',
+                                                          subtitle:
+                                                              item['notes']?.toString() ??
+                                                              '',
+                                                          trailing: _formatDate(
+                                                            item['awardedAt'],
+                                                          ),
+                                                          onEdit:
+                                                              () => _showAwardSheet(
+                                                                existing:
+                                                                    Map<String, dynamic>.from(
+                                                                      item as Map,
+                                                                    ),
+                                                              ),
+                                                        ),
+                                                      )
+                                                      .toList(),
+                                            ),
+                                  ),
+                                  _buildSectionCard(
+                                    title: 'Гэр бүлийн байдал',
+                                    icon: Icons.family_restroom_outlined,
+                                    action: () => _showFamilySheet(),
+                                    child:
+                                        _families.isEmpty
+                                            ? _emptyText('Гэр бүлийн мэдээлэл алга')
+                                            : Column(
+                                              children:
+                                                  _families
+                                                      .map(
+                                                        (item) => _listTile(
+                                                          title:
+                                                              item['fullName']
+                                                                  ?.toString() ??
+                                                              '—',
+                                                          subtitle: _familySubtitle(item),
+                                                          trailing:
+                                                              item['work']?.toString() ??
+                                                              '',
+                                                          onEdit:
+                                                              () => _showFamilySheet(
+                                                                existing:
+                                                                    Map<String, dynamic>.from(
+                                                                      item as Map,
+                                                                    ),
+                                                              ),
+                                                        ),
+                                                      )
+                                                      .toList(),
+                                            ),
+                                  ),
+                                  _buildSectionCard(
+                                    title: 'Яаралтай үед холбоо барих',
+                                    icon: Icons.contact_phone_outlined,
+                                    action: () => _showEmergencySheet(),
+                                    child:
+                                        _emergencyContacts.isEmpty
+                                            ? _emptyText('Яаралтай холбоо алга')
+                                            : Column(
+                                              children:
+                                                  _emergencyContacts
+                                                      .map(
+                                                        (item) => _listTile(
+                                                          title:
+                                                              item['fullName']
+                                                                  ?.toString() ??
+                                                              '—',
+                                                          subtitle:
+                                                              '${_familyRelation(item['relationType'])} · ${item['phone'] ?? '—'}',
+                                                          trailing:
+                                                              item['address']
+                                                                  ?.toString() ??
+                                                              '',
+                                                          onEdit:
+                                                              () => _showEmergencySheet(
+                                                                existing:
+                                                                    Map<String, dynamic>.from(
+                                                                      item as Map,
+                                                                    ),
+                                                              ),
+                                                        ),
+                                                      )
+                                                      .toList(),
+                                            ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                ),
+              ],
+            ),
           ),
+          // Editing: the one main button, fixed at the bottom.
+          bottomNavigationBar:
+              _editing && !_loading
+                  ? BottomActionBar(
+                    child: MainButton(
+                      label: 'Хадгалах',
+                      loading: _saving,
+                      onPressed: _saving ? null : _saveProfile,
+                    ),
+                  )
+                  : null,
         );
       },
-    );
-  }
-
-  Widget _buildProfileTopBar() {
-    return Padding(
-      padding: const EdgeInsets.only(top: 8, bottom: 24),
-      child: Row(
-        children: [
-          DecoratedBox(
-            decoration: BoxDecoration(
-              color: AppTheme.cardBg,
-              shape: BoxShape.circle,
-              border: Border.all(color: AppTheme.borderColor),
-            ),
-            child: IconButton(
-              onPressed: () => Navigator.pop(context, false),
-              icon: Icon(
-                Icons.arrow_back_ios_new_rounded,
-                color: AppTheme.darkText,
-                size: 18,
-              ),
-              padding: const EdgeInsets.all(12),
-              constraints: const BoxConstraints(),
-            ),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Text(
-              'Хувийн мэдээлэл',
-              style: GoogleFonts.onest(
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
-                color: AppTheme.darkText,
-              ),
-            ),
-          ),
-          const ThemeModeAppBarSwitch(),
-          const SizedBox(width: 8),
-          const NotificationBellButton(size: 20),
-        ],
-      ),
     );
   }
 
@@ -1035,17 +1009,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
               Text(
                 _fullName().isNotEmpty ? _fullName() : 'Хэрэглэгч',
                 style: GoogleFonts.onest(
-                  fontSize: 20,
+                  fontSize: 22,
+                  height: 28 / 22,
                   fontWeight: FontWeight.w800,
-                  color: AppTheme.darkText,
+                  color: AppTheme.text,
                 ),
               ),
               const SizedBox(height: 4),
               Text(
                 position.isNotEmpty ? position : 'Хэрэглэгч',
                 style: GoogleFonts.onest(
-                  fontSize: 14,
-                  color: AppTheme.mutedText,
+                  fontSize: 16,
+                  color: AppTheme.muted,
                 ),
               ),
             ],
@@ -1059,30 +1034,31 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Widget _buildAvatar(int percent) {
     final safePercent = percent.clamp(0, 100);
-    final ringColor = safePercent > 90 ? AppTheme.neon : Colors.orange;
+    // Complete: neutral ok (red never means good); not yet: late (orange).
+    final ringColor = safePercent > 90 ? AppTheme.ok : AppTheme.late;
     return SizedBox(
-      width: 116,
-      height: 116,
+      width: 120,
+      height: 120,
       child: Stack(
         clipBehavior: Clip.none,
         alignment: Alignment.center,
         children: [
           SizedBox(
-            width: 103,
-            height: 103,
+            width: 106,
+            height: 106,
             child: CircularProgressIndicator(
               value: safePercent / 100,
               strokeWidth: 7,
-              backgroundColor: AppTheme.borderColor,
+              backgroundColor: AppTheme.line,
               valueColor: AlwaysStoppedAnimation<Color>(ringColor),
             ),
           ),
           Container(
-            width: 85,
-            height: 85,
+            width: 88,
+            height: 88,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              border: Border.all(color: AppTheme.cardBg, width: 3),
+              border: Border.all(color: AppTheme.card, width: 3),
             ),
             child: ClipOval(
               child:
@@ -1096,18 +1072,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
           ),
           Positioned(
-            bottom: -4,
+            bottom: -6,
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
               decoration: BoxDecoration(
-                color: AppTheme.cardBg,
+                color: AppTheme.card,
                 borderRadius: BorderRadius.circular(999),
-                border: Border.all(color: ringColor.withValues(alpha: 0.4)),
+                border: Border.all(color: ringColor, width: 1.5),
               ),
               child: Text(
                 '$safePercent%',
                 style: GoogleFonts.onest(
-                  fontSize: 11,
+                  fontSize: 14,
                   fontWeight: FontWeight.w800,
                   color: ringColor,
                 ),
@@ -1115,39 +1091,38 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
           ),
           Positioned(
-            right: 2,
-            top: 2,
-            child: Material(
-              color: Colors.transparent,
-              child: InkWell(
-                onTap: _uploadingPhoto ? null : _uploadAvatar,
-                borderRadius: BorderRadius.circular(999),
-                child: Ink(
-                  width: 32,
-                  height: 32,
-                  decoration: BoxDecoration(
-                    color: AppTheme.cardBg,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: AppTheme.neon, width: 2),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.12),
-                        blurRadius: 8,
-                      ),
-                    ],
-                  ),
-                  child: Center(
-                    child:
-                        _uploadingPhoto
-                            ? SizedBox(
-                              width: 15,
-                              height: 15,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: AppTheme.onNeon,
+            right: -4,
+            top: -4,
+            child: Tooltip(
+              message: 'Зураг солих',
+              child: Material(
+                color: AppTheme.card,
+                shape: CircleBorder(
+                  side: BorderSide(color: AppTheme.accent, width: 2),
+                ),
+                child: InkWell(
+                  onTap: _uploadingPhoto ? null : _uploadAvatar,
+                  customBorder: const CircleBorder(),
+                  child: SizedBox(
+                    width: 44,
+                    height: 44,
+                    child: Center(
+                      child:
+                          _uploadingPhoto
+                              ? SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: AppTheme.accent,
+                                ),
+                              )
+                              : Icon(
+                                Icons.edit,
+                                color: AppTheme.accent,
+                                size: 20,
                               ),
-                            )
-                            : Icon(Icons.edit, color: AppTheme.neon, size: 16),
+                    ),
                   ),
                 ),
               ),
@@ -1162,122 +1137,144 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Container(
       width: double.infinity,
       height: double.infinity,
-      color: AppTheme.lightTeal,
+      color: AppTheme.tint,
       child: Icon(
         Icons.person_outline,
-        color: AppTheme.primaryTeal,
+        color: AppTheme.accent,
         size: 40,
       ),
     );
   }
 
+  /// The completion percent and its 90% message: a big box, easy to see.
   Widget _buildCompletionCard(int percent) {
     final missing = (_completion['missing'] as List?) ?? const [];
+    final ready = percent > 90;
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: AppTheme.cardDecoration(),
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+      decoration: BoxDecoration(
+        color: ready ? AppTheme.segmentBg : AppTheme.warningBg,
+        borderRadius: BorderRadius.circular(20),
+      ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 12,
-            height: 12,
-            decoration: BoxDecoration(
-              color: percent > 90 ? AppTheme.neon : Colors.orange,
-              shape: BoxShape.circle,
+          Text(
+            '$percent%',
+            style: GoogleFonts.onest(
+              fontSize: 28,
+              height: 34 / 28,
+              fontWeight: FontWeight.w800,
+              color: ready ? AppTheme.ok : AppTheme.warningText,
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 14),
           Expanded(
-            child: Text(
-              percent > 90
-                  ? 'Ирц бүртгэхэд бэлэн'
-                  : '90%-аас дээш бөглөөд ирцээ нээнэ',
-              style: GoogleFonts.onest(
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-                color: AppTheme.darkText,
-              ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(
+                      ready
+                          ? Icons.check_circle_rounded
+                          : Icons.info_outline_rounded,
+                      size: 20,
+                      color: ready ? AppTheme.ok : AppTheme.warningIcon,
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        percent > 90
+                            ? 'Ирц бүртгэхэд бэлэн'
+                            : '90%-аас дээш бөглөөд ирцээ нээнэ',
+                        style: GoogleFonts.onest(
+                          fontSize: 16,
+                          height: 22 / 16,
+                          fontWeight: FontWeight.w700,
+                          color: ready ? AppTheme.text : AppTheme.warningText,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                if (missing.isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    missing
+                        .take(2)
+                        .map((e) => _labelForMissing(e.toString()))
+                        .join(' · '),
+                    style: GoogleFonts.onest(
+                      fontSize: 14,
+                      height: 19 / 14,
+                      color: ready ? AppTheme.muted : AppTheme.warningText,
+                    ),
+                  ),
+                ],
+              ],
             ),
           ),
-          if (missing.isNotEmpty)
-            Flexible(
-              child: Text(
-                missing
-                    .take(2)
-                    .map((e) => _labelForMissing(e.toString()))
-                    .join(' · '),
-                textAlign: TextAlign.right,
-                style: GoogleFonts.onest(
-                  fontSize: 12.5,
-                  color: AppTheme.mutedText,
-                ),
-              ),
-            ),
         ],
       ),
     );
   }
 
   Widget _buildInfoCard() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(18),
-      decoration: AppTheme.cardDecoration(),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Text('Хувийн мэдээлэл', style: AppTheme.cardTitle),
-              const Spacer(),
-              IconButton(
-                visualDensity: VisualDensity.compact,
-                splashRadius: 18,
-                icon: Icon(
-                  _editing ? Icons.close : Icons.edit,
-                  color: AppTheme.darkText,
-                  size: 20,
-                ),
-                onPressed: () => setState(() => _editing = !_editing),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            const Expanded(child: SectionTitle('Хувийн мэдээлэл')),
+            IconButton(
+              tooltip: _editing ? 'Болих' : 'Засах',
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+              icon: Icon(
+                _editing ? Icons.close : Icons.edit,
+                color: _editing ? AppTheme.text : AppTheme.accent,
+                size: 22,
               ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          _editableField('Овог', _lastNameController, enabled: _editing),
-          const SizedBox(height: 14),
-          _editableField('Нэр', _firstNameController, enabled: _editing),
-          const SizedBox(height: 14),
-          _registerField(),
-          const SizedBox(height: 14),
-          _editableField(
-            'И-мэйл',
-            _emailController,
-            enabled: _editing,
-            keyboard: TextInputType.emailAddress,
-          ),
-          const SizedBox(height: 14),
-          _editableField(
-            'Утас',
-            _phoneController,
-            enabled: _editing,
-            keyboard: TextInputType.phone,
-          ),
-          const SizedBox(height: 14),
-          _genderField(),
-          const SizedBox(height: 14),
-          _birthDateField(),
-          const SizedBox(height: 14),
-          _editableField(
-            'Оршин суугаа хаяг',
-            _addressController,
-            enabled: _editing,
-            maxLines: 3,
-          ),
-          const SizedBox(height: 14),
-          _bankAccountField(),
-        ],
-      ),
+              onPressed: () => setState(() => _editing = !_editing),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        _editableField('Овог', _lastNameController, enabled: _editing),
+        const SizedBox(height: 16),
+        _editableField('Нэр', _firstNameController, enabled: _editing),
+        const SizedBox(height: 16),
+        _registerField(),
+        const SizedBox(height: 16),
+        _editableField(
+          'И-мэйл',
+          _emailController,
+          enabled: _editing,
+          keyboard: TextInputType.emailAddress,
+        ),
+        const SizedBox(height: 16),
+        _editableField(
+          'Утас',
+          _phoneController,
+          enabled: _editing,
+          keyboard: TextInputType.phone,
+        ),
+        const SizedBox(height: 16),
+        _genderField(),
+        const SizedBox(height: 16),
+        _birthDateField(),
+        const SizedBox(height: 16),
+        _editableField(
+          'Оршин суугаа хаяг',
+          _addressController,
+          enabled: _editing,
+          maxLines: 3,
+        ),
+        const SizedBox(height: 16),
+        _bankAccountField(),
+      ],
     );
   }
 
@@ -1310,8 +1307,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
           Text(
             _registerValidationMessage!,
             style: GoogleFonts.onest(
-              fontSize: 12,
-              color: Colors.red.shade400,
+              fontSize: 14,
+              color: AppTheme.danger,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -1322,48 +1319,45 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Widget _bankPickerTile(PayrollBankOption bank) {
     final selected = bank.name == _selectedBank.name;
-    return InkWell(
-      onTap: () => setState(() => _selectedBank = bank),
-      borderRadius: BorderRadius.circular(14),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        width: 68,
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
-        decoration: BoxDecoration(
-          color: AppTheme.cardBg,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: selected ? bank.brandColor : AppTheme.borderColor,
-            width: selected ? 2 : 1,
-          ),
-          boxShadow:
-              selected
-                  ? [
-                    BoxShadow(
-                      color: bank.brandColor.withValues(alpha: 0.18),
-                      blurRadius: 10,
-                      offset: const Offset(0, 3),
-                    ),
-                  ]
-                  : null,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            PayrollBankBadge(bank: bank, size: 36),
-            const SizedBox(height: 6),
-            Text(
-              bank.shortLabel,
-              textAlign: TextAlign.center,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: GoogleFonts.onest(
-                fontSize: 10,
-                fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
-                color: selected ? bank.brandColor : AppTheme.darkText,
-              ),
+    return Semantics(
+      selected: selected,
+      button: true,
+      label: bank.name,
+      child: InkWell(
+        onTap: () => setState(() => _selectedBank = bank),
+        borderRadius: BorderRadius.circular(14),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          width: 72,
+          constraints: const BoxConstraints(minHeight: 72),
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+          decoration: BoxDecoration(
+            color: AppTheme.card,
+            borderRadius: BorderRadius.circular(14),
+            // The bank's own colour marks the selected bank (logo colours).
+            border: Border.all(
+              color: selected ? bank.brandColor : AppTheme.line,
+              width: selected ? 2.5 : 1.5,
             ),
-          ],
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              PayrollBankBadge(bank: bank, size: 36),
+              const SizedBox(height: 6),
+              Text(
+                bank.shortLabel,
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.onest(
+                  fontSize: 13,
+                  fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                  color: AppTheme.text,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -1374,22 +1368,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppTheme.isDark ? const Color(0xFF1C1C20) : const Color(0xFFFAFAF8),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: AppTheme.isDark
-              ? const Color(0xFF3A3A40)
-              : const Color(0xFFE6E2DA),
-        ),
+        color: AppTheme.segmentBg,
+        borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              PayrollBankBadge(bank: _selectedBank, size: 42),
+              PayrollBankBadge(bank: _selectedBank, size: 44),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -1398,19 +1387,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     Text(
                       _selectedBank.name,
                       style: GoogleFonts.onest(
-                        fontSize: 15,
+                        fontSize: 16,
                         fontWeight: FontWeight.w800,
-                        color: AppTheme.darkText,
+                        color: AppTheme.text,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       'Цалингийн данс',
                       style: GoogleFonts.onest(
-                        fontSize: 11,
+                        fontSize: 14,
                         fontWeight: FontWeight.w600,
-                        letterSpacing: 0.4,
-                        color: AppTheme.mutedText,
+                        color: AppTheme.muted,
                       ),
                     ),
                   ],
@@ -1419,8 +1407,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ],
           ),
           if (_editing) ...[
-            const SizedBox(height: 12),
-            Text('Банк сонгох', style: AppTheme.labelStyle),
+            const SizedBox(height: 14),
+            const FieldLabel('Банк сонгох'),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
@@ -1429,7 +1417,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   PayrollBanks.options.map(_bankPickerTile).toList(growable: false),
             ),
           ],
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
           if (_editing)
             TextFormField(
               controller: _bankAccountController,
@@ -1437,32 +1425,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
               maxLength: BankAccountValidator.accountLength,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
               style: GoogleFonts.onest(
-                fontSize: 17,
+                fontSize: 18,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 1.6,
-                color: AppTheme.darkText,
+                color: AppTheme.text,
               ),
-              decoration: AppTheme.inputDecoration(
+              decoration: appInputDecoration(
                 hint: '0000 000 000',
-                prefixIcon: Padding(
-                  padding: const EdgeInsets.only(left: 12, right: 4),
-                  child: Icon(
-                    Icons.credit_card_rounded,
-                    color: accentColor.withValues(alpha: 0.9),
-                    size: 20,
-                  ),
+                prefixIcon: Icon(
+                  Icons.credit_card_rounded,
+                  color: accentColor,
+                  size: 22,
                 ),
               ).copyWith(
                 counterText: '',
                 filled: true,
-                fillColor: AppTheme.cardBg,
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(
-                    color: accentColor.withValues(alpha: 0.75),
-                    width: 1.5,
-                  ),
-                ),
+                fillColor: AppTheme.card,
               ),
               validator: (value) {
                 final raw = (value ?? '').trim();
@@ -1474,24 +1452,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
               },
             )
           else
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-              decoration: BoxDecoration(
-                color: AppTheme.cardBg,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppTheme.borderColor),
-              ),
-              child: Text(
-                _bankAccountController.text.isNotEmpty
-                    ? formatBankAccountDisplay(_bankAccountController.text)
-                    : '—',
-                style: GoogleFonts.onest(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 1.4,
-                  color: AppTheme.darkText,
-                ),
+            Text(
+              _bankAccountController.text.isNotEmpty
+                  ? formatBankAccountDisplay(_bankAccountController.text)
+                  : '—',
+              style: GoogleFonts.onest(
+                fontSize: 20,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 1.4,
+                color: AppTheme.text,
+                fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
         ],
@@ -1505,26 +1475,33 @@ class _ProfileScreenState extends State<ProfileScreen> {
     required Future<void> Function() action,
     required Widget child,
   }) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(18),
-      decoration: AppTheme.cardDecoration(),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 28),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              Icon(icon, color: AppTheme.neon, size: 20),
-              const SizedBox(width: 8),
-              Expanded(child: Text(title, style: AppTheme.cardTitle)),
+              Icon(icon, color: AppTheme.accent, size: 22),
+              const SizedBox(width: 10),
+              Expanded(child: SectionTitle(title)),
               TextButton.icon(
                 onPressed: action,
-                icon: const Icon(Icons.add, size: 18),
-                label: const Text('Нэмэх'),
+                style: TextButton.styleFrom(
+                  foregroundColor: AppTheme.accent,
+                  minimumSize: const Size(0, 44),
+                ),
+                icon: const Icon(Icons.add, size: 20),
+                label: Text(
+                  'Нэмэх',
+                  style: GoogleFonts.onest(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
             ],
           ),
-          const SizedBox(height: 8),
           child,
         ],
       ),
@@ -1533,10 +1510,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Widget _emptyText(String text) {
     return Padding(
-      padding: const EdgeInsets.only(top: 8),
+      padding: const EdgeInsets.only(top: 4),
       child: Text(
         text,
-        style: GoogleFonts.onest(fontSize: 13, color: AppTheme.mutedText),
+        style: GoogleFonts.onest(fontSize: 14, color: AppTheme.muted),
       ),
     );
   }
@@ -1547,71 +1524,76 @@ class _ProfileScreenState extends State<ProfileScreen> {
     required String trailing,
     VoidCallback? onEdit,
   }) {
-    return Container(
-      margin: const EdgeInsets.only(top: 10),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AppTheme.screenBg.withValues(alpha: AppTheme.isDark ? 0.4 : 1),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppTheme.borderColor),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: GoogleFonts.onest(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                    color: AppTheme.darkText,
-                  ),
-                ),
-                if (subtitle.trim().isNotEmpty) ...[
-                  const SizedBox(height: 3),
+    return InkWell(
+      onTap: onEdit,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 60),
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        decoration: BoxDecoration(
+          border: Border(bottom: BorderSide(color: AppTheme.line)),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
                   Text(
-                    subtitle,
+                    title,
                     style: GoogleFonts.onest(
-                      fontSize: 12.5,
-                      color: AppTheme.mutedText,
+                      fontSize: 16,
+                      height: 22 / 16,
+                      fontWeight: FontWeight.w700,
+                      color: AppTheme.text,
                     ),
                   ),
+                  if (subtitle.trim().isNotEmpty) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      style: GoogleFonts.onest(
+                        fontSize: 14,
+                        height: 19 / 14,
+                        color: AppTheme.muted,
+                      ),
+                    ),
+                  ],
                 ],
-              ],
-            ),
-          ),
-          if (trailing.trim().isNotEmpty) ...[
-            const SizedBox(width: 12),
-            Flexible(
-              child: Text(
-                trailing,
-                textAlign: TextAlign.right,
-                style: GoogleFonts.onest(
-                  fontSize: 12.5,
-                  color: AppTheme.mutedText,
-                ),
               ),
             ),
+            if (trailing.trim().isNotEmpty) ...[
+              const SizedBox(width: 12),
+              Flexible(
+                child: Text(
+                  trailing,
+                  textAlign: TextAlign.right,
+                  style: GoogleFonts.onest(
+                    fontSize: 14,
+                    color: AppTheme.muted,
+                  ),
+                ),
+              ),
+            ],
+            if (onEdit != null)
+              IconButton(
+                onPressed: onEdit,
+                icon: const Icon(Icons.edit_outlined, size: 20),
+                color: AppTheme.accent,
+                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                tooltip: 'Засах',
+              ),
           ],
-          if (onEdit != null) ...[
-            const SizedBox(width: 4),
-            IconButton(
-              onPressed: onEdit,
-              icon: const Icon(Icons.edit_outlined, size: 18),
-              color: AppTheme.neon,
-              visualDensity: VisualDensity.compact,
-              padding: EdgeInsets.zero,
-              constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-              tooltip: 'Засах',
-            ),
-          ],
-        ],
+        ),
       ),
     );
   }
+
+  TextStyle get _readValueStyle => GoogleFonts.onest(
+    fontSize: 16,
+    height: 22 / 16,
+    fontWeight: FontWeight.w600,
+    color: AppTheme.text,
+  );
 
   Widget _editableField(
     String label,
@@ -1620,106 +1602,74 @@ class _ProfileScreenState extends State<ProfileScreen> {
     TextInputType keyboard = TextInputType.text,
     int maxLines = 1,
   }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: AppTheme.labelStyle),
-        const SizedBox(height: 8),
-        if (enabled)
-          TextFormField(
-            controller: controller,
-            keyboardType: keyboard,
-            maxLines: maxLines,
-            style: GoogleFonts.onest(fontSize: 15, color: AppTheme.darkText),
-            decoration: AppTheme.inputDecoration(hint: label),
-            validator: (v) {
-              if ((label == 'Овог' || label == 'Нэр' || label == 'Утас') &&
-                  (v == null || v.trim().isEmpty)) {
-                return '$label оруулна уу';
-              }
-              return null;
-            },
-          )
-        else
-          Text(
-            controller.text.isNotEmpty ? controller.text : '—',
-            style: GoogleFonts.onest(
-              fontSize: 15,
-              fontWeight: FontWeight.w600,
-              color: AppTheme.darkText,
-            ),
-          ),
-      ],
+    return LabeledField(
+      label: label,
+      child:
+          enabled
+              ? TextFormField(
+                controller: controller,
+                keyboardType: keyboard,
+                maxLines: maxLines,
+                style: appInputTextStyle,
+                decoration: appInputDecoration(hint: label),
+                validator: (v) {
+                  if ((label == 'Овог' || label == 'Нэр' || label == 'Утас') &&
+                      (v == null || v.trim().isEmpty)) {
+                    return '$label оруулна уу';
+                  }
+                  return null;
+                },
+              )
+              : Text(
+                controller.text.isNotEmpty ? controller.text : '—',
+                style: _readValueStyle,
+              ),
     );
   }
 
   Widget _genderField() {
     const options = ['male', 'female'];
     const labels = {'male': 'Эрэгтэй', 'female': 'Эмэгтэй'};
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text('Хүйс', style: AppTheme.labelStyle),
-        const SizedBox(height: 8),
-        if (_editing)
-          DropdownButtonFormField<String>(
-            initialValue: options.contains(_gender) ? _gender : null,
-            decoration: AppTheme.inputDecoration(hint: 'Сонгох'),
-            items:
-                options
-                    .map(
-                      (g) => DropdownMenuItem(
-                        value: g,
-                        child: Text(labels[g] ?? g),
-                      ),
-                    )
-                    .toList(),
-            onChanged: (v) => setState(() => _gender = v ?? ''),
-          )
-        else
-          Text(
-            labels[_gender] ?? (_gender.isNotEmpty ? _gender : '—'),
-            style: GoogleFonts.onest(
-              fontSize: 15,
-              fontWeight: FontWeight.w600,
-              color: AppTheme.darkText,
-            ),
-          ),
-      ],
+    return LabeledField(
+      label: 'Хүйс',
+      child:
+          _editing
+              ? DropdownButtonFormField<String>(
+                initialValue: options.contains(_gender) ? _gender : null,
+                style: appInputTextStyle,
+                dropdownColor: AppTheme.card,
+                borderRadius: BorderRadius.circular(14),
+                decoration: appInputDecoration(hint: 'Сонгох'),
+                items:
+                    options
+                        .map(
+                          (g) => DropdownMenuItem(
+                            value: g,
+                            child: Text(labels[g] ?? g),
+                          ),
+                        )
+                        .toList(),
+                onChanged: (v) => setState(() => _gender = v ?? ''),
+              )
+              : Text(
+                labels[_gender] ?? (_gender.isNotEmpty ? _gender : '—'),
+                style: _readValueStyle,
+              ),
     );
   }
 
   Widget _birthDateField() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text('Төрсөн огноо', style: AppTheme.labelStyle),
-        const SizedBox(height: 8),
-        if (_editing)
-          InkWell(
-            onTap: _pickBirthDate,
-            borderRadius: BorderRadius.circular(12),
-            child: InputDecorator(
-              decoration: AppTheme.inputDecoration(hint: 'Төрсөн огноо сонгох'),
-              child: Text(
-                _birthDate == null ? 'Сонгох' : _formatDate(_birthDate),
-                style: GoogleFonts.onest(
-                  fontSize: 15,
-                  color: AppTheme.darkText,
-                ),
-              ),
-            ),
-          )
-        else
-          Text(
-            _formatDate(_birthDate),
-            style: GoogleFonts.onest(
-              fontSize: 15,
-              fontWeight: FontWeight.w600,
-              color: AppTheme.darkText,
-            ),
-          ),
-      ],
+    return LabeledField(
+      label: 'Төрсөн огноо',
+      child:
+          _editing
+              ? PickerField(
+                value: _birthDate == null ? null : _formatDate(_birthDate),
+                hint: 'Сонгох',
+                icon: Icons.calendar_today_outlined,
+                onTap: _pickBirthDate,
+              )
+              : Text(_formatDate(_birthDate), style: _readValueStyle),
     );
   }
 
@@ -1727,19 +1677,40 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Padding(
       padding: EdgeInsets.fromLTRB(
         20,
-        20,
+        12,
         20,
         MediaQuery.of(context).viewInsets.bottom + 20,
       ),
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(title, style: AppTheme.cardTitle),
-            const SizedBox(height: 16),
-            child,
-          ],
+      child: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  margin: const EdgeInsets.only(bottom: 16),
+                  decoration: BoxDecoration(
+                    color: AppTheme.controlBorder,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                ),
+              ),
+              Text(
+                title,
+                style: GoogleFonts.onest(
+                  fontSize: 19,
+                  fontWeight: FontWeight.w800,
+                  color: AppTheme.text,
+                ),
+              ),
+              const SizedBox(height: 16),
+              child,
+            ],
+          ),
         ),
       ),
     );
@@ -1752,105 +1723,85 @@ class _ProfileScreenState extends State<ProfileScreen> {
     int maxLines = 1,
     TextInputType keyboard = TextInputType.text,
   }) {
-    return TextFormField(
-      controller: controller,
-      keyboardType: keyboard,
-      maxLines: maxLines,
-      style: GoogleFonts.onest(fontSize: 15, color: AppTheme.darkText),
-      decoration: AppTheme.inputDecoration(hint: hint),
-      validator:
-          required
-              ? (v) => v == null || v.trim().isEmpty ? '$hint оруулна уу' : null
-              : null,
+    return LabeledField(
+      label: hint,
+      child: TextFormField(
+        controller: controller,
+        keyboardType: keyboard,
+        maxLines: maxLines,
+        style: appInputTextStyle,
+        decoration: appInputDecoration(),
+        validator:
+            required
+                ? (v) => v == null || v.trim().isEmpty ? '$hint оруулна уу' : null
+                : null,
+      ),
     );
   }
 
   Widget _sheetSubmit(Future<void> Function() onPressed) {
-    return SizedBox(
-      width: double.infinity,
-      child: FilledButton(
-        style: AppTheme.primaryButtonStyle,
-        onPressed: () async {
-          try {
-            await onPressed();
-            if (!mounted) return;
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Хадгалагдлаа'),
-                backgroundColor: AppTheme.snackSuccess,
-              ),
-            );
-          } catch (e) {
-            if (!mounted) return;
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text('Алдаа: $e'), backgroundColor: Colors.red),
-            );
-          }
-        },
-        child: const Text('Хадгалах'),
-      ),
+    return MainButton(
+      label: 'Хадгалах',
+      onPressed: () async {
+        try {
+          await onPressed();
+          if (!mounted) return;
+          showAppSnack(context, 'Хадгалагдлаа', ok: true);
+        } catch (e) {
+          if (!mounted) return;
+          showAppSnack(context, 'Алдаа: $e', error: true);
+        }
+      },
     );
   }
 
   Widget _sheetDelete(Future<void> Function() onPressed) {
     return SizedBox(
       width: double.infinity,
-      child: OutlinedButton(
+      height: 52,
+      child: OutlinedButton.icon(
         style: OutlinedButton.styleFrom(
-          foregroundColor: Colors.red.shade400,
-          side: BorderSide(color: Colors.red.shade300),
+          foregroundColor: AppTheme.danger,
+          side: BorderSide(color: AppTheme.danger, width: 1.5),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
         ),
         onPressed: () async {
-          final confirmed = await showDialog<bool>(
-            context: context,
-            builder:
-                (ctx) => AlertDialog(
-                  title: const Text('Устгах уу?'),
-                  content: const Text('Энэ мэдээллийг устгахдаа итгэлтэй байна уу?'),
-                  actions: [
-                    TextButton(
-                      onPressed: () => Navigator.pop(ctx, false),
-                      child: const Text('Болих'),
-                    ),
-                    FilledButton(
-                      onPressed: () => Navigator.pop(ctx, true),
-                      child: const Text('Устгах'),
-                    ),
-                  ],
-                ),
+          final confirmed = await confirmDanger(
+            context,
+            title: 'Устгах уу?',
+            text: 'Энэ мэдээллийг устгахдаа итгэлтэй байна уу?',
+            confirm: 'Устгах',
+            cancel: 'Болих',
           );
-          if (confirmed != true || !mounted) return;
+          if (!confirmed || !mounted) return;
           try {
             await onPressed();
             if (!mounted) return;
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Устгагдлаа'),
-                backgroundColor: AppTheme.snackSuccess,
-              ),
-            );
+            showAppSnack(context, 'Устгагдлаа', ok: true);
           } catch (e) {
             if (!mounted) return;
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text('Алдаа: $e'), backgroundColor: Colors.red),
-            );
+            showAppSnack(context, 'Алдаа: $e', error: true);
           }
         },
-        child: const Text('Устгах'),
+        icon: const Icon(Icons.delete_outline, size: 20),
+        label: Text(
+          'Устгах',
+          style: GoogleFonts.onest(fontSize: 16, fontWeight: FontWeight.w700),
+        ),
       ),
     );
   }
 
   Widget _dateTile(String label, String value, VoidCallback onTap) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
-      child: InputDecorator(
-        decoration: AppTheme.inputDecoration(hint: label),
-        child: Text(
-          value,
-          style: GoogleFonts.onest(fontSize: 15, color: AppTheme.darkText),
-        ),
+    return LabeledField(
+      label: label,
+      child: PickerField(
+        value: value,
+        hint: label,
+        icon: Icons.calendar_today_outlined,
+        onTap: onTap,
       ),
     );
   }

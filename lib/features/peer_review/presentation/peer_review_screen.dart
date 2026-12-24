@@ -3,7 +3,10 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:skyradio/color/color.dart';
 import 'package:skyradio/services/realtime_socket.dart';
+import 'package:skyradio/widgets/empty_state.dart';
+import 'package:skyradio/widgets/main_button.dart';
 import 'package:skyradio/widgets/screen_header.dart';
+import 'package:skyradio/widgets/segmented_tabs.dart';
 
 import '../../../shared/department_groups.dart';
 import '../data/peer_review_models.dart';
@@ -140,21 +143,16 @@ class _PeerReviewScreenState extends State<PeerReviewScreen>
 
   Future<void> _openGiveReview(PeerEmployee peer) async {
     if (_isReviewedToday(peer)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Энэ ажилтанд өнөөдөр аль хэдийн үнэлгээ өгсөн'),
-          backgroundColor: Colors.orange,
-        ),
-      );
+      showAppSnack(context, 'Энэ ажилтанд өнөөдөр аль хэдийн үнэлгээ өгсөн');
       return;
     }
 
     final submitted = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppTheme.cardBg,
+      backgroundColor: AppTheme.card,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       builder: (ctx) => GivePeerReviewSheet(
         peerName: peer.displayName,
@@ -172,33 +170,23 @@ class _PeerReviewScreenState extends State<PeerReviewScreen>
           _peers[i] = _peers[i].copyWith(reviewedToday: true);
         }
       });
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Үнэлгээ амжилттай илгээгдлээ'),
-          backgroundColor: AppTheme.snackSuccess,
-        ),
-      );
+      showAppSnack(context, 'Үнэлгээ амжилттай илгээгдлээ', ok: true);
       await _refreshAll();
     }
   }
 
   Future<void> _openReply(PeerReviewItem review) async {
     if (!review.canReply || review.reply != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Хариу аль хэдийн бичигдсэн эсвэл боломжгүй'),
-          backgroundColor: Colors.orange,
-        ),
-      );
+      showAppSnack(context, 'Хариу аль хэдийн бичигдсэн эсвэл боломжгүй');
       return;
     }
 
     final submitted = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppTheme.cardBg,
+      backgroundColor: AppTheme.card,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       builder: (ctx) => ReplyPeerReviewSheet(
         reviewId: review.id,
@@ -211,12 +199,7 @@ class _PeerReviewScreenState extends State<PeerReviewScreen>
     );
 
     if (submitted == true && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Хариу амжилттай илгээгдлээ'),
-          backgroundColor: AppTheme.snackSuccess,
-        ),
-      );
+      showAppSnack(context, 'Хариу амжилттай илгээгдлээ', ok: true);
       await _loadMine();
     }
   }
@@ -234,6 +217,7 @@ class _PeerReviewScreenState extends State<PeerReviewScreen>
       child: Scaffold(
       backgroundColor: AppTheme.screenBg,
       body: SafeArea(
+        bottom: false,
         child: Column(
           children: [
             ScreenHeader(
@@ -242,29 +226,30 @@ class _PeerReviewScreenState extends State<PeerReviewScreen>
               onBack: _handleBack,
             ),
             if (!_authed)
-              Expanded(
+              const Expanded(
                 child: Center(
-                  child: Text(
-                    'Нэвтэрсний дараа үнэлгээ өгөх боломжтой',
-                    style: GoogleFonts.onest(color: AppTheme.mutedText),
+                  child: EmptyState(
+                    icon: Icons.lock_outline_rounded,
+                    title: 'Нэвтэрсний дараа үнэлгээ өгөх боломжтой',
                   ),
                 ),
               )
             else ...[
-              Container(
-                color: AppTheme.cardBg,
-                child: TabBar(
-                  controller: _tabs,
-                  labelColor: AppTheme.neon,
-                  unselectedLabelColor: AppTheme.mutedText,
-                  indicatorColor: AppTheme.neon,
-                  indicatorSize: TabBarIndicatorSize.tab,
-                  labelStyle: GoogleFonts.onest(fontWeight: FontWeight.w800),
-                  tabs: const [
-                    Tab(text: 'Өгөх'),
-                    Tab(text: 'Авсан'),
-                    Tab(text: 'Өгсөн'),
-                  ],
+              // 3 tabs: segmented control, still driven by the TabController
+              // (so swiping the pages below keeps working).
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 14, 20, 6),
+                child: AnimatedBuilder(
+                  animation: _tabs,
+                  builder: (context, _) => SegmentedTabs<int>(
+                    segments: const [
+                      (0, 'Өгөх'),
+                      (1, 'Авсан'),
+                      (2, 'Өгсөн'),
+                    ],
+                    selected: _tabs.index,
+                    onChanged: (i) => _tabs.animateTo(i),
+                  ),
                 ),
               ),
               Expanded(
@@ -287,18 +272,14 @@ class _PeerReviewScreenState extends State<PeerReviewScreen>
 
   Widget _buildPeersTab() {
     if (_loadingPeers) {
-      return const Center(child: CircularProgressIndicator());
+      return Center(child: CircularProgressIndicator(color: AppTheme.accent));
     }
     if (_peers.isEmpty) {
       return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Text(
-            _peersError ??
-                'Үнэлэх ажилтан олдсонгүй.\nТаны албан тушаалыг шууд удирдлагаар бүртгэсэн ажилтан байхгүй байна.',
-            textAlign: TextAlign.center,
-            style: GoogleFonts.onest(color: AppTheme.mutedText),
-          ),
+        child: EmptyState(
+          icon: Icons.groups_outlined,
+          title: _peersError ??
+              'Үнэлэх ажилтан олдсонгүй.\nТаны албан тушаалыг шууд удирдлагаар бүртгэсэн ажилтан байхгүй байна.',
         ),
       );
     }
@@ -309,6 +290,7 @@ class _PeerReviewScreenState extends State<PeerReviewScreen>
     );
     if (_peerDepartmentKey == null) {
       return RefreshIndicator(
+        color: AppTheme.accent,
         onRefresh: _refreshAll,
         child: DepartmentPickerList(
           slices: slices,
@@ -329,19 +311,22 @@ class _PeerReviewScreenState extends State<PeerReviewScreen>
     );
 
     return RefreshIndicator(
+      color: AppTheme.accent,
       onRefresh: _refreshAll,
-      child: ListView.separated(
-        padding: const EdgeInsets.all(16),
+      child: ListView.builder(
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
         itemCount: visiblePeers.length + 1,
-        separatorBuilder: (_, __) => const SizedBox(height: 10),
         itemBuilder: (context, index) {
           if (index == 0) {
-            return Text(
-              peerReviewTodayLabel(),
-              style: GoogleFonts.onest(
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-                color: AppTheme.neon,
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Text(
+                peerReviewTodayLabel(),
+                style: GoogleFonts.onest(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  color: AppTheme.muted,
+                ),
               ),
             );
           }
@@ -359,22 +344,23 @@ class _PeerReviewScreenState extends State<PeerReviewScreen>
 
   Widget _buildReceivedTab() {
     if (_loadingMine) {
-      return const Center(child: CircularProgressIndicator());
+      return Center(child: CircularProgressIndicator(color: AppTheme.accent));
     }
     if (_received.isEmpty) {
       return Center(
-        child: Text(
-          'Танд ирсэн үнэлгээ байхгүй',
-          style: GoogleFonts.onest(color: AppTheme.mutedText),
+        child: EmptyState(
+          icon: Icons.star_outline_rounded,
+          title: 'Танд ирсэн үнэлгээ байхгүй',
         ),
       );
     }
     return RefreshIndicator(
+      color: AppTheme.accent,
       onRefresh: _loadMine,
       child: ListView.separated(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
         itemCount: _received.length,
-        separatorBuilder: (_, __) => const SizedBox(height: 10),
+        separatorBuilder: (_, __) => const SizedBox.shrink(),
         itemBuilder: (context, index) {
           final row = _received[index];
           return ReviewCard(
@@ -390,22 +376,23 @@ class _PeerReviewScreenState extends State<PeerReviewScreen>
 
   Widget _buildGivenTab() {
     if (_loadingMine) {
-      return const Center(child: CircularProgressIndicator());
+      return Center(child: CircularProgressIndicator(color: AppTheme.accent));
     }
     if (_given.isEmpty) {
       return Center(
-        child: Text(
-          'Та одоогоор үнэлгээ өгөөгүй байна',
-          style: GoogleFonts.onest(color: AppTheme.mutedText),
+        child: EmptyState(
+          icon: Icons.star_outline_rounded,
+          title: 'Та одоогоор үнэлгээ өгөөгүй байна',
         ),
       );
     }
     return RefreshIndicator(
+      color: AppTheme.accent,
       onRefresh: _loadMine,
       child: ListView.separated(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
         itemCount: _given.length,
-        separatorBuilder: (_, __) => const SizedBox(height: 10),
+        separatorBuilder: (_, __) => const SizedBox.shrink(),
         itemBuilder: (context, index) {
           final row = _given[index];
           return ReviewCard(

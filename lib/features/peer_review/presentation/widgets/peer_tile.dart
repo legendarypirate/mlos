@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:skyradio/color/color.dart';
+import 'package:skyradio/widgets/status_text.dart';
 
 import '../../data/peer_review_models.dart';
 
@@ -21,65 +22,71 @@ class PeerTile extends StatelessWidget {
     final name = peer.displayName;
     return InkWell(
       onTap: reviewed ? null : onTap,
-      borderRadius: BorderRadius.circular(14),
-      child: Opacity(
-        opacity: reviewed ? 0.72 : 1,
-        child: Container(
-          padding: const EdgeInsets.all(14),
-          decoration: AppTheme.cardDecoration(),
-          child: Row(
-            children: [
-              CircleAvatar(
-                backgroundColor: AppTheme.lightTeal,
-                child: Text(
-                  name.isNotEmpty ? name[0] : '?',
-                  style: GoogleFonts.onest(
-                    fontWeight: FontWeight.w800,
-                    color: AppTheme.neon,
-                  ),
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 64),
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        decoration: BoxDecoration(
+          border: Border(bottom: BorderSide(color: AppTheme.line)),
+        ),
+        child: Row(
+          children: [
+            CircleAvatar(
+              radius: 22,
+              backgroundColor: AppTheme.tint,
+              child: Text(
+                name.isNotEmpty ? name[0] : '?',
+                style: GoogleFonts.onest(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w800,
+                  color: AppTheme.accent,
                 ),
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    name,
+                    style: GoogleFonts.onest(
+                      fontSize: 16,
+                      height: 22 / 16,
+                      fontWeight: FontWeight.w700,
+                      color: AppTheme.text,
+                    ),
+                  ),
+                  if ((peer.position ?? '').isNotEmpty)
                     Text(
-                      name,
+                      peer.position!,
                       style: GoogleFonts.onest(
-                        fontWeight: FontWeight.w800,
-                        color: AppTheme.darkText,
+                        fontSize: 14,
+                        height: 19 / 14,
+                        color: AppTheme.muted,
                       ),
                     ),
-                    Text(
-                      peer.position ?? '',
-                      style: GoogleFonts.onest(
-                        fontSize: 12,
-                        color: AppTheme.mutedText,
-                      ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            if (reviewed)
+              const StatusText('Өгсөн', tone: StatusTone.ok)
+            else
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'Үнэлэх',
+                    style: GoogleFonts.onest(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w800,
+                      color: AppTheme.accent,
                     ),
-                  ],
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                decoration: BoxDecoration(
-                  color: reviewed
-                      ? AppTheme.lightTeal
-                      : AppTheme.neon.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Text(
-                  reviewed ? 'Өгсөн' : 'Үнэлэх',
-                  style: GoogleFonts.onest(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w800,
-                    color: AppTheme.neon,
                   ),
-                ),
+                  Icon(Icons.chevron_right_rounded, color: AppTheme.accent),
+                ],
               ),
-            ],
-          ),
+          ],
         ),
       ),
     );

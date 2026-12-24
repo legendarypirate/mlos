@@ -13,6 +13,7 @@ class PayrollBankBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Logo backgrounds belong to the bank logos (kept as they are).
     final badgeBg =
         bank.logoOnDarkBackground
             ? const Color(0xFF111114)
@@ -30,13 +31,6 @@ class PayrollBankBadge extends StatelessWidget {
         color: badgeBg,
         borderRadius: BorderRadius.circular(size * 0.22),
         border: Border.all(color: badgeBorder),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: AppTheme.isDark ? 0.24 : 0.08),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
       ),
       child: _buildLogo(size),
     );

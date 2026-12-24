@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:skyradio/color/color.dart';
+import 'package:skyradio/widgets/form_fields.dart';
+import 'package:skyradio/widgets/main_button.dart';
 
 import '../../data/peer_review_models.dart';
 import '../../data/peer_review_repository.dart';
@@ -52,12 +54,7 @@ class _ReplyPeerReviewSheetState extends State<ReplyPeerReviewSheet> {
         Navigator.pop(context, true);
         return;
       }
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(result.message ?? 'Илгээхэд алдаа гарлаа'),
-          backgroundColor: Colors.red,
-        ),
-      );
+      showAppSnack(context, result.message ?? 'Илгээхэд алдаа гарлаа', error: true);
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
@@ -85,7 +82,7 @@ class _ReplyPeerReviewSheetState extends State<ReplyPeerReviewSheet> {
                       height: 4,
                       margin: const EdgeInsets.only(bottom: 14),
                       decoration: BoxDecoration(
-                        color: AppTheme.mutedText.withValues(alpha: 0.35),
+                        color: AppTheme.controlBorder,
                         borderRadius: BorderRadius.circular(999),
                       ),
                     ),
@@ -93,23 +90,27 @@ class _ReplyPeerReviewSheetState extends State<ReplyPeerReviewSheet> {
                   Text(
                     'Хариу бичих',
                     style: GoogleFonts.onest(
-                      fontSize: 18,
+                      fontSize: 19,
                       fontWeight: FontWeight.w800,
-                      color: AppTheme.darkText,
+                      color: AppTheme.text,
                     ),
                   ),
                   const SizedBox(height: 8),
                   Text(
                     '${widget.reviewerName} · ${widget.score}% · ${widget.reviewDate}',
                     style: GoogleFonts.onest(
-                      fontSize: 13,
-                      color: AppTheme.mutedText,
+                      fontSize: 14,
+                      color: AppTheme.muted,
                     ),
                   ),
                   const SizedBox(height: 8),
                   Text(
                     widget.comment,
-                    style: GoogleFonts.onest(color: AppTheme.darkText),
+                    style: GoogleFonts.onest(
+                      fontSize: 16,
+                      height: 23 / 16,
+                      color: AppTheme.text,
+                    ),
                   ),
                   const SizedBox(height: 14),
                   TextFormField(
@@ -117,12 +118,8 @@ class _ReplyPeerReviewSheetState extends State<ReplyPeerReviewSheet> {
                     maxLines: 4,
                     maxLength: 2000,
                     enabled: !_submitting,
-                    decoration: InputDecoration(
-                      hintText: 'Таны хариу (нэг удаа)…',
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
+                    style: appInputTextStyle,
+                    decoration: appInputDecoration(hint: 'Таны хариу (нэг удаа)…'),
                     validator: (v) {
                       if (v == null || v.trim().isEmpty) {
                         return 'Хариу шаардлагатай';
@@ -131,24 +128,10 @@ class _ReplyPeerReviewSheetState extends State<ReplyPeerReviewSheet> {
                     },
                   ),
                   const SizedBox(height: 12),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 48,
-                    child: FilledButton(
-                      onPressed: _submitting ? null : _submit,
-                      child: _submitting
-                          ? const SizedBox(
-                              width: 22,
-                              height: 22,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : Text(
-                              'Хариу илгээх',
-                              style: GoogleFonts.onest(
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                    ),
+                  MainButton(
+                    label: 'Хариу илгээх',
+                    loading: _submitting,
+                    onPressed: _submitting ? null : _submit,
                   ),
                 ],
               ),

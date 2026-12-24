@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../color/color.dart';
 import '../constants/mongolian_register_alphabet.dart';
+import 'form_fields.dart';
 
 class MongolianRegisterField extends StatefulWidget {
   const MongolianRegisterField({
@@ -72,27 +73,27 @@ class _MongolianRegisterFieldState extends State<MongolianRegisterField> {
   Widget _letterBox(String label, String? letter, int slot) {
     final active = _activeLetterSlot == slot;
     return SizedBox(
-      width: 34,
+      width: 48,
       child: InkWell(
         onTap: widget.enabled ? () => _pickLetter(slot) : null,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(14),
         child: Container(
-          height: 38,
+          height: 52,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: AppTheme.cardBg,
-            borderRadius: BorderRadius.circular(10),
+            color: active ? AppTheme.tint : AppTheme.card,
+            borderRadius: BorderRadius.circular(14),
             border: Border.all(
-              color: active ? AppTheme.neon : AppTheme.borderColor,
-              width: active ? 1.6 : 1,
+              color: active ? AppTheme.accent : AppTheme.controlBorder,
+              width: active ? 2 : 1.5,
             ),
           ),
           child: Text(
             letter ?? label,
             style: GoogleFonts.onest(
-              fontSize: letter == null ? 10 : 15,
+              fontSize: letter == null ? 14 : 18,
               fontWeight: FontWeight.w800,
-              color: letter == null ? AppTheme.mutedText : AppTheme.darkText,
+              color: letter == null ? AppTheme.muted : AppTheme.text,
             ),
           ),
         ),
@@ -109,12 +110,12 @@ class _MongolianRegisterFieldState extends State<MongolianRegisterField> {
               ? '1-р үсэг сонгоно уу'
               : '2-р үсэг сонгоно уу',
           style: GoogleFonts.onest(
-            fontSize: 12,
+            fontSize: 14,
             fontWeight: FontWeight.w700,
-            color: AppTheme.mutedText,
+            color: AppTheme.muted,
           ),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 8),
         ...mongolianRegisterAlphabetRows.map(
           (row) => Padding(
             padding: const EdgeInsets.only(bottom: 4),
@@ -127,21 +128,21 @@ class _MongolianRegisterFieldState extends State<MongolianRegisterField> {
                             padding: const EdgeInsets.symmetric(horizontal: 2),
                             child: InkWell(
                               onTap: () => _selectLetter(letter),
-                              borderRadius: BorderRadius.circular(8),
+                              borderRadius: BorderRadius.circular(10),
                               child: Container(
-                                height: 32,
+                                height: 44,
                                 alignment: Alignment.center,
                                 decoration: BoxDecoration(
-                                  color: AppTheme.screenBg,
-                                  borderRadius: BorderRadius.circular(8),
-                                  border: Border.all(color: AppTheme.borderColor),
+                                  color: AppTheme.card,
+                                  borderRadius: BorderRadius.circular(10),
+                                  border: Border.all(color: AppTheme.line, width: 1.5),
                                 ),
                                 child: Text(
                                   letter,
                                   style: GoogleFonts.onest(
-                                    fontSize: 14,
+                                    fontSize: 16,
                                     fontWeight: FontWeight.w700,
-                                    color: AppTheme.darkText,
+                                    color: AppTheme.text,
                                   ),
                                 ),
                               ),
@@ -164,15 +165,15 @@ class _MongolianRegisterFieldState extends State<MongolianRegisterField> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Регистр', style: AppTheme.labelStyle),
+        const FieldLabel('Регистр'),
         const SizedBox(height: 8),
         if (!widget.enabled)
           Text(
             widget.value.toValue() ?? '—',
             style: GoogleFonts.onest(
-              fontSize: 15,
+              fontSize: 16,
               fontWeight: FontWeight.w600,
-              color: AppTheme.darkText,
+              color: AppTheme.text,
               letterSpacing: 1.2,
             ),
           )
@@ -180,22 +181,17 @@ class _MongolianRegisterFieldState extends State<MongolianRegisterField> {
           Row(
             children: [
               _letterBox('1', widget.value.letter1, 0),
-              const SizedBox(width: 6),
-              _letterBox('2', widget.value.letter2, 1),
               const SizedBox(width: 8),
+              _letterBox('2', widget.value.letter2, 1),
+              const SizedBox(width: 10),
               Expanded(
                 child: TextFormField(
                   controller: _digitsController,
                   keyboardType: TextInputType.number,
                   maxLength: mongolianRegisterDigitLength,
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  style: GoogleFonts.onest(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1.2,
-                    color: AppTheme.darkText,
-                  ),
-                  decoration: AppTheme.inputDecoration(
+                  style: appInputTextStyle.copyWith(letterSpacing: 1.2),
+                  decoration: appInputDecoration(
                     hint: '12345678',
                   ).copyWith(counterText: ''),
                   onChanged: (raw) {
@@ -215,8 +211,8 @@ class _MongolianRegisterFieldState extends State<MongolianRegisterField> {
           Text(
             display,
             style: GoogleFonts.onest(
-              fontSize: 12,
-              color: AppTheme.mutedText,
+              fontSize: 14,
+              color: AppTheme.muted,
               letterSpacing: 1.1,
             ),
           ),

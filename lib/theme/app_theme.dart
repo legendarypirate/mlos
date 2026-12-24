@@ -339,7 +339,9 @@ class AppTheme {
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: hero,
+        // Neutral, not the red hero: a plain message must not look like
+        // an error.
+        backgroundColor: snackSuccess,
         contentTextStyle: AppTypography.style(
           AppTextVariant.body,
           color: Colors.white,

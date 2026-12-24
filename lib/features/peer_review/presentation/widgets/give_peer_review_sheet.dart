@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:skyradio/color/color.dart';
+import 'package:skyradio/widgets/form_fields.dart';
+import 'package:skyradio/widgets/main_button.dart';
 
 import '../../data/peer_review_models.dart';
 import '../../data/peer_review_repository.dart';
@@ -36,10 +38,11 @@ class _GivePeerReviewSheetState extends State<GivePeerReviewSheet> {
     super.dispose();
   }
 
+  // A good score is neutral ok (red never means good), then late, danger.
   Color get _scoreColor {
-    if (_score >= 80) return AppTheme.neon;
-    if (_score >= 60) return Colors.orange;
-    return Colors.redAccent;
+    if (_score >= 80) return AppTheme.ok;
+    if (_score >= 60) return AppTheme.late;
+    return AppTheme.danger;
   }
 
   Future<void> _submit() async {
@@ -58,21 +61,11 @@ class _GivePeerReviewSheetState extends State<GivePeerReviewSheet> {
         return;
       }
       if (result.status == PeerReviewSubmitStatus.conflict) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(result.message ?? 'Энэ ажилтанд өнөөдөр аль хэдийн үнэлгээ өгсөн'),
-            backgroundColor: Colors.orange,
-          ),
-        );
+        showAppSnack(context, result.message ?? 'Энэ ажилтанд өнөөдөр аль хэдийн үнэлгээ өгсөн');
         Navigator.pop(context, true);
         return;
       }
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(result.message ?? 'Илгээхэд алдаа гарлаа'),
-          backgroundColor: Colors.red,
-        ),
-      );
+      showAppSnack(context, result.message ?? 'Илгээхэд алдаа гарлаа', error: true);
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
@@ -100,7 +93,7 @@ class _GivePeerReviewSheetState extends State<GivePeerReviewSheet> {
                       height: 4,
                       margin: const EdgeInsets.only(bottom: 14),
                       decoration: BoxDecoration(
-                        color: AppTheme.mutedText.withValues(alpha: 0.35),
+                        color: AppTheme.controlBorder,
                         borderRadius: BorderRadius.circular(999),
                       ),
                     ),
@@ -108,45 +101,40 @@ class _GivePeerReviewSheetState extends State<GivePeerReviewSheet> {
                   Text(
                     widget.peerName,
                     style: GoogleFonts.onest(
-                      fontSize: 18,
+                      fontSize: 19,
                       fontWeight: FontWeight.w800,
-                      color: AppTheme.darkText,
+                      color: AppTheme.text,
                     ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     widget.peerPosition,
                     style: GoogleFonts.onest(
-                      fontSize: 13,
-                      color: AppTheme.mutedText,
+                      fontSize: 14,
+                      color: AppTheme.muted,
                     ),
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 8),
                   Text(
                     peerReviewTodayLabel(),
                     style: GoogleFonts.onest(
-                      fontSize: 13,
+                      fontSize: 14,
                       fontWeight: FontWeight.w700,
-                      color: AppTheme.neon,
+                      color: AppTheme.muted,
                     ),
                   ),
                   const SizedBox(height: 18),
                   Row(
                     children: [
-                      Text(
-                        'Үнэлгээ',
-                        style: GoogleFonts.onest(
-                          fontWeight: FontWeight.w700,
-                          color: AppTheme.darkText,
-                        ),
-                      ),
+                      const FieldLabel('Үнэлгээ'),
                       const Spacer(),
                       Text(
                         '${_score.round()}%',
                         style: GoogleFonts.onest(
-                          fontSize: 28,
-                          fontWeight: FontWeight.w900,
+                          fontSize: 30,
+                          fontWeight: FontWeight.w800,
                           color: _scoreColor,
+                          fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),
                     ],
@@ -155,7 +143,7 @@ class _GivePeerReviewSheetState extends State<GivePeerReviewSheet> {
                     data: SliderTheme.of(context).copyWith(
                       activeTrackColor: _scoreColor,
                       thumbColor: _scoreColor,
-                      inactiveTrackColor: _scoreColor.withValues(alpha: 0.2),
+                      inactiveTrackColor: AppTheme.line,
                       overlayColor: _scoreColor.withValues(alpha: 0.12),
                       trackHeight: 6,
                     ),
@@ -175,15 +163,15 @@ class _GivePeerReviewSheetState extends State<GivePeerReviewSheet> {
                       Text(
                         '0%',
                         style: GoogleFonts.onest(
-                          fontSize: 12,
-                          color: AppTheme.mutedText,
+                          fontSize: 13,
+                          color: AppTheme.muted,
                         ),
                       ),
                       Text(
                         '100%',
                         style: GoogleFonts.onest(
-                          fontSize: 12,
-                          color: AppTheme.mutedText,
+                          fontSize: 13,
+                          color: AppTheme.muted,
                         ),
                       ),
                     ],
@@ -191,42 +179,45 @@ class _GivePeerReviewSheetState extends State<GivePeerReviewSheet> {
                   const SizedBox(height: 8),
                   Wrap(
                     spacing: 8,
+                    runSpacing: 8,
                     children: [50, 70, 80, 90, 100].map((n) {
                       final selected = _score.round() == n;
                       return ChoiceChip(
                         label: Text('$n%'),
                         selected: selected,
+                        showCheckmark: false,
+                        materialTapTargetSize: MaterialTapTargetSize.padded,
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
                         onSelected: _submitting
                             ? null
                             : (_) => setState(() => _score = n.toDouble()),
-                        selectedColor: AppTheme.neon.withValues(alpha: 0.2),
+                        backgroundColor: AppTheme.card,
+                        selectedColor: AppTheme.tint,
+                        side: BorderSide(
+                          color: selected ? AppTheme.accent : AppTheme.controlBorder,
+                          width: 1.5,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
                         labelStyle: GoogleFonts.onest(
+                          fontSize: 15,
                           fontWeight: FontWeight.w700,
-                          color: selected ? AppTheme.neon : AppTheme.darkText,
+                          color: selected ? AppTheme.accent : AppTheme.text,
                         ),
                       );
                     }).toList(),
                   ),
                   const SizedBox(height: 16),
-                  Text(
-                    'Сэтгэгдэл',
-                    style: GoogleFonts.onest(
-                      fontWeight: FontWeight.w700,
-                      color: AppTheme.darkText,
-                    ),
-                  ),
+                  const FieldLabel('Сэтгэгдэл'),
                   const SizedBox(height: 8),
                   TextFormField(
                     controller: _commentCtrl,
                     maxLines: 4,
                     maxLength: 2000,
                     enabled: !_submitting,
-                    decoration: InputDecoration(
-                      hintText: 'Тайлбар бичнэ үү…',
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
+                    style: appInputTextStyle,
+                    decoration: appInputDecoration(hint: 'Тайлбар бичнэ үү…'),
                     validator: (v) {
                       if (v == null || v.trim().isEmpty) {
                         return 'Сэтгэгдэл шаардлагатай';
@@ -235,24 +226,10 @@ class _GivePeerReviewSheetState extends State<GivePeerReviewSheet> {
                     },
                   ),
                   const SizedBox(height: 12),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 48,
-                    child: FilledButton(
-                      onPressed: _submitting ? null : _submit,
-                      child: _submitting
-                          ? const SizedBox(
-                              width: 22,
-                              height: 22,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : Text(
-                              'Илгээх',
-                              style: GoogleFonts.onest(
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                    ),
+                  MainButton(
+                    label: 'Илгээх',
+                    loading: _submitting,
+                    onPressed: _submitting ? null : _submit,
                   ),
                 ],
               ),
