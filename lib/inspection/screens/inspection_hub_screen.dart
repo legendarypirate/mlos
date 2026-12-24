@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:skyradio/color/color.dart';
+import 'package:skyradio/theme/theme_provider.dart';
 
 import '../data/coal_checklist.dart';
 import '../handover_history.dart';
@@ -117,60 +118,30 @@ class InspectionHubScreenState extends State<InspectionHubScreen> {
 
     return Scaffold(
       backgroundColor: AppTheme.screenBg,
-      body: SafeArea(
-        child: Column(
-          children: [
-            const _Header(),
-            Expanded(
-              child:
-                  _loading
-                      ? const Center(child: CircularProgressIndicator())
-                      : RefreshIndicator(
-                        color: AppTheme.neon,
-                        onRefresh: _reload,
-                        child: ListView(
-                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 120),
-                          children: [
-                            const _HeroBanner(),
-                            const SizedBox(height: 20),
-                            if (drafts.isNotEmpty) ...[
-                              _SectionLabel('Үргэлжлүүлэх (${drafts.length})'),
-                              const SizedBox(height: 10),
-                              ...drafts.map(
-                                (s) => Padding(
-                                  padding: const EdgeInsets.only(bottom: 10),
-                                  child: _SessionCard(
-                                    session: s,
-                                    cats: activeChecklistFor(s),
-                                    onTap: () => _open(s),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(height: 12),
-                            ],
-                            if (done.isEmpty && drafts.isEmpty)
-                              const _EmptyState()
-                            else ...[
-                              _SectionLabel(
-                                given.isEmpty
-                                    ? 'Хүлээлгэж өгсөн'
-                                    : 'Хүлээлгэж өгсөн (${given.length})',
-                              ),
-                              const SizedBox(height: 10),
-                              if (given.isEmpty)
-                                Padding(
-                                  padding: const EdgeInsets.only(bottom: 18),
-                                  child: Text(
-                                    'Хүлээлгэж өгсөн түүх байхгүй',
-                                    style: GoogleFonts.onest(
-                                      color: AppTheme.mutedText,
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                )
-                              else
-                                ...given.map(
+      // The tab keeps this State across theme switches (GlobalKey in Home), so
+      // re-create the const children to pick up the new colors.
+      body: KeyedSubtree(
+        key: ValueKey(themeProvider.mode),
+        child: SafeArea(
+          child: Column(
+            children: [
+              const _Header(),
+              Expanded(
+                child:
+                    _loading
+                        ? const Center(child: CircularProgressIndicator())
+                        : RefreshIndicator(
+                          color: AppTheme.neon,
+                          onRefresh: _reload,
+                          child: ListView(
+                            padding: const EdgeInsets.fromLTRB(16, 8, 16, 120),
+                            children: [
+                              const _HeroBanner(),
+                              const SizedBox(height: 20),
+                              if (drafts.isNotEmpty) ...[
+                                _SectionLabel('Үргэлжлүүлэх (${drafts.length})'),
+                                const SizedBox(height: 10),
+                                ...drafts.map(
                                   (s) => Padding(
                                     padding: const EdgeInsets.only(bottom: 10),
                                     child: _SessionCard(
@@ -180,42 +151,77 @@ class InspectionHubScreenState extends State<InspectionHubScreen> {
                                     ),
                                   ),
                                 ),
-                              const SizedBox(height: 8),
-                              _SectionLabel(
-                                received.isEmpty
-                                    ? 'Хүлээж авсан'
-                                    : 'Хүлээж авсан (${received.length})',
-                              ),
-                              const SizedBox(height: 10),
-                              if (received.isEmpty)
-                                Padding(
-                                  padding: const EdgeInsets.only(bottom: 8),
-                                  child: Text(
-                                    'Хүлээж авсан түүх байхгүй',
-                                    style: GoogleFonts.onest(
-                                      color: AppTheme.mutedText,
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                )
-                              else
-                                ...received.map(
-                                  (s) => Padding(
-                                    padding: const EdgeInsets.only(bottom: 10),
-                                    child: _SessionCard(
-                                      session: s,
-                                      cats: activeChecklistFor(s),
-                                      onTap: () => _open(s),
-                                    ),
-                                  ),
+                                const SizedBox(height: 12),
+                              ],
+                              if (done.isEmpty && drafts.isEmpty)
+                                const _EmptyState()
+                              else ...[
+                                _SectionLabel(
+                                  given.isEmpty
+                                      ? 'Хүлээлгэж өгсөн'
+                                      : 'Хүлээлгэж өгсөн (${given.length})',
                                 ),
+                                const SizedBox(height: 10),
+                                if (given.isEmpty)
+                                  Padding(
+                                    padding: const EdgeInsets.only(bottom: 18),
+                                    child: Text(
+                                      'Хүлээлгэж өгсөн түүх байхгүй',
+                                      style: GoogleFonts.onest(
+                                        color: AppTheme.mutedText,
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  )
+                                else
+                                  ...given.map(
+                                    (s) => Padding(
+                                      padding: const EdgeInsets.only(bottom: 10),
+                                      child: _SessionCard(
+                                        session: s,
+                                        cats: activeChecklistFor(s),
+                                        onTap: () => _open(s),
+                                      ),
+                                    ),
+                                  ),
+                                const SizedBox(height: 8),
+                                _SectionLabel(
+                                  received.isEmpty
+                                      ? 'Хүлээж авсан'
+                                      : 'Хүлээж авсан (${received.length})',
+                                ),
+                                const SizedBox(height: 10),
+                                if (received.isEmpty)
+                                  Padding(
+                                    padding: const EdgeInsets.only(bottom: 8),
+                                    child: Text(
+                                      'Хүлээж авсан түүх байхгүй',
+                                      style: GoogleFonts.onest(
+                                        color: AppTheme.mutedText,
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  )
+                                else
+                                  ...received.map(
+                                    (s) => Padding(
+                                      padding: const EdgeInsets.only(bottom: 10),
+                                      child: _SessionCard(
+                                        session: s,
+                                        cats: activeChecklistFor(s),
+                                        onTap: () => _open(s),
+                                      ),
+                                    ),
+                                  ),
+                              ],
                             ],
-                          ],
+                          ),
                         ),
-                      ),
-            ),
-          ],
+              ),
+            ],
+          ),
         ),
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
