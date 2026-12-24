@@ -29,6 +29,23 @@ class _NavDest {
   final bool heroHeader;
 }
 
+/// Lets screens inside the tabs (Модуль) switch to the Хүлээлцэх tab instead
+/// of opening a second InspectionHubScreen: two hubs would each keep their
+/// own InspectionStore cache and could save over each other's drafts.
+class HomeTabs extends InheritedWidget {
+  const HomeTabs({super.key, required this.openHandover, required super.child});
+
+  /// Switches to the Хүлээлцэх tab; with [startNew] it also starts the new
+  /// handover flow there. Returns false when the user has no such tab.
+  final bool Function({bool startNew}) openHandover;
+
+  static HomeTabs? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<HomeTabs>();
+
+  @override
+  bool updateShouldNotify(HomeTabs oldWidget) => false;
+}
+
 class Home extends StatefulWidget {
   @override
   State<Home> createState() => _HomeState();
@@ -38,6 +55,8 @@ class _HomeState extends State<Home> {
   int _selectedIndex = 0;
   bool _navReady = false;
   final GlobalKey<HomeScreenState> _homeKey = GlobalKey<HomeScreenState>();
+  final GlobalKey<InspectionHubScreenState> _handoverKey =
+      GlobalKey<InspectionHubScreenState>();
   List<_NavDest> _destinations = const [];
 
   @override
@@ -62,10 +81,10 @@ class _HomeState extends State<Home> {
         child: HomeScreen(key: _homeKey, username: ''),
       ),
       if (canHandover)
-        const _NavDest(
+        _NavDest(
           icon: Icons.assignment_turned_in_outlined,
           label: 'Хүлээлцэх',
-          child: InspectionHubScreen(),
+          child: InspectionHubScreen(key: _handoverKey),
         ),
       if (canFuel)
         const _NavDest(
@@ -94,6 +113,20 @@ class _HomeState extends State<Home> {
     });
   }
 
+  bool _openHandover({bool startNew = false}) {
+    final index = _destinations.indexWhere(
+      (d) => d.child is InspectionHubScreen,
+    );
+    if (index < 0) return false;
+    _onItemTapped(index);
+    if (startNew) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _handoverKey.currentState?.startNew();
+      });
+    }
+    return true;
+  }
+
   void _onItemTapped(int index) {
     final previous = _selectedIndex;
     setState(() => _selectedIndex = index);
@@ -116,18 +149,21 @@ class _HomeState extends State<Home> {
     return Scaffold(
       resizeToAvoidBottomInset: false,
       backgroundColor: theme.scaffoldBackgroundColor,
-      body: IndexedStack(
-        key: ValueKey(themeProvider.mode),
-        index: _selectedIndex,
-        children: [
-          for (final d in _destinations)
-            d.heroHeader
-                ? d.child
-                : AnnotatedRegion<SystemUiOverlayStyle>(
-                  value: defaultOverlayStyle(),
-                  child: d.child,
-                ),
-        ],
+      body: HomeTabs(
+        openHandover: _openHandover,
+        child: IndexedStack(
+          key: ValueKey(themeProvider.mode),
+          index: _selectedIndex,
+          children: [
+            for (final d in _destinations)
+              d.heroHeader
+                  ? d.child
+                  : AnnotatedRegion<SystemUiOverlayStyle>(
+                    value: defaultOverlayStyle(),
+                    child: d.child,
+                  ),
+          ],
+        ),
       ),
       bottomNavigationBar: Material(
         color: AppTheme.navBg,

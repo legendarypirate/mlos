@@ -4,7 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:skyradio/color/color.dart';
 import 'package:skyradio/features/gps_live/gps_live.dart';
 import 'package:skyradio/features/operations/operations.dart';
-import 'package:skyradio/inspection/screens/inspection_hub_screen.dart';
+import 'package:skyradio/home/home.dart';
 import 'package:skyradio/screen/fuel_hub.dart';
 import 'package:skyradio/screen/fuel_permissions.dart';
 import 'package:skyradio/screen/shop_hub.dart';
@@ -47,10 +47,15 @@ class _ModulesHubScreenState extends State<ModulesHubScreen> {
 }
 
 class _ModuleButton {
-  const _ModuleButton(this.label, this.builder);
+  const _ModuleButton(this.label, WidgetBuilder this.builder) : onTap = null;
+
+  /// A button that does something other than push a screen.
+  const _ModuleButton.action(this.label, VoidCallback this.onTap)
+    : builder = null;
 
   final String label;
-  final WidgetBuilder builder;
+  final WidgetBuilder? builder;
+  final VoidCallback? onTap;
 }
 
 class _ModuleSection {
@@ -100,7 +105,8 @@ class _ModulesPageState extends State<_ModulesPage> {
   }
 
   Future<void> _loadPermissions() async {
-    // Same check as the Хүлээлцэх bottom-nav tab.
+    // Same check as the Хүлээлцэх bottom-nav tab; these buttons switch to
+    // that tab rather than open a second hub.
     final canHandover = await ApiClient.hasAnyExactPermission([
       'equipment.handover',
     ]);
@@ -148,16 +154,13 @@ class _ModulesPageState extends State<_ModulesPage> {
         'Хүлээлцэх / шалгалт',
         [
           if (_canHandover) ...[
-            _ModuleButton(
+            _ModuleButton.action(
               'Шинэ хүлээлцэх',
-              (_) => const InspectionHubScreen(
-                showBack: true,
-                startNewOnOpen: true,
-              ),
+              () => HomeTabs.maybeOf(context)?.openHandover(startNew: true),
             ),
-            _ModuleButton(
+            _ModuleButton.action(
               'Түүх',
-              (_) => const InspectionHubScreen(showBack: true),
+              () => HomeTabs.maybeOf(context)?.openHandover(),
             ),
           ],
         ],
@@ -379,9 +382,12 @@ class _ModulesPageState extends State<_ModulesPage> {
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
         onTap: () {
-          Navigator.of(context).push(
-            MaterialPageRoute<void>(builder: button.builder),
-          );
+          final builder = button.builder;
+          if (builder == null) {
+            button.onTap?.call();
+            return;
+          }
+          Navigator.of(context).push(MaterialPageRoute<void>(builder: builder));
         },
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 48),
