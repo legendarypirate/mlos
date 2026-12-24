@@ -33,13 +33,26 @@ class HandoverVideoCard extends StatefulWidget {
   State<HandoverVideoCard> createState() => _HandoverVideoCardState();
 }
 
-class _HandoverVideoCardState extends State<HandoverVideoCard> {
+class _HandoverVideoCardState extends State<HandoverVideoCard>
+    with AutomaticKeepAliveClientMixin {
   static const _maxBytes = 1024 * 1024 * 1024; // 1 GB
   final ImagePicker _picker = ImagePicker();
 
   bool _uploading = false;
   bool _picking = false;
   double _progress = 0;
+
+  /// The card sits in a scrolling list. While a video is being picked or
+  /// uploaded it must not be disposed when scrolled off screen, or the
+  /// `mounted` checks below would drop the uploaded URL.
+  @override
+  bool get wantKeepAlive => _picking || _uploading;
+
+  @override
+  void setState(VoidCallback fn) {
+    super.setState(fn);
+    updateKeepAlive();
+  }
 
   bool get _hasVideo => widget.videoUrl.trim().isNotEmpty;
 
@@ -166,6 +179,7 @@ class _HandoverVideoCardState extends State<HandoverVideoCard> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     if (_uploading) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
