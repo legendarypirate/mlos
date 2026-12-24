@@ -86,10 +86,14 @@ class _FuelHubScreenState extends State<FuelHubScreen> {
       if (_canIntake) FuelTab.intake,
     ];
     final views = <Widget>[
-      if (_canIssue) const FuelDisbursementScreen(embedded: true),
+      // Form tabs stay alive so typed text and photos survive a tab switch.
+      // The QR scanner tab is not kept, so its camera stops when left.
+      if (_canIssue)
+        const _KeepAlive(child: FuelDisbursementScreen(embedded: true)),
       if (_canReceive) const FuelReceiveScreen(embedded: true),
-      if (_canTransfer) const FuelTransferScreen(embedded: true),
-      if (_canIntake) const FuelIntakeScreen(embedded: true),
+      if (_canTransfer)
+        const _KeepAlive(child: FuelTransferScreen(embedded: true)),
+      if (_canIntake) const _KeepAlive(child: FuelIntakeScreen(embedded: true)),
     ];
 
     if (tabs.isEmpty) {
@@ -139,5 +143,27 @@ class _FuelHubScreenState extends State<FuelHubScreen> {
         ),
       ),
     );
+  }
+}
+
+/// Keeps a [TabBarView] page alive while another tab is shown.
+class _KeepAlive extends StatefulWidget {
+  const _KeepAlive({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_KeepAlive> createState() => _KeepAliveState();
+}
+
+class _KeepAliveState extends State<_KeepAlive>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    return widget.child;
   }
 }
