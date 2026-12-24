@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:skyradio/color/color.dart';
+import 'package:skyradio/widgets/hero_header.dart';
+import 'package:skyradio/widgets/license_plate.dart';
+import 'package:skyradio/widgets/main_button.dart';
+import 'package:skyradio/widgets/segmented_tabs.dart';
 
 import '../data/coal_checklist.dart';
 import '../inspection_api.dart';
@@ -23,6 +27,9 @@ class InspectionChecklistScreen extends StatefulWidget {
 class _InspectionChecklistScreenState extends State<InspectionChecklistScreen> {
   final _store = InspectionStore();
   late InspectionSession _session;
+
+  /// Selected segment; falls back to the first section that has categories.
+  ChecklistSection? _section;
   List<ChecklistCategoryDef> get _cats => activeChecklistFor(
     _session,
     _session.checklistReferenceImages,
@@ -105,6 +112,9 @@ class _InspectionChecklistScreenState extends State<InspectionChecklistScreen> {
         context: context,
         builder:
             (ctx) => AlertDialog(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+              ),
               title: Text(
                 'Дуусаагүй зүйлс байна',
                 style: GoogleFonts.onest(fontWeight: FontWeight.w800),
@@ -151,10 +161,19 @@ class _InspectionChecklistScreenState extends State<InspectionChecklistScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final progress = _session.progress(_cats);
-    final answered = _session.answeredCount(_cats);
-    final total = _session.totalCount(_cats);
-    final defects = _session.defectCount(_cats);
+    final cats = _cats;
+    final progress = _session.progress(cats);
+    final answered = _session.answeredCount(cats);
+    final total = _session.totalCount(cats);
+    final defects = _session.defectCount(cats);
+    final sections =
+        ChecklistSection.values
+            .where((s) => cats.any((c) => c.section == s))
+            .toList();
+    final section =
+        sections.contains(_section)
+            ? _section
+            : (sections.isEmpty ? null : sections.first);
 
     return PopScope(
       onPopInvokedWithResult: (_, __) {
@@ -162,65 +181,20 @@ class _InspectionChecklistScreenState extends State<InspectionChecklistScreen> {
       },
       child: Scaffold(
         backgroundColor: AppTheme.screenBg,
-        body: SafeArea(
-          child: Column(
+        body: Column(
           children: [
-            _Bar(
-              title: _session.tractorPlate,
-              subtitle: [
-                _session.kind.labelMn,
-                if (_session.makeModelLabel.isNotEmpty) _session.makeModelLabel,
-                if (_session.trailersLabel.isNotEmpty)
-                  'Чиргүүл: ${_session.trailersLabel}',
-              ].join(' · '),
-              onBack: _flushAndClose,
-            ),
-            _ProgressHeader(
+            _Header(
+              session: _session,
               progress: progress,
               answered: answered,
               total: total,
               defects: defects,
-              fuel: _session.fuelPercent,
+              onBack: _flushAndClose,
             ),
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
                 children: [
-                  for (final section in ChecklistSection.values) ...[
-                    if (_cats.any((c) => c.section == section)) ...[
-                      _SectionHeader(
-                        section: section,
-                        plate: switch (section) {
-                          ChecklistSection.vehicle => _session.tractorPlate,
-                          ChecklistSection.trailer1 => _session.trailer1Plate,
-                          ChecklistSection.trailer2 => _session.trailer2Plate,
-                          ChecklistSection.common => '',
-                        },
-                      ),
-                      ..._cats.where((c) => c.section == section).map((cat) {
-                        final visibleCount = _session.visibleItems(cat).length;
-                        final done = _session.categoryAnswered(cat);
-                        final def = _session.categoryDefects(cat);
-                        final complete = _session.categoryDone(cat);
-                        final index =
-                            _cats.indexWhere((c) => c.id == cat.id) + 1;
-                        return Padding(
-                          padding: const EdgeInsets.only(bottom: 10),
-                          child: _CategoryCard(
-                            index: index,
-                            category: cat,
-                            total: visibleCount,
-                            answered: done,
-                            defects: def,
-                            complete: complete,
-                            onTap: () => _openCategory(cat),
-                            onQuickOk: () => _markAllOkInCategory(cat),
-                          ),
-                        );
-                      }),
-                      const SizedBox(height: 8),
-                    ],
-                  ],
                   HandoverVideoCard(
                     videoUrl: _session.videoUrl,
                     onChanged: (url) {
@@ -228,255 +202,167 @@ class _InspectionChecklistScreenState extends State<InspectionChecklistScreen> {
                       _persist(immediate: true);
                     },
                   ),
+                  if (sections.length > 1) ...[
+                    const SizedBox(height: 12),
+                    SegmentedTabs<ChecklistSection>(
+                      segments: [for (final s in sections) (s, s.labelMn)],
+                      selected: section!,
+                      onChanged: (v) => setState(() => _section = v),
+                    ),
+                  ],
+                  const SizedBox(height: 4),
+                  ...cats.where((c) => c.section == section).map((cat) {
+                    return _CategoryRow(
+                      title: _rowTitle(cat),
+                      total: _session.visibleItems(cat).length,
+                      answered: _session.categoryAnswered(cat),
+                      defects: _session.categoryDefects(cat),
+                      complete: _session.categoryDone(cat),
+                      onTap: () => _openCategory(cat),
+                      onQuickOk: () => _markAllOkInCategory(cat),
+                    );
+                  }),
                 ],
               ),
             ),
           ],
-          ),
         ),
-        bottomNavigationBar: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
-            child: SizedBox(
-              height: 42,
-              child: FilledButton(
-                onPressed: _goSummary,
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppTheme.neon,
-                  foregroundColor: AppTheme.onNeon,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                child: Text(
-                  'Дүгнэлт · баталгаажуулах',
-                  style: GoogleFonts.onest(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 14,
-                  ),
-                ),
-              ),
-            ),
+        bottomNavigationBar: BottomActionBar(
+          child: MainButton(
+            label: 'Дүгнэлт, баталгаажуулах',
+            onPressed: _goSummary,
           ),
         ),
       ),
     );
   }
+
+  /// Trailer categories are named "Чиргүүл 1 · 1. ..."; inside the
+  /// "Чиргүүл 1" segment the prefix is dropped.
+  String _rowTitle(ChecklistCategoryDef cat) {
+    final prefix = '${cat.section.labelMn} · ';
+    return cat.title.startsWith(prefix)
+        ? cat.title.substring(prefix.length)
+        : cat.title;
+  }
 }
 
-class _Bar extends StatelessWidget {
-  final String title;
-  final String subtitle;
+class _Header extends StatelessWidget {
+  final InspectionSession session;
+  final double progress;
+  final int answered;
+  final int total;
+  final int defects;
   final VoidCallback onBack;
 
-  const _Bar({
-    required this.title,
-    required this.subtitle,
+  const _Header({
+    required this.session,
+    required this.progress,
+    required this.answered,
+    required this.total,
+    required this.defects,
     required this.onBack,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      color: AppTheme.cardBg,
-      padding: const EdgeInsets.fromLTRB(4, 8, 12, 8),
-      child: Row(
-        children: [
-          IconButton(
-            onPressed: onBack,
-            icon: Icon(
-              Icons.arrow_back_ios_new,
-              size: 18,
-              color: AppTheme.darkText,
-            ),
-          ),
-          Expanded(
-            child: Column(
-              children: [
-                Text(
-                  title,
-                  style: GoogleFonts.onest(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w900,
-                    color: AppTheme.neon,
-                  ),
-                ),
-                Text(
-                  subtitle,
-                  textAlign: TextAlign.center,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.onest(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                    color: AppTheme.mutedText,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 40),
-        ],
-      ),
-    );
-  }
-}
-
-class _SectionHeader extends StatelessWidget {
-  final ChecklistSection section;
-  final String plate;
-
-  const _SectionHeader({required this.section, required this.plate});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(2, 4, 2, 10),
-      child: Row(
-        children: [
-          Icon(section.icon, size: 18, color: AppTheme.neon),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              plate.isEmpty ? section.labelMn : '${section.labelMn} · $plate',
-              style: GoogleFonts.onest(
-                fontSize: 13,
-                fontWeight: FontWeight.w900,
-                color: AppTheme.darkText,
-              ),
-            ),
-          ),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-            decoration: BoxDecoration(
-              color: const Color(0xFF2E7D32).withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(99),
-            ),
-            child: Text(
-              '✓ Хэвийн',
-              style: GoogleFonts.onest(
-                fontSize: 10,
-                fontWeight: FontWeight.w800,
-                color: const Color(0xFF2E7D32),
-              ),
-            ),
-          ),
-          const SizedBox(width: 6),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-            decoration: BoxDecoration(
-              color: const Color(0xFFF9A825).withValues(alpha: 0.18),
-              borderRadius: BorderRadius.circular(99),
-            ),
-            child: Text(
-              '– Гэмтэл',
-              style: GoogleFonts.onest(
-                fontSize: 10,
-                fontWeight: FontWeight.w800,
-                color: const Color(0xFFC4562A),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ProgressHeader extends StatelessWidget {
-  final double progress;
-  final int answered;
-  final int total;
-  final int defects;
-  final double fuel;
-
-  const _ProgressHeader({
-    required this.progress,
-    required this.answered,
-    required this.total,
-    required this.defects,
-    required this.fuel,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-      decoration: BoxDecoration(
-        color: AppTheme.cardBg,
-        border: Border(bottom: BorderSide(color: AppTheme.borderColor)),
-      ),
+    final details = [
+      session.kind.labelMn,
+      if (session.makeModelLabel.isNotEmpty) session.makeModelLabel,
+      if (session.trailersLabel.isNotEmpty) 'чиргүүл ${session.trailersLabel}',
+    ].join(', ');
+    return HeroHeader(
+      padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
+              HeroCircleButton.back(onPressed: onBack),
+              const SizedBox(width: 14),
               Expanded(
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
-                  child: LinearProgressIndicator(
-                    value: progress,
-                    minHeight: 8,
-                    backgroundColor: AppTheme.borderColor,
-                    color: AppTheme.neon,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (session.tractorPlate.isNotEmpty)
+                      LicensePlate(session.tractorPlate)
+                    else
+                      const SizedBox(height: 4),
+                    const SizedBox(height: 6),
+                    Text(
+                      details,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.onest(
+                        fontSize: 14,
+                        height: 19 / 14,
+                        color: AppTheme.heroMuted,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 18),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Expanded(
+                child: Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(
+                        text: '$answered',
+                        style: GoogleFonts.onest(
+                          fontSize: 34,
+                          height: 38 / 34,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -1,
+                        ),
+                      ),
+                      TextSpan(
+                        text: ' / $total шалгасан',
+                        style: GoogleFonts.onest(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w600,
+                          color: AppTheme.heroMuted,
+                        ),
+                      ),
+                    ],
+                  ),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontFeatures: [FontFeature.tabularFigures()],
                   ),
                 ),
               ),
               const SizedBox(width: 12),
-              Text(
-                '${(progress * 100).round()}%',
-                style: GoogleFonts.onest(
-                  fontWeight: FontWeight.w900,
-                  fontSize: 15,
-                  color: AppTheme.darkText,
+              Flexible(
+                child: Text(
+                  '$defects гэмтэл, түлш ${session.fuelPercent.round()}%',
+                  textAlign: TextAlign.right,
+                  style: GoogleFonts.onest(
+                    fontSize: 15,
+                    height: 21 / 15,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.white,
+                  ),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 12),
-          Row(
-            children: [
-              _Stat(label: 'Шалгасан', value: '$answered/$total'),
-              _Stat(
-                label: 'Гэмтэл',
-                value: '$defects',
-                accent: defects > 0 ? const Color(0xFFC4562A) : null,
+          Semantics(
+            label: '${(progress * 100).round()}%',
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(999),
+              child: LinearProgressIndicator(
+                value: progress,
+                minHeight: 10,
+                backgroundColor: AppTheme.heroDeep,
+                color: Colors.white,
               ),
-              _Stat(label: 'Түлш', value: '${fuel.round()}%'),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Stat extends StatelessWidget {
-  final String label;
-  final String value;
-  final Color? accent;
-
-  const _Stat({required this.label, required this.value, this.accent});
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: Column(
-        children: [
-          Text(
-            value,
-            style: GoogleFonts.onest(
-              fontSize: 18,
-              fontWeight: FontWeight.w900,
-              color: accent ?? AppTheme.darkText,
-            ),
-          ),
-          Text(
-            label,
-            style: GoogleFonts.onest(
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
-              color: AppTheme.mutedText,
             ),
           ),
         ],
@@ -485,9 +371,8 @@ class _Stat extends StatelessWidget {
   }
 }
 
-class _CategoryCard extends StatelessWidget {
-  final int index;
-  final ChecklistCategoryDef category;
+class _CategoryRow extends StatelessWidget {
+  final String title;
   final int total;
   final int answered;
   final int defects;
@@ -495,9 +380,8 @@ class _CategoryCard extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback onQuickOk;
 
-  const _CategoryCard({
-    required this.index,
-    required this.category,
+  const _CategoryRow({
+    required this.title,
     required this.total,
     required this.answered,
     required this.defects,
@@ -508,147 +392,127 @@ class _CategoryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ratio = total == 0 ? 0.0 : answered / total;
-
-    return Material(
-      color: AppTheme.cardBg,
-      borderRadius: BorderRadius.circular(16),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color:
-                  complete
-                      ? AppTheme.neon.withValues(alpha: 0.45)
-                      : AppTheme.borderColor,
-            ),
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: AppTheme.neon.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Icon(category.icon, color: AppTheme.neon, size: 24),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+    final bad = defects > 0;
+    final done = complete && total > 0;
+    final sub = bad ? '$answered/$total, $defects гэмтэл' : '$answered/$total';
+    return Container(
+      constraints: const BoxConstraints(minHeight: 62),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: AppTheme.line)),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: InkWell(
+              onTap: onTap,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Row(
                   children: [
-                    Row(
-                      children: [
-                        Text(
-                          '$index.',
-                          style: GoogleFonts.onest(
-                            fontWeight: FontWeight.w800,
-                            color: AppTheme.mutedText,
-                            fontSize: 13,
-                          ),
-                        ),
-                        const SizedBox(width: 4),
-                        Expanded(
-                          child: Text(
-                            category.title,
+                    _StateCircle(bad: bad, done: done),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            title,
                             style: GoogleFonts.onest(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w800,
-                              color: AppTheme.darkText,
+                              fontSize: 16,
+                              height: 21 / 16,
+                              fontWeight: FontWeight.w600,
+                              color: AppTheme.text,
                             ),
                           ),
-                        ),
-                        if (complete)
-                          Icon(
-                            Icons.check_circle_rounded,
-                            size: 18,
-                            color: AppTheme.neon,
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      category.subtitle,
-                      style: GoogleFonts.onest(
-                        fontSize: 12,
-                        color: AppTheme.mutedText,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(4),
-                      child: LinearProgressIndicator(
-                        value: ratio,
-                        minHeight: 4,
-                        backgroundColor: AppTheme.borderColor,
-                        color:
-                            defects > 0
-                                ? const Color(0xFFE07A3D)
-                                : AppTheme.neon,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Row(
-                      children: [
-                        Text(
-                          '$answered/$total',
-                          style: GoogleFonts.onest(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                            color: AppTheme.mutedText,
-                          ),
-                        ),
-                        if (defects > 0) ...[
-                          const SizedBox(width: 8),
                           Text(
-                            '$defects гэмтэл',
+                            sub,
                             style: GoogleFonts.onest(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w800,
-                              color: const Color(0xFFC4562A),
+                              fontSize: 14,
+                              height: 19 / 14,
+                              fontWeight: bad ? FontWeight.w600 : null,
+                              color: bad ? AppTheme.defect : AppTheme.muted,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
                             ),
                           ),
                         ],
-                        const Spacer(),
-                        if (total == 0)
-                          Text(
-                            'Хоосон',
-                            style: GoogleFonts.onest(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w800,
-                              color: AppTheme.mutedText,
-                            ),
-                          )
-                        else if (!complete)
-                          GestureDetector(
-                            onTap: onQuickOk,
-                            child: Text(
-                              'Бүгд OK',
-                              style: GoogleFonts.onest(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w800,
-                                color: AppTheme.neon,
-                              ),
-                            ),
-                          ),
-                      ],
+                      ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(width: 4),
-              Icon(Icons.chevron_right_rounded, color: AppTheme.mutedText),
-            ],
+            ),
           ),
+          if (total == 0)
+            Padding(
+              padding: const EdgeInsets.only(left: 8),
+              child: Text(
+                'Хоосон',
+                style: GoogleFonts.onest(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: AppTheme.muted,
+                ),
+              ),
+            )
+          else if (!complete)
+            Padding(
+              padding: const EdgeInsets.only(left: 4),
+              child: TextButton(
+                onPressed: onQuickOk,
+                style: TextButton.styleFrom(
+                  backgroundColor: AppTheme.tint,
+                  foregroundColor: AppTheme.accent,
+                  minimumSize: const Size(0, 44),
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                child: Text(
+                  'Бүгд OK',
+                  style: GoogleFonts.onest(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Done: accent check. Problem found: defect "!". Otherwise an empty ring.
+class _StateCircle extends StatelessWidget {
+  final bool bad;
+  final bool done;
+
+  const _StateCircle({required this.bad, required this.done});
+
+  @override
+  Widget build(BuildContext context) {
+    final fill = bad ? AppTheme.defect : (done ? AppTheme.accent : null);
+    final fg = bad ? AppTheme.onDefect : AppTheme.onAccent;
+    return Container(
+      width: 30,
+      height: 30,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: fill,
+        border: Border.all(
+          color: fill ?? AppTheme.controlBorder.withValues(alpha: 0.6),
+          width: 2,
         ),
       ),
+      child:
+          bad
+              ? Icon(Icons.priority_high_rounded, size: 18, color: fg)
+              : done
+              ? Icon(Icons.check_rounded, size: 18, color: fg)
+              : null,
     );
   }
 }

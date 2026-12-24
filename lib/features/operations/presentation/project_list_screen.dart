@@ -86,7 +86,7 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
         bottom: false,
         child: Column(
           children: [
-            const ScreenHeader(title: 'ТӨСӨЛ', showBack: true),
+            const ScreenHeader(title: 'Төсөл', showBack: true),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
               child: TextField(

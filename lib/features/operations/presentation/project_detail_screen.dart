@@ -178,7 +178,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen>
         child: Column(
           children: [
             ScreenHeader(
-              title: project?.contractNo ?? 'ТӨСӨЛ',
+              title: project?.contractNo ?? 'Төсөл',
               showBack: true,
             ),
             if (_loading)

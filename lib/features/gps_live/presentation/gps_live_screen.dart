@@ -247,7 +247,7 @@ class _GpsLiveScreenState extends State<GpsLiveScreen> {
               trailing: IconButton(
                 tooltip: 'Шинэчлэх',
                 onPressed: () => _load(initial: true),
-                icon: Icon(Icons.refresh_rounded, color: AppTheme.darkText),
+                icon: const Icon(Icons.refresh_rounded, color: Colors.white),
               ),
             ),
             if (_error != null)

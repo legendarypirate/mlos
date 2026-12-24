@@ -70,6 +70,25 @@ class AppTheme {
   static const Color warningText = neo.AppTheme.warningText;
   static const Color warningIcon = neo.AppTheme.warningIcon;
 
+  // ── Part 2 tokens (design2/SPEC2.md) ─────────────────────────────────────
+  static Color get defect =>
+      isDark ? neo.AppTheme.defectDark : neo.AppTheme.defectLight;
+  static Color get onDefect =>
+      isDark ? neo.AppTheme.onDefectDark : neo.AppTheme.onDefectLight;
+  static Color get defectBg =>
+      isDark ? neo.AppTheme.defectBgDark : neo.AppTheme.defectBgLight;
+  static Color get segmentBg =>
+      isDark ? neo.AppTheme.segmentBgDark : neo.AppTheme.segmentBgLight;
+  static Color get segmentOn =>
+      isDark ? neo.AppTheme.segmentOnDark : neo.AppTheme.segmentOnLight;
+  static const Color plateBg = neo.AppTheme.plateBg;
+  static const Color plateInk = neo.AppTheme.plateInk;
+  static const Color snackBg = neo.AppTheme.snackBg;
+  static const Color snackSuccess = neo.AppTheme.snackSuccess;
+
+  /// Progress track drawn on a tint box (light: nav pill green, dark: page).
+  static Color get trackOnTint => isDark ? screenBg : navPill;
+
   // ── Legacy accent names ──────────────────────────────────────────────────
   // `neon` is used both as a fill and as an icon/text colour, so it must
   // follow the mode (light #0A4D28, dark #7FD3A2). `neonDark` is used as a

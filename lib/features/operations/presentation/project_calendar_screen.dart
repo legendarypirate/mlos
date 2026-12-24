@@ -115,7 +115,7 @@ class _ProjectCalendarScreenState extends State<ProjectCalendarScreen> {
         bottom: false,
         child: Column(
           children: [
-            const ScreenHeader(title: 'КАЛЕНДАР', showBack: true),
+            const ScreenHeader(title: 'Календар', showBack: true),
             Padding(
               padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
               child: Row(

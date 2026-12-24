@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 
 import '../color/color.dart';
@@ -30,8 +31,12 @@ SystemUiOverlayStyle defaultOverlayStyle() {
   );
 }
 
-/// Green header block of the redesigned tabs (Нүүр, Модуль, Профайл):
-/// hero color, bottom corners radius 28, white text.
+/// Green header block of every redesigned page: hero color, bottom corners
+/// radius 28, white text, light status bar icons.
+///
+/// It reaches behind the status bar in both layouts: without a SafeArea it
+/// adds the status bar height itself ([includeTopInset]); inside a SafeArea
+/// (most older pages) it paints the gap the SafeArea left above it.
 class HeroHeader extends StatelessWidget {
   const HeroHeader({
     super.key,
@@ -49,18 +54,157 @@ class HeroHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final top = includeTopInset ? MediaQuery.paddingOf(context).top : 0.0;
-    return Container(
-      width: double.infinity,
-      padding: padding.copyWith(top: padding.top + top),
-      decoration: BoxDecoration(
-        color: AppTheme.hero,
-        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(28)),
-      ),
-      child: DefaultTextStyle.merge(
-        style: const TextStyle(color: Colors.white),
-        child: child,
+    final view = View.maybeOf(context);
+    final screenTop =
+        view == null ? 0.0 : view.padding.top / view.devicePixelRatio;
+    final color = AppTheme.hero;
+    return _StatusBarBleed(
+      color: color,
+      maxGap: screenTop,
+      style: heroOverlayStyle(),
+      child: Container(
+        width: double.infinity,
+        padding: padding.copyWith(top: padding.top + top),
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: const BorderRadius.vertical(
+            bottom: Radius.circular(28),
+          ),
+        ),
+        child: DefaultTextStyle.merge(
+          style: const TextStyle(color: Colors.white),
+          child: IconTheme.merge(
+            data: const IconThemeData(color: Colors.white),
+            child: child,
+          ),
+        ),
       ),
     );
+  }
+}
+
+/// 48 round button on the hero (back, add, ...): heroDeep fill, white icon.
+class HeroCircleButton extends StatelessWidget {
+  const HeroCircleButton({
+    super.key,
+    required this.icon,
+    required this.tooltip,
+    required this.onPressed,
+    this.iconSize = 24,
+  });
+
+  /// Back button: chevron, 'Буцах'.
+  const HeroCircleButton.back({super.key, required this.onPressed})
+      : icon = Icons.chevron_left_rounded,
+        tooltip = 'Буцах',
+        iconSize = 30;
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback? onPressed;
+  final double iconSize;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: AppTheme.heroDeep,
+        shape: const CircleBorder(),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onPressed,
+          child: SizedBox(
+            width: 48,
+            height: 48,
+            child: Icon(icon, color: Colors.white, size: iconSize),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Paints [color] into the gap between the screen top and this widget (when
+/// a SafeArea above left one) and marks header + gap with [style], so the
+/// status bar icons are light over the green.
+class _StatusBarBleed extends SingleChildRenderObjectWidget {
+  const _StatusBarBleed({
+    required this.color,
+    required this.maxGap,
+    required this.style,
+    required super.child,
+  });
+
+  final Color color;
+  final double maxGap;
+  final SystemUiOverlayStyle style;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderStatusBarBleed(color, maxGap, style);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderStatusBarBleed renderObject,
+  ) {
+    renderObject
+      ..color = color
+      ..maxGap = maxGap
+      ..style = style;
+  }
+}
+
+class _RenderStatusBarBleed extends RenderProxyBox {
+  _RenderStatusBarBleed(this._color, this._maxGap, this._style);
+
+  Color _color;
+  set color(Color value) {
+    if (value == _color) return;
+    _color = value;
+    markNeedsPaint();
+  }
+
+  double _maxGap;
+  set maxGap(double value) {
+    if (value == _maxGap) return;
+    _maxGap = value;
+    markNeedsPaint();
+  }
+
+  SystemUiOverlayStyle _style;
+  set style(SystemUiOverlayStyle value) {
+    if (value == _style) return;
+    _style = value;
+    markNeedsPaint();
+  }
+
+  @override
+  bool get alwaysNeedsCompositing => true;
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    var gap = 0.0;
+    if (_maxGap > 0) {
+      final dy = localToGlobal(Offset.zero).dy;
+      if (dy > 0.5 && dy <= _maxGap + 0.5) gap = dy;
+    }
+    final layer = AnnotatedRegionLayer<SystemUiOverlayStyle>(
+      _style,
+      size: Size(size.width, size.height + gap),
+      offset: offset - Offset(0, gap),
+    );
+    context.pushLayer(layer, (inner, innerOffset) {
+      if (gap > 0) {
+        inner.canvas.drawRect(
+          Rect.fromLTWH(innerOffset.dx, innerOffset.dy - gap, size.width,
+              gap + 1),
+          Paint()..color = _color,
+        );
+      }
+      super.paint(inner, innerOffset);
+    }, offset);
   }
 }
 

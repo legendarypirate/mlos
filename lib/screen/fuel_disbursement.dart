@@ -262,7 +262,7 @@ class _FuelDisbursementScreenState extends State<FuelDisbursementScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            const ScreenHeader(title: 'ШАТАХУУН ОЛГОЛТ', showBack: true),
+            const ScreenHeader(title: 'Шатахуун олголт', showBack: true),
             Expanded(child: body),
           ],
         ),
@@ -727,7 +727,7 @@ class _FuelQrScreenState extends State<FuelQrScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            const ScreenHeader(title: 'ОЛГОЛТ', showBack: true),
+            const ScreenHeader(title: 'Олголт', showBack: true),
             Expanded(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),

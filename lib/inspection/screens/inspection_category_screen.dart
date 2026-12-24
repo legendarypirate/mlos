@@ -2,6 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:skyradio/color/color.dart';
+import 'package:skyradio/widgets/empty_state.dart';
+import 'package:skyradio/widgets/form_fields.dart';
+import 'package:skyradio/widgets/hero_header.dart';
+import 'package:skyradio/widgets/main_button.dart';
+import 'package:skyradio/widgets/screen_header.dart';
 
 import '../../services/cloudinary_upload.dart';
 import '../../utils/api_error_message.dart';
@@ -42,7 +47,7 @@ class _InspectionCategoryScreenState extends State<InspectionCategoryScreen> {
           ),
         ),
         behavior: SnackBarBehavior.floating,
-        backgroundColor: const Color(0xFF1F2937),
+        backgroundColor: AppTheme.snackBg,
         margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
       ),
     );
@@ -68,6 +73,9 @@ class _InspectionCategoryScreenState extends State<InspectionCategoryScreen> {
           (ctx) => Dialog(
             insetPadding: const EdgeInsets.all(16),
             backgroundColor: AppTheme.cardBg,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
+            ),
             child: Padding(
               padding: const EdgeInsets.all(12),
               child: Column(
@@ -77,7 +85,7 @@ class _InspectionCategoryScreenState extends State<InspectionCategoryScreen> {
                     title,
                     textAlign: TextAlign.center,
                     style: GoogleFonts.onest(
-                      fontSize: 15,
+                      fontSize: 19,
                       fontWeight: FontWeight.w800,
                       color: AppTheme.darkText,
                     ),
@@ -113,7 +121,7 @@ class _InspectionCategoryScreenState extends State<InspectionCategoryScreen> {
       context: context,
       backgroundColor: AppTheme.cardBg,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       builder:
           (ctx) => SafeArea(
@@ -134,25 +142,33 @@ class _InspectionCategoryScreenState extends State<InspectionCategoryScreen> {
                   Text(
                     'Зураг оруулах',
                     style: GoogleFonts.onest(
-                      fontSize: 15,
+                      fontSize: 19,
                       fontWeight: FontWeight.w800,
                       color: AppTheme.darkText,
                     ),
                   ),
                   const SizedBox(height: 12),
                   ListTile(
-                    leading: Icon(Icons.photo_camera_outlined, color: AppTheme.neon),
+                    leading: Icon(Icons.photo_camera_outlined, color: AppTheme.accent),
+                    minTileHeight: 56,
                     title: Text(
                       'Камер',
-                      style: GoogleFonts.onest(fontWeight: FontWeight.w800),
+                      style: GoogleFonts.onest(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                     onTap: () => Navigator.pop(ctx, ImageSource.camera),
                   ),
                   ListTile(
-                    leading: Icon(Icons.photo_library_outlined, color: AppTheme.neon),
+                    leading: Icon(Icons.photo_library_outlined, color: AppTheme.accent),
+                    minTileHeight: 56,
                     title: Text(
                       'Галерей',
-                      style: GoogleFonts.onest(fontWeight: FontWeight.w800),
+                      style: GoogleFonts.onest(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                     onTap: () => Navigator.pop(ctx, ImageSource.gallery),
                   ),
@@ -213,6 +229,9 @@ class _InspectionCategoryScreenState extends State<InspectionCategoryScreen> {
       builder:
           (ctx) => AlertDialog(
             backgroundColor: AppTheme.cardBg,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
+            ),
             title: Text(
               item.title,
               style: GoogleFonts.onest(fontWeight: FontWeight.w800),
@@ -226,8 +245,8 @@ class _InspectionCategoryScreenState extends State<InspectionCategoryScreen> {
                     Text(
                       'Админ тайлбар',
                       style: GoogleFonts.onest(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w800,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
                         color: AppTheme.mutedText,
                       ),
                     ),
@@ -235,7 +254,7 @@ class _InspectionCategoryScreenState extends State<InspectionCategoryScreen> {
                     Text(
                       adminComment,
                       style: GoogleFonts.onest(
-                        fontSize: 14,
+                        fontSize: 15,
                         height: 1.45,
                         fontWeight: FontWeight.w600,
                         color: AppTheme.darkText,
@@ -243,25 +262,11 @@ class _InspectionCategoryScreenState extends State<InspectionCategoryScreen> {
                     ),
                     const SizedBox(height: 14),
                   ],
-                  TextField(
+                  LabeledTextField(
+                    label: 'Тайлбар',
                     controller: controller,
+                    hint: 'Нэмэлт тайлбар бичих…',
                     maxLines: 3,
-                    style: GoogleFonts.onest(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: AppTheme.darkText,
-                    ),
-                    decoration: InputDecoration(
-                      labelText: 'Тайлбар',
-                      hintText: 'Нэмэлт тайлбар бичих…',
-                      hintStyle: GoogleFonts.onest(color: AppTheme.mutedText),
-                      filled: true,
-                      fillColor: AppTheme.screenBg,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide.none,
-                      ),
-                    ),
                   ),
                 ],
               ),
@@ -301,6 +306,9 @@ class _InspectionCategoryScreenState extends State<InspectionCategoryScreen> {
       context: context,
       builder:
           (ctx) => AlertDialog(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
+            ),
             title: Text(
               'Шалгуурыг хасах уу?',
               style: GoogleFonts.onest(fontWeight: FontWeight.w800),
@@ -316,6 +324,11 @@ class _InspectionCategoryScreenState extends State<InspectionCategoryScreen> {
               ),
               FilledButton(
                 onPressed: () => Navigator.pop(ctx, true),
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppTheme.danger,
+                  foregroundColor:
+                      AppTheme.isDark ? AppTheme.screenBg : Colors.white,
+                ),
                 child: const Text('Хасах'),
               ),
             ],
@@ -340,6 +353,9 @@ class _InspectionCategoryScreenState extends State<InspectionCategoryScreen> {
             builder:
                 (context, setModalState) => AlertDialog(
                   scrollable: true,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20),
+                  ),
                   title: Text(
                     'Custom checklist нэмэх',
                     style: GoogleFonts.onest(fontWeight: FontWeight.w800),
@@ -409,151 +425,88 @@ class _InspectionCategoryScreenState extends State<InspectionCategoryScreen> {
     final answered = _s.categoryAnswered(_cat);
     final isFuel = _cat.id == 'v_fuel';
     final items = _items;
+    final plate = _s.tractorPlate.trim();
 
     return Scaffold(
       backgroundColor: AppTheme.screenBg,
-      body: SafeArea(
-        child: Column(
-          children: [
-            Container(
-              color: AppTheme.cardBg,
-              padding: const EdgeInsets.fromLTRB(4, 8, 8, 8),
-              child: Row(
-                children: [
-                  IconButton(
-                    onPressed: () => Navigator.pop(context),
-                    icon: Icon(
-                      Icons.arrow_back_ios_new,
-                      size: 18,
-                      color: AppTheme.darkText,
-                    ),
-                  ),
-                  Expanded(
-                    child: Column(
-                      children: [
-                        Text(
-                          _cat.title,
-                          style: GoogleFonts.onest(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w900,
-                            color: AppTheme.neon,
-                          ),
-                        ),
-                        Text(
-                          '$answered/${items.length} · ${_cat.subtitle}',
-                          style: GoogleFonts.onest(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                            color: AppTheme.mutedText,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  TextButton(
-                    onPressed: _markAllOk,
-                    child: Text(
-                      'Бүгд OK',
-                      style: GoogleFonts.onest(
-                        fontWeight: FontWeight.w800,
-                        color: AppTheme.neon,
-                      ),
-                    ),
-                  ),
-                  IconButton(
-                    onPressed: _addCustomItem,
-                    tooltip: 'Custom checklist нэмэх',
-                    icon: Icon(
-                      Icons.add_circle_outline_rounded,
-                      color: AppTheme.neon,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            if (isFuel)
-              _FuelSlider(
-                value: _s.fuelPercent,
-                onChanged: (v) {
-                  setState(() => _s.fuelPercent = v);
-                  widget.onChanged();
-                },
-              ),
-            Expanded(
-              child:
-                  items.isEmpty
-                      ? Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(24),
-                          child: Text(
-                            'Энэ ангиллын бүх шалгуурыг хассан байна.',
-                            textAlign: TextAlign.center,
-                            style: GoogleFonts.onest(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w700,
-                              color: AppTheme.mutedText,
-                            ),
-                          ),
-                        ),
-                      )
-                      : ListView.separated(
-                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-                        itemCount: items.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: 8),
-                        itemBuilder: (context, i) {
-                          final item = items[i];
-                          final result = _s.resultFor(item.id);
-                          return _ItemCard(
-                            index: i + 1,
-                            item: item,
-                            result: result,
-                            uploading: _uploadingId == item.id,
-                            onStatus: (st) => _setStatus(item.id, st),
-                            onNote: (n) => _setNote(item.id, n),
-                            onImage: () => _chooseImageSource(item),
-                            onComment: () => _editComment(item),
-                            onViewPhoto: () {
-                              final url = result.imageUrl.trim();
-                              if (url.isEmpty) return;
-                              _previewImage(item.title, url);
-                            },
-                            onRemovePhoto: () => _removeImage(item),
-                            onViewSample: () {
-                              final url = item.referenceImageUrl?.trim() ?? '';
-                              if (url.isEmpty) return;
-                              _previewImage(item.title, url);
-                            },
-                            onDelete: () => _removeItem(item),
-                          );
-                        },
-                      ),
-            ),
-          ],
-        ),
-      ),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
-          child: SizedBox(
-            height: 42,
-            child: OutlinedButton(
-              onPressed: () => Navigator.pop(context),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: AppTheme.neon,
-                side: BorderSide(color: AppTheme.neon),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-              child: Text(
-                'Ангилал хадгалах',
-                style: GoogleFonts.onest(
-                  fontWeight: FontWeight.w800,
-                  fontSize: 14,
-                ),
-              ),
+      body: Column(
+        children: [
+          ScreenHeader(
+            title: _cat.title,
+            subtitle: [
+              '$answered/${items.length} шалгасан',
+              if (plate.isNotEmpty) plate,
+            ].join(', '),
+            showBack: true,
+            onBack: () => Navigator.pop(context),
+            trailing: HeroCircleButton(
+              icon: Icons.add_rounded,
+              tooltip: 'Custom checklist нэмэх',
+              onPressed: _addCustomItem,
             ),
           ),
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+              children: [
+                if (isFuel)
+                  _FuelSlider(
+                    value: _s.fuelPercent,
+                    onChanged: (v) {
+                      setState(() => _s.fuelPercent = v);
+                      widget.onChanged();
+                    },
+                  ),
+                if (items.isEmpty)
+                  const EmptyState(
+                    icon: Icons.playlist_remove_rounded,
+                    title: 'Энэ ангиллын бүх шалгуурыг хассан байна.',
+                  )
+                else
+                  for (final item in items)
+                    _ItemCard(
+                      key: ValueKey('item_${item.id}'),
+                      item: item,
+                      result: _s.resultFor(item.id),
+                      uploading: _uploadingId == item.id,
+                      onStatus: (st) => _setStatus(item.id, st),
+                      onNote: (n) => _setNote(item.id, n),
+                      onImage: () => _chooseImageSource(item),
+                      onComment: () => _editComment(item),
+                      onViewPhoto: () {
+                        final url = _s.resultFor(item.id).imageUrl.trim();
+                        if (url.isEmpty) return;
+                        _previewImage(item.title, url);
+                      },
+                      onRemovePhoto: () => _removeImage(item),
+                      onViewSample: () {
+                        final url = item.referenceImageUrl?.trim() ?? '';
+                        if (url.isEmpty) return;
+                        _previewImage(item.title, url);
+                      },
+                      onDelete: () => _removeItem(item),
+                    ),
+              ],
+            ),
+          ),
+        ],
+      ),
+      bottomNavigationBar: BottomActionBar(
+        child: Row(
+          children: [
+            Expanded(
+              flex: 2,
+              child: SecondaryButton(label: 'Бүгд OK', onPressed: _markAllOk),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              flex: 3,
+              child: MainButton(
+                label: 'Ангилал хадгалах',
+                onPressed: () => Navigator.pop(context),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -569,50 +522,59 @@ class _FuelSlider extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+      padding: const EdgeInsets.fromLTRB(0, 16, 0, 10),
       decoration: BoxDecoration(
-        color: AppTheme.cardBg,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppTheme.borderColor),
+        border: Border(bottom: BorderSide(color: AppTheme.line)),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              Icon(Icons.local_gas_station_rounded, color: AppTheme.neon),
-              const SizedBox(width: 8),
-              Text(
-                'Түлшний хэмжээ',
-                style: GoogleFonts.onest(
-                  fontWeight: FontWeight.w800,
-                  color: AppTheme.darkText,
+              Icon(
+                Icons.local_gas_station_outlined,
+                color: AppTheme.accent,
+                size: 24,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  'Түлшний хэмжээ',
+                  style: GoogleFonts.onest(
+                    fontSize: 17,
+                    height: 24 / 17,
+                    fontWeight: FontWeight.w700,
+                    color: AppTheme.text,
+                  ),
                 ),
               ),
-              const Spacer(),
               Text(
                 '${value.round()}%',
                 style: GoogleFonts.onest(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w900,
-                  color: AppTheme.neon,
+                  fontSize: 30,
+                  height: 36 / 30,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.5,
+                  color: AppTheme.text,
+                  fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
             ],
           ),
           SliderTheme(
             data: SliderTheme.of(context).copyWith(
-              activeTrackColor: AppTheme.neon,
-              thumbColor: AppTheme.neon,
-              inactiveTrackColor: AppTheme.borderColor,
-              overlayColor: AppTheme.neon.withValues(alpha: 0.12),
+              activeTrackColor: AppTheme.accent,
+              thumbColor: AppTheme.accent,
+              inactiveTrackColor: AppTheme.line,
+              overlayColor: AppTheme.accent.withValues(alpha: 0.12),
+              trackHeight: 6,
             ),
             child: Slider(
               value: value,
               min: 0,
               max: 100,
               divisions: 20,
+              semanticFormatterCallback: (v) => '${v.round()}%',
               onChanged: onChanged,
             ),
           ),
@@ -623,7 +585,6 @@ class _FuelSlider extends StatelessWidget {
 }
 
 class _ItemCard extends StatelessWidget {
-  final int index;
   final ChecklistItemDef item;
   final ItemResult result;
   final bool uploading;
@@ -637,7 +598,7 @@ class _ItemCard extends StatelessWidget {
   final VoidCallback onDelete;
 
   const _ItemCard({
-    required this.index,
+    super.key,
     required this.item,
     required this.result,
     required this.uploading,
@@ -660,242 +621,308 @@ class _ItemCard extends StatelessWidget {
     final hasComment =
         (item.referenceComment?.trim().isNotEmpty ?? false) ||
         result.note.trim().isNotEmpty;
+    final hint = item.hint;
 
     return Container(
-      padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
+      padding: const EdgeInsets.fromLTRB(0, 8, 0, 16),
       decoration: BoxDecoration(
-        color: AppTheme.cardBg,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color:
-              isDefect
-                  ? const Color(0xFFE07A3D).withValues(alpha: 0.55)
-                  : result.status == CheckStatus.ok
-                  ? AppTheme.neon.withValues(alpha: 0.35)
-                  : AppTheme.borderColor,
-        ),
+        border: Border(bottom: BorderSide(color: AppTheme.line)),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                width: 22,
-                height: 22,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: AppTheme.screenBg,
-                  borderRadius: BorderRadius.circular(7),
-                ),
+              Expanded(
                 child: Text(
-                  '$index',
+                  item.title,
                   style: GoogleFonts.onest(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 11,
-                    color: AppTheme.mutedText,
+                    fontSize: 16,
+                    height: 21 / 16,
+                    fontWeight: FontWeight.w600,
+                    color: AppTheme.text,
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
+              _IconBtn(
+                icon:
+                    hasPhoto
+                        ? Icons.photo_camera_rounded
+                        : Icons.photo_camera_outlined,
+                active: hasPhoto,
+                tooltip: 'Зураг',
+                onPressed: onImage,
+              ),
+              _IconBtn(
+                icon:
+                    hasComment
+                        ? Icons.chat_bubble_rounded
+                        : Icons.chat_bubble_outline_rounded,
+                active: hasComment,
+                tooltip: 'Тайлбар',
+                onPressed: onComment,
+              ),
+              PopupMenuButton<String>(
+                tooltip: 'Бусад',
+                icon: Icon(Icons.more_horiz_rounded, color: AppTheme.muted),
+                constraints: const BoxConstraints(minWidth: 200),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                color: AppTheme.card,
+                onSelected: (v) => v == 'sample' ? onViewSample() : onDelete(),
+                itemBuilder:
+                    (_) => [
+                      if (hasSample)
+                        PopupMenuItem(
+                          value: 'sample',
+                          height: 48,
                           child: Text(
-                            item.title,
+                            'Жишээ зураг харах',
                             style: GoogleFonts.onest(
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.w800,
-                              height: 1.25,
-                              color: AppTheme.darkText,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                              color: AppTheme.text,
                             ),
                           ),
                         ),
-                        const SizedBox(width: 6),
-                        GestureDetector(
-                          onTap: onDelete,
-                          child: Container(
-                            width: 24,
-                            height: 24,
-                            decoration: BoxDecoration(
-                              color: const Color(0x33D9534F),
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(
-                                color: const Color(0xFFD9534F),
-                              ),
-                            ),
-                            child: const Icon(
-                              Icons.delete_outline_rounded,
-                              size: 14,
-                              color: Color(0xFFD9534F),
-                            ),
+                      PopupMenuItem(
+                        value: 'delete',
+                        height: 48,
+                        child: Text(
+                          'Шалгуурыг хасах',
+                          style: GoogleFonts.onest(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            color: AppTheme.danger,
                           ),
-                        ),
-                      ],
-                    ),
-                    if (item.hint != null) ...[
-                      const SizedBox(height: 3),
-                      Text(
-                        item.hint!,
-                        style: GoogleFonts.onest(
-                          fontSize: 11,
-                          height: 1.3,
-                          color: AppTheme.mutedText,
                         ),
                       ),
                     ],
-                  ],
-                ),
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          if (hint != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Text(
+                hint,
+                style: GoogleFonts.onest(
+                  fontSize: 14,
+                  height: 19 / 14,
+                  color: AppTheme.muted,
+                ),
+              ),
+            ),
+          const SizedBox(height: 4),
           Row(
             children: [
               _StatusBtn(
                 label: 'OK',
-                icon: Icons.check_rounded,
                 selected: result.status == CheckStatus.ok,
-                color: AppTheme.neon,
+                fill: AppTheme.accent,
+                onFill: AppTheme.onAccent,
                 onTap: () => onStatus(CheckStatus.ok),
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: 8),
               _StatusBtn(
                 label: 'Гэмтэл',
-                icon: Icons.priority_high_rounded,
-                selected: result.status == CheckStatus.defect,
-                color: const Color(0xFFC4562A),
+                selected: isDefect,
+                fill: AppTheme.defect,
+                onFill: AppTheme.onDefect,
                 onTap: () => onStatus(CheckStatus.defect),
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: 8),
               _StatusBtn(
                 label: 'N/A',
-                icon: Icons.remove_rounded,
                 selected: result.status == CheckStatus.na,
-                color: AppTheme.mutedText,
+                fill: AppTheme.line,
+                onFill: AppTheme.text,
+                border: AppTheme.muted,
                 onTap: () => onStatus(CheckStatus.na),
               ),
             ],
           ),
-          const SizedBox(height: 6),
-          Row(
-            children: [
-              _StatusBtn(
-                label: 'Зураг',
-                icon: Icons.image_outlined,
-                selected: hasPhoto,
-                color: AppTheme.neon,
-                onTap: onImage,
-              ),
-              const SizedBox(width: 6),
-              _StatusBtn(
-                label: 'Тайлбар',
-                icon: Icons.chat_bubble_outline_rounded,
-                selected: hasComment,
-                color: AppTheme.neon,
-                onTap: onComment,
-              ),
-            ],
-          ),
-          if (hasSample) ...[
-            const SizedBox(height: 6),
-            GestureDetector(
-              onTap: onViewSample,
-              child: Text(
-                'Жишээ зураг харах',
-                style: GoogleFonts.onest(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  color: AppTheme.neon,
+          if (uploading) ...[
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: AppTheme.accent,
+                  ),
                 ),
+                const SizedBox(width: 8),
+                Text(
+                  'Зураг илгээж байна…',
+                  style: GoogleFonts.onest(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: AppTheme.muted,
+                  ),
+                ),
+              ],
+            ),
+          ],
+          if (isDefect) ...[
+            const SizedBox(height: 10),
+            SizedBox(
+              height: 84,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _PhotoTile(
+                    url: hasPhoto ? photoUrl : null,
+                    onTap: hasPhoto ? onViewPhoto : onImage,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _DefectNoteField(
+                      key: ValueKey('note_${item.id}'),
+                      initial: result.note,
+                      onChanged: onNote,
+                    ),
+                  ),
+                ],
               ),
             ),
           ],
-          if (uploading || hasPhoto) ...[
-            const SizedBox(height: 8),
-            if (uploading)
-              Row(
-                children: [
-                  SizedBox(
-                    width: 14,
-                    height: 14,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: AppTheme.neon,
-                    ),
-                  ),
+          if (hasPhoto && !uploading) ...[
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                if (!isDefect) ...[
+                  _Thumb(url: photoUrl, onTap: onViewPhoto),
                   const SizedBox(width: 8),
-                  Text(
-                    'Зураг илгээж байна…',
+                ],
+                TextButton(
+                  onPressed: onRemovePhoto,
+                  style: TextButton.styleFrom(
+                    foregroundColor: AppTheme.danger,
+                    minimumSize: const Size(0, 44),
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                  ),
+                  child: Text(
+                    'Зураг хасах',
                     style: GoogleFonts.onest(
-                      fontSize: 11,
+                      fontSize: 14,
                       fontWeight: FontWeight.w700,
-                      color: AppTheme.mutedText,
                     ),
                   ),
-                ],
-              )
-            else
-              Row(
-                children: [
-                  GestureDetector(
-                    onTap: onViewPhoto,
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(8),
-                      child: Image.network(
-                        photoUrl,
-                        width: 52,
-                        height: 52,
-                        fit: BoxFit.cover,
-                        errorBuilder:
-                            (_, __, ___) => Container(
-                              width: 52,
-                              height: 52,
-                              color: AppTheme.screenBg,
-                              child: Icon(
-                                Icons.broken_image_outlined,
-                                size: 18,
-                                color: AppTheme.mutedText,
-                              ),
-                            ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  TextButton(
-                    onPressed: onRemovePhoto,
-                    style: TextButton.styleFrom(
-                      visualDensity: VisualDensity.compact,
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
-                      minimumSize: const Size(0, 32),
-                    ),
-                    child: Text(
-                      'Зураг хасах',
-                      style: GoogleFonts.onest(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w800,
-                        color: const Color(0xFFD9534F),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-          ],
-          if (isDefect) ...[
-            const SizedBox(height: 8),
-            _DefectNoteField(
-              key: ValueKey('note_${item.id}'),
-              initial: result.note,
-              onChanged: onNote,
+                ),
+              ],
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+class _IconBtn extends StatelessWidget {
+  final IconData icon;
+  final bool active;
+  final String tooltip;
+  final VoidCallback onPressed;
+
+  const _IconBtn({
+    required this.icon,
+    required this.active,
+    required this.tooltip,
+    required this.onPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      tooltip: tooltip,
+      onPressed: onPressed,
+      constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+      padding: EdgeInsets.zero,
+      icon: Icon(
+        icon,
+        size: 24,
+        color: active ? AppTheme.accent : AppTheme.muted,
+      ),
+    );
+  }
+}
+
+/// Defect photo: the picture (tap to view) or a camera to add one.
+class _PhotoTile extends StatelessWidget {
+  final String? url;
+  final VoidCallback onTap;
+
+  const _PhotoTile({required this.url, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final u = url;
+    return Tooltip(
+      message: 'Зураг',
+      child: Material(
+        color: AppTheme.defectBg,
+        borderRadius: BorderRadius.circular(14),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: SizedBox(
+            width: 84,
+            child:
+                u == null
+                    ? Icon(
+                      Icons.photo_camera_outlined,
+                      color: AppTheme.defect,
+                      size: 30,
+                    )
+                    : Image.network(
+                      u,
+                      fit: BoxFit.cover,
+                      errorBuilder:
+                          (_, __, ___) => Icon(
+                            Icons.broken_image_outlined,
+                            color: AppTheme.muted,
+                          ),
+                    ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Thumb extends StatelessWidget {
+  final String url;
+  final VoidCallback onTap;
+
+  const _Thumb({required this.url, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(10),
+        child: Image.network(
+          url,
+          width: 52,
+          height: 52,
+          fit: BoxFit.cover,
+          errorBuilder:
+              (_, __, ___) => Container(
+                width: 52,
+                height: 52,
+                color: AppTheme.line,
+                child: Icon(
+                  Icons.broken_image_outlined,
+                  size: 18,
+                  color: AppTheme.mutedText,
+                ),
+              ),
+        ),
       ),
     );
   }
@@ -935,21 +962,15 @@ class _DefectNoteFieldState extends State<_DefectNoteField> {
     return TextField(
       controller: _c,
       onChanged: widget.onChanged,
-      maxLines: 2,
-      style: GoogleFonts.onest(
-        fontSize: 14,
-        fontWeight: FontWeight.w600,
-        color: AppTheme.darkText,
-      ),
-      decoration: InputDecoration(
-        hintText: 'Гэмтлийн тайлбар…',
-        hintStyle: GoogleFonts.onest(color: AppTheme.mutedText),
-        filled: true,
-        fillColor: AppTheme.screenBg,
-        contentPadding: const EdgeInsets.all(12),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide.none,
+      maxLines: null,
+      expands: true,
+      textAlignVertical: TextAlignVertical.top,
+      style: appInputTextStyle.copyWith(fontSize: 15, height: 21 / 15),
+      decoration: appInputDecoration(
+        hint: 'Гэмтлийн тайлбар…',
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 12,
+          vertical: 10,
         ),
       ),
     );
@@ -958,58 +979,58 @@ class _DefectNoteFieldState extends State<_DefectNoteField> {
 
 class _StatusBtn extends StatelessWidget {
   final String label;
-  final IconData icon;
   final bool selected;
-  final Color color;
+  final Color fill;
+  final Color onFill;
+  final Color? border;
   final VoidCallback onTap;
 
   const _StatusBtn({
     required this.label,
-    required this.icon,
     required this.selected,
-    required this.color,
+    required this.fill,
+    required this.onFill,
     required this.onTap,
+    this.border,
   });
 
   @override
   Widget build(BuildContext context) {
     return Expanded(
-      child: Material(
-        color: selected ? color.withValues(alpha: 0.16) : AppTheme.screenBg,
-        borderRadius: BorderRadius.circular(10),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(10),
-          child: Container(
-            padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 2),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(
-                color: selected ? color : AppTheme.borderColor,
-                width: selected ? 1.4 : 1,
-              ),
+      child: Semantics(
+        button: true,
+        selected: selected,
+        child: Material(
+          color: selected ? fill : AppTheme.card,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+            side: BorderSide(
+              color: selected ? (border ?? fill) : AppTheme.line,
+              width: 2,
             ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  icon,
-                  size: 13,
-                  color: selected ? color : AppTheme.mutedText,
-                ),
-                const SizedBox(width: 3),
-                Flexible(
-                  child: Text(
-                    label,
-                    overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.onest(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w800,
-                      color: selected ? color : AppTheme.mutedText,
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: SizedBox(
+              height: 48,
+              child: Center(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      style: GoogleFonts.onest(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: selected ? onFill : AppTheme.text,
+                      ),
                     ),
                   ),
                 ),
-              ],
+              ),
             ),
           ),
         ),

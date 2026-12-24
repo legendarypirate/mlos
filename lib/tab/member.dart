@@ -17,6 +17,7 @@ import '../services/device_settings_service.dart';
 import '../services/mobile_session_store.dart';
 import '../theme/theme_provider.dart';
 import '../widgets/hero_header.dart';
+import '../widgets/list_row.dart';
 import '../widgets/notification_bell_button.dart';
 
 class Member extends StatefulWidget {
@@ -329,45 +330,8 @@ class _MemberState extends State<Member> {
     );
   }
 
-  BoxDecoration get _rowDivider => BoxDecoration(
-    border: Border(bottom: BorderSide(color: AppTheme.line)),
-  );
-
-  Widget _rowLabel(String title, {Color? color, FontWeight? weight}) {
-    return Expanded(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Text(
-          title,
-          style: GoogleFonts.onest(
-            fontSize: 16,
-            fontWeight: weight ?? FontWeight.w600,
-            color: color ?? AppTheme.text,
-          ),
-        ),
-      ),
-    );
-  }
-
   Widget _menuRow(IconData icon, String title, VoidCallback onTap) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 54),
-          decoration: _rowDivider,
-          child: Row(
-            children: [
-              Icon(icon, color: AppTheme.accent, size: 24),
-              const SizedBox(width: 14),
-              _rowLabel(title),
-              Icon(Icons.chevron_right_rounded, color: AppTheme.muted, size: 22),
-            ],
-          ),
-        ),
-      ),
-    );
+    return ListRow(icon: icon, title: title, minHeight: 54, onTap: onTap);
   }
 
   Widget _switchRow({
@@ -376,48 +340,26 @@ class _MemberState extends State<Member> {
     required bool value,
     required ValueChanged<bool> onChanged,
   }) {
-    return MergeSemantics(
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: () => onChanged(!value),
-          child: Container(
-            constraints: const BoxConstraints(minHeight: 54),
-            decoration: _rowDivider,
-            child: Row(
-              children: [
-                Icon(icon, color: AppTheme.accent, size: 24),
-                const SizedBox(width: 14),
-                _rowLabel(title),
-                Switch(value: value, onChanged: onChanged),
-              ],
-            ),
-          ),
-        ),
-      ),
+    return ListRow(
+      icon: icon,
+      title: title,
+      minHeight: 54,
+      mergeSemantics: true,
+      onTap: () => onChanged(!value),
+      trailing: Switch(value: value, onChanged: onChanged),
     );
   }
 
   Widget _logoutRow() {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: _confirmLogout,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 54),
-          child: Row(
-            children: [
-              Icon(Icons.logout_rounded, color: AppTheme.danger, size: 24),
-              const SizedBox(width: 14),
-              _rowLabel(
-                'Гарах',
-                color: AppTheme.danger,
-                weight: FontWeight.w700,
-              ),
-            ],
-          ),
-        ),
-      ),
+    return ListRow(
+      icon: Icons.logout_rounded,
+      title: 'Гарах',
+      color: AppTheme.danger,
+      weight: FontWeight.w700,
+      minHeight: 54,
+      showChevron: false,
+      divider: false,
+      onTap: _confirmLogout,
     );
   }
 }

@@ -63,7 +63,7 @@ class _ShopHubScreenState extends State<ShopHubScreen> {
         child: SafeArea(
           child: Column(
             children: [
-              ScreenHeader(title: 'ДЭЛГҮҮР', showBack: widget.showBack),
+              ScreenHeader(title: 'Дэлгүүр', showBack: widget.showBack),
               const Expanded(child: Center(child: CircularProgressIndicator())),
             ],
           ),
@@ -93,7 +93,7 @@ class _ShopHubScreenState extends State<ShopHubScreen> {
         child: SafeArea(
           child: Column(
             children: [
-              ScreenHeader(title: 'ДЭЛГҮҮР', showBack: widget.showBack),
+              ScreenHeader(title: 'Дэлгүүр', showBack: widget.showBack),
               Expanded(
                 child: Center(
                   child: Padding(
@@ -128,7 +128,7 @@ class _ShopHubScreenState extends State<ShopHubScreen> {
           bottom: false,
           child: Column(
             children: [
-              ScreenHeader(title: 'ДЭЛГҮҮР', showBack: widget.showBack),
+              ScreenHeader(title: 'Дэлгүүр', showBack: widget.showBack),
               Container(
                 color: AppTheme.cardBg,
                 child: TabBar(

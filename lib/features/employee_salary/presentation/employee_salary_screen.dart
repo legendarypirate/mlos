@@ -92,7 +92,7 @@ class _EmployeeSalaryScreenState extends State<EmployeeSalaryScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            const ScreenHeader(title: 'МИНИЙ ЦАЛИН', showBack: true),
+            const ScreenHeader(title: 'Миний цалин', showBack: true),
             Padding(
               padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
               child: _buildMonthBar(),

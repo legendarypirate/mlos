@@ -2,6 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:skyradio/color/color.dart';
+import 'package:skyradio/widgets/form_fields.dart';
+import 'package:skyradio/widgets/hero_header.dart';
+import 'package:skyradio/widgets/license_plate.dart';
+import 'package:skyradio/widgets/list_row.dart';
+import 'package:skyradio/widgets/main_button.dart';
 
 import '../data/coal_checklist.dart';
 import '../inspection_api.dart';
@@ -142,7 +147,7 @@ class _InspectionSummaryScreenState extends State<InspectionSummaryScreen> {
           'Хүлээлцэх амжилттай бүртгэгдлээ',
           style: GoogleFonts.onest(fontWeight: FontWeight.w700),
         ),
-        backgroundColor: const Color(0xFF1B5E4A),
+        backgroundColor: AppTheme.snackSuccess,
       ),
     );
 
@@ -158,276 +163,236 @@ class _InspectionSummaryScreenState extends State<InspectionSummaryScreen> {
     final answered = s.answeredCount(_cats);
     final total = s.totalCount(_cats);
     final locked = widget.readOnly || s.isComplete;
+    final ready = _driverAck && _receiverAck;
 
     return Scaffold(
       backgroundColor: AppTheme.screenBg,
-      body: SafeArea(
-        child: Column(
-          children: [
-            Container(
-              color: AppTheme.cardBg,
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-              child: Row(
-                children: [
-                  IconButton(
-                    onPressed: () => Navigator.pop(context),
-                    icon: Icon(
-                      Icons.arrow_back_ios_new,
-                      size: 18,
-                      color: AppTheme.darkText,
-                    ),
-                  ),
-                  Expanded(
-                    child: Text(
-                      locked ? 'Хүлээлцэх тайлан' : 'Дүгнэлт',
-                      textAlign: TextAlign.center,
-                      style: GoogleFonts.onest(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w800,
-                        color: AppTheme.neon,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 48),
-                ],
-              ),
-            ),
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-                children: [
-                  _VehicleHero(session: s),
-                  const SizedBox(height: 14),
-                  Row(
+      body: Column(
+        children: [
+          _VehicleHero(
+            session: s,
+            title: locked ? 'Хүлээлцэх тайлан' : 'Дүгнэлт',
+            onBack: () => Navigator.pop(context),
+          ),
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
+              children: [
+                _Block(
+                  top: 0,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _MiniStat(
-                        label: 'Шалгасан',
-                        value: '$answered/$total',
-                        icon: Icons.checklist_rounded,
-                      ),
-                      const SizedBox(width: 10),
+                      _MiniStat(label: 'Шалгасан', value: '$answered/$total'),
                       _MiniStat(
                         label: 'Гэмтэл',
                         value: '${defects.length}',
-                        icon: Icons.report_problem_outlined,
                         warn: defects.isNotEmpty,
                       ),
-                      const SizedBox(width: 10),
                       _MiniStat(
                         label: 'Түлш',
                         value: '${s.fuelPercent.round()}%',
-                        icon: Icons.local_gas_station_rounded,
                       ),
                     ],
                   ),
-                  const SizedBox(height: 20),
-                  Text(
-                    defects.isEmpty ? 'Гэмтэл илрээгүй' : 'Илэрсэн гэмтэл',
-                    style: GoogleFonts.onest(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w800,
-                      color: AppTheme.mutedText,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  if (defects.isEmpty)
-                    Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: AppTheme.neon.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                          color: AppTheme.neon.withValues(alpha: 0.3),
-                        ),
+                ),
+                _Block(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SectionTitle(
+                        defects.isEmpty ? 'Гэмтэл илрээгүй' : 'Илэрсэн гэмтэл',
                       ),
-                      child: Row(
-                        children: [
-                          Icon(Icons.verified_rounded, color: AppTheme.neon),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Text(
-                              'Бүх шалгасан зүйлс хэвийн. Техник хүлээлгэхэд бэлэн.',
-                              style: GoogleFonts.onest(
-                                fontWeight: FontWeight.w700,
-                                color: AppTheme.darkText,
-                                height: 1.35,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    )
-                  else
-                    ...defects.map(
-                      (d) => Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
-                        child: Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.all(12),
+                      const SizedBox(height: 12),
+                      if (defects.isEmpty)
+                        Container(
+                          padding: const EdgeInsets.all(16),
                           decoration: BoxDecoration(
-                            color: AppTheme.cardBg,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: const Color(0xFFE07A3D)
-                                  .withValues(alpha: 0.4),
-                            ),
+                            color: AppTheme.tint,
+                            borderRadius: BorderRadius.circular(20),
                           ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                          child: Row(
                             children: [
-                              Text(
-                                d.category,
-                                style: GoogleFonts.onest(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w800,
-                                  color: const Color(0xFFC4562A),
-                                ),
+                              Icon(
+                                Icons.verified_rounded,
+                                color: AppTheme.accent,
                               ),
-                              Text(
-                                d.title,
-                                style: GoogleFonts.onest(
-                                  fontWeight: FontWeight.w800,
-                                  color: AppTheme.darkText,
-                                ),
-                              ),
-                              if (d.note.isNotEmpty) ...[
-                                const SizedBox(height: 4),
-                                Text(
-                                  d.note,
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Text(
+                                  'Бүх шалгасан зүйлс хэвийн. Техник хүлээлгэхэд бэлэн.',
                                   style: GoogleFonts.onest(
-                                    fontSize: 13,
-                                    color: AppTheme.mutedText,
+                                    fontSize: 15,
+                                    height: 21 / 15,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppTheme.text,
                                   ),
                                 ),
-                              ],
+                              ),
                             ],
                           ),
+                        )
+                      else
+                        for (var i = 0; i < defects.length; i++)
+                          _DefectItem(
+                            row: defects[i],
+                            last: i == defects.length - 1,
+                          ),
+                    ],
+                  ),
+                ),
+                if (_infoRows(s).isNotEmpty)
+                  _Block(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const SectionTitle('Мэдээлэл'),
+                        const SizedBox(height: 4),
+                        for (final (label, value) in _infoRows(s))
+                          _InfoRow(label: label, value: value),
+                      ],
+                    ),
+                  ),
+                _Block(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const SectionTitle('Хүлээлцэх бичлэг'),
+                      const SizedBox(height: 12),
+                      HandoverVideoCard(
+                        videoUrl: s.videoUrl,
+                        enabled: !locked,
+                        showTitle: false,
+                        onChanged: (url) => setState(() => s.videoUrl = url),
+                      ),
+                    ],
+                  ),
+                ),
+                _Block(
+                  divider: !locked,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const SectionTitle('Ерөнхий тэмдэглэл'),
+                      const SizedBox(height: 10),
+                      TextField(
+                        controller: _note,
+                        enabled: !locked,
+                        maxLines: 3,
+                        minLines: 3,
+                        style: appInputTextStyle,
+                        decoration: appInputDecoration(
+                          hint: 'Нэмэлт мэдээлэл…',
                         ),
                       ),
-                    ),
-                  const SizedBox(height: 20),
-                  HandoverVideoCard(
-                    videoUrl: s.videoUrl,
-                    enabled: !locked,
-                    onChanged: (url) => setState(() => s.videoUrl = url),
+                    ],
                   ),
-                  const SizedBox(height: 20),
+                ),
+                if (!locked)
+                  _Block(
+                    divider: false,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const SectionTitle('Баталгаажуулалт'),
+                        const SizedBox(height: 10),
+                        _AckTile(
+                          title: s.driverName.isEmpty
+                              ? 'Өгч байгаа жолооч'
+                              : s.driverName,
+                          subtitle: 'Техник шалгаж, хүлээлгэнэ',
+                          value: _driverAck,
+                          onChanged: (v) => setState(() => _driverAck = v),
+                        ),
+                        const SizedBox(height: 10),
+                        _AckTile(
+                          title: s.receiverName.isEmpty
+                              ? 'Хүлээн авч байгаа'
+                              : s.receiverName,
+                          subtitle: 'Техник хүлээн авч, хариуцна',
+                          value: _receiverAck,
+                          onChanged: (v) => setState(() => _receiverAck = v),
+                        ),
+                      ],
+                    ),
+                  ),
+                if (s.completedAt != null) ...[
+                  const SizedBox(height: 16),
                   Text(
-                    'Ерөнхий тэмдэглэл',
+                    'Дууссан: ${DateFormat('yyyy.MM.dd HH:mm').format(s.completedAt!)}',
+                    textAlign: TextAlign.center,
                     style: GoogleFonts.onest(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w800,
+                      fontSize: 14,
                       color: AppTheme.mutedText,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  TextField(
-                    controller: _note,
-                    enabled: !locked,
-                    maxLines: 3,
-                    style: GoogleFonts.onest(
                       fontWeight: FontWeight.w600,
-                      color: AppTheme.darkText,
-                    ),
-                    decoration: InputDecoration(
-                      hintText: 'Нэмэлт мэдээлэл…',
-                      hintStyle: GoogleFonts.onest(color: AppTheme.mutedText),
-                      filled: true,
-                      fillColor: AppTheme.cardBg,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        borderSide: BorderSide(color: AppTheme.borderColor),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        borderSide: BorderSide(color: AppTheme.borderColor),
-                      ),
                     ),
                   ),
-                  if (!locked) ...[
-                    const SizedBox(height: 20),
-                    Text(
-                      'Баталгаажуулалт',
-                      style: GoogleFonts.onest(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w800,
-                        color: AppTheme.mutedText,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    _AckTile(
-                      title: s.driverName.isEmpty
-                          ? 'Өгч байгаа жолооч'
-                          : s.driverName,
-                      subtitle: 'Техник шалгаж, хүлээлгэнэ',
-                      value: _driverAck,
-                      onChanged: (v) => setState(() => _driverAck = v),
-                    ),
-                    const SizedBox(height: 8),
-                    _AckTile(
-                      title: s.receiverName.isEmpty
-                          ? 'Хүлээн авч байгаа'
-                          : s.receiverName,
-                      subtitle: 'Техник хүлээн авч, хариуцна',
-                      value: _receiverAck,
-                      onChanged: (v) => setState(() => _receiverAck = v),
-                    ),
-                  ],
-                  if (s.completedAt != null) ...[
-                    const SizedBox(height: 16),
-                    Text(
-                      'Дууссан: ${DateFormat('yyyy.MM.dd HH:mm').format(s.completedAt!)}',
-                      textAlign: TextAlign.center,
-                      style: GoogleFonts.onest(
-                        fontSize: 12,
-                        color: AppTheme.mutedText,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
                 ],
-              ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
       bottomNavigationBar: locked
           ? null
-          : SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-                child: SizedBox(
-                  height: 52,
-                  child: FilledButton(
-                    onPressed: _saving ? null : _finish,
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppTheme.neon,
-                      foregroundColor: AppTheme.onNeon,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                    ),
-                    child: _saving
-                        ? SizedBox(
-                            width: 22,
-                            height: 22,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: AppTheme.onNeon,
-                            ),
-                          )
-                        : Text(
-                            'Хүлээлцэх баталгаажуулах',
-                            style: GoogleFonts.onest(
-                              fontWeight: FontWeight.w800,
-                              fontSize: 16,
-                            ),
-                          ),
-                  ),
-                ),
+          : BottomActionBar(
+              // Grey until both sides confirm, but still tappable: _finish()
+              // shows the video / confirmation messages in the same order.
+              child: MainButton(
+                label: ready
+                    ? 'Хүлээлцэх баталгаажуулах'
+                    : 'Хоёр тал баталгаажуулна уу',
+                muted: !ready,
+                loading: _saving,
+                onPressed: _finish,
               ),
             ),
     );
+  }
+
+  /// Every field the old hero card showed, skipping the empty ones.
+  List<(String, String)> _infoRows(InspectionSession s) {
+    String person(String name, String phone) =>
+        phone.isEmpty ? name : '$name, $phone';
+    String trailer(String plate, String customs, String chassis, String year) =>
+        [
+          plate,
+          if (customs.isNotEmpty) 'Гааль $customs',
+          if (chassis.isNotEmpty) 'Арал $chassis',
+          if (year.isNotEmpty) year,
+        ].join(', ');
+    return [
+      if (s.route.isNotEmpty) ('Чиглэл', s.route),
+      if (s.driverName.isNotEmpty)
+        ('Өгсөн', person(s.driverName, s.driverPhone)),
+      if (s.receiverName.isNotEmpty)
+        ('Авсан', person(s.receiverName, s.receiverPhone)),
+      if (s.mechanicName.isNotEmpty) ('Механик', s.mechanicName),
+      if (s.managerName.isNotEmpty) ('Менежер', s.managerName),
+      if (s.chassisNumber.isNotEmpty) ('Арал №', s.chassisNumber),
+      if (s.manufactureYear.isNotEmpty) ('Он', s.manufactureYear),
+      if (s.companyName.isNotEmpty) ('Байгууллага', s.companyName),
+      if (s.trailer1Plate.isNotEmpty)
+        (
+          'Чиргүүл 1',
+          trailer(
+            s.trailer1Plate,
+            s.trailer1Customs,
+            s.trailer1Chassis,
+            s.trailer1Year,
+          ),
+        ),
+      if (s.trailer2Plate.isNotEmpty)
+        (
+          'Чиргүүл 2',
+          trailer(
+            s.trailer2Plate,
+            s.trailer2Customs,
+            s.trailer2Chassis,
+            s.trailer2Year,
+          ),
+        ),
+    ];
   }
 }
 
@@ -438,164 +403,99 @@ class _DefectRow {
   _DefectRow(this.category, this.title, this.note);
 }
 
-class _VehicleHero extends StatelessWidget {
-  final InspectionSession session;
-  const _VehicleHero({required this.session});
+/// Section of the report with a 1px line under it.
+class _Block extends StatelessWidget {
+  final Widget child;
+  final double top;
+  final bool divider;
+
+  const _Block({required this.child, this.top = 18, this.divider = true});
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(18),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: AppTheme.isDark
-              ? const [Color(0xFF1A2420), Color(0xFF121A17)]
-              : const [Color(0xFFE8F5F1), Color(0xFFDDE8F0)],
-        ),
-        border: Border.all(color: AppTheme.neon.withValues(alpha: 0.25)),
-      ),
+      padding: EdgeInsets.only(top: top, bottom: 18),
+      decoration:
+          divider
+              ? BoxDecoration(
+                border: Border(bottom: BorderSide(color: AppTheme.line)),
+              )
+              : null,
+      child: child,
+    );
+  }
+}
+
+/// Header: back, title, the plate and the vehicle line.
+class _VehicleHero extends StatelessWidget {
+  final InspectionSession session;
+  final String title;
+  final VoidCallback onBack;
+
+  const _VehicleHero({
+    required this.session,
+    required this.title,
+    required this.onBack,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final line1 = [
+      session.kind.labelMn,
+      if (session.makeModelLabel.isNotEmpty) session.makeModelLabel,
+    ].join(', ');
+    final line2 = [
+      if (session.odometerKm.isNotEmpty) '${session.odometerKm} км',
+      if (session.trailersLabel.isNotEmpty) 'чиргүүл ${session.trailersLabel}',
+    ].join(', ');
+    return HeroHeader(
+      padding: const EdgeInsets.fromLTRB(20, 24, 20, 22),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            session.kind.labelMn,
-            style: GoogleFonts.onest(
-              fontSize: 12,
-              fontWeight: FontWeight.w800,
-              color: AppTheme.neon,
-              letterSpacing: 0.5,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            session.tractorPlate,
-            style: GoogleFonts.onest(
-              fontSize: 26,
-              fontWeight: FontWeight.w900,
-              color: AppTheme.darkText,
-            ),
-          ),
-          if (session.makeModelLabel.isNotEmpty)
-            Text(
-              session.makeModelLabel,
-              style: GoogleFonts.onest(
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-                color: AppTheme.neon,
-              ),
-            ),
-          if (session.chassisNumber.isNotEmpty ||
-              session.odometerKm.isNotEmpty ||
-              session.manufactureYear.isNotEmpty) ...[
-            const SizedBox(height: 4),
-            Text(
-              [
-                if (session.chassisNumber.isNotEmpty)
-                  'Арал: ${session.chassisNumber}',
-                if (session.odometerKm.isNotEmpty) '${session.odometerKm} км',
-                if (session.manufactureYear.isNotEmpty)
-                  'Он: ${session.manufactureYear}',
-              ].join(' · '),
-              style: GoogleFonts.onest(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: AppTheme.mutedText,
-              ),
-            ),
-          ],
-          if (session.companyName.isNotEmpty)
-            Text(
-              session.companyName,
-              style: GoogleFonts.onest(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: AppTheme.mutedText,
-              ),
-            ),
-          if (session.trailer1Plate.isNotEmpty)
-            Text(
-              [
-                'Чиргүүл 1: ${session.trailer1Plate}',
-                if (session.trailer1Customs.isNotEmpty)
-                  'Гааль ${session.trailer1Customs}',
-                if (session.trailer1Chassis.isNotEmpty)
-                  'Арал ${session.trailer1Chassis}',
-                if (session.trailer1Year.isNotEmpty)
-                  session.trailer1Year,
-              ].join(' · '),
-              style: GoogleFonts.onest(
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-                color: AppTheme.mutedText,
-              ),
-            ),
-          if (session.trailer2Plate.isNotEmpty)
-            Text(
-              [
-                'Чиргүүл 2: ${session.trailer2Plate}',
-                if (session.trailer2Customs.isNotEmpty)
-                  'Гааль ${session.trailer2Customs}',
-                if (session.trailer2Chassis.isNotEmpty)
-                  'Арал ${session.trailer2Chassis}',
-                if (session.trailer2Year.isNotEmpty)
-                  session.trailer2Year,
-              ].join(' · '),
-              style: GoogleFonts.onest(
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-                color: AppTheme.mutedText,
-              ),
-            ),
-          const SizedBox(height: 8),
-          if (session.route.isNotEmpty)
-            Row(
-              children: [
-                Icon(Icons.route_rounded, size: 16, color: AppTheme.mutedText),
-                const SizedBox(width: 6),
-                Expanded(
+          Row(
+            children: [
+              HeroCircleButton.back(onPressed: onBack),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Semantics(
+                  header: true,
                   child: Text(
-                    session.route,
+                    title,
                     style: GoogleFonts.onest(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: AppTheme.mutedText,
+                      fontSize: 22,
+                      height: 28 / 22,
+                      fontWeight: FontWeight.w800,
+                      color: Colors.white,
                     ),
                   ),
                 ),
-              ],
+              ),
+            ],
+          ),
+          if (session.tractorPlate.isNotEmpty) ...[
+            const SizedBox(height: 20),
+            LicensePlate(session.tractorPlate, size: PlateSize.xlarge),
+          ],
+          const SizedBox(height: 12),
+          Text(
+            line1,
+            style: GoogleFonts.onest(
+              fontSize: 16,
+              height: 22 / 16,
+              fontWeight: FontWeight.w600,
+              color: Colors.white,
             ),
-          if (session.driverName.isNotEmpty ||
-              session.receiverName.isNotEmpty ||
-              session.mechanicName.isNotEmpty ||
-              session.managerName.isNotEmpty) ...[
-            const SizedBox(height: 10),
+          ),
+          if (line2.isNotEmpty)
             Text(
-              [
-                if (session.driverName.isNotEmpty)
-                  session.driverPhone.isEmpty
-                      ? 'Өгсөн: ${session.driverName}'
-                      : 'Өгсөн: ${session.driverName} · ${session.driverPhone}',
-                if (session.receiverName.isNotEmpty)
-                  session.receiverPhone.isEmpty
-                      ? 'Авсан: ${session.receiverName}'
-                      : 'Авсан: ${session.receiverName} · ${session.receiverPhone}',
-                if (session.mechanicName.isNotEmpty)
-                  'Механик: ${session.mechanicName}',
-                if (session.managerName.isNotEmpty)
-                  'Менежер: ${session.managerName}',
-              ].join('\n'),
+              line2,
               style: GoogleFonts.onest(
-                fontSize: 12,
-                height: 1.45,
-                fontWeight: FontWeight.w600,
-                color: AppTheme.mutedText,
+                fontSize: 14,
+                height: 20 / 14,
+                color: AppTheme.heroMuted,
               ),
             ),
-          ],
         ],
       ),
     );
@@ -605,49 +505,145 @@ class _VehicleHero extends StatelessWidget {
 class _MiniStat extends StatelessWidget {
   final String label;
   final String value;
-  final IconData icon;
   final bool warn;
 
-  const _MiniStat({
-    required this.label,
-    required this.value,
-    required this.icon,
-    this.warn = false,
-  });
+  const _MiniStat({required this.label, required this.value, this.warn = false});
 
   @override
   Widget build(BuildContext context) {
-    final c = warn ? const Color(0xFFC4562A) : AppTheme.neon;
     return Expanded(
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-        decoration: BoxDecoration(
-          color: AppTheme.cardBg,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppTheme.borderColor),
-        ),
-        child: Column(
-          children: [
-            Icon(icon, size: 18, color: c),
-            const SizedBox(height: 4),
-            Text(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
               value,
               style: GoogleFonts.onest(
-                fontSize: 16,
-                fontWeight: FontWeight.w900,
-                color: warn ? c : AppTheme.darkText,
+                fontSize: 26,
+                height: 32 / 26,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.5,
+                color: warn ? AppTheme.defect : AppTheme.text,
+                fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
-            Text(
-              label,
-              style: GoogleFonts.onest(
-                fontSize: 10,
+          ),
+          Text(
+            label,
+            style: GoogleFonts.onest(
+              fontSize: 14,
+              height: 19 / 14,
+              color: AppTheme.muted,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DefectItem extends StatelessWidget {
+  final _DefectRow row;
+  final bool last;
+
+  const _DefectItem({required this.row, required this.last});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      decoration:
+          last
+              ? null
+              : BoxDecoration(
+                border: Border(bottom: BorderSide(color: AppTheme.line)),
+              ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 30,
+            height: 30,
+            margin: const EdgeInsets.only(top: 2),
+            decoration: BoxDecoration(
+              color: AppTheme.defect,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              Icons.priority_high_rounded,
+              size: 18,
+              color: AppTheme.onDefect,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  row.title,
+                  style: GoogleFonts.onest(
+                    fontSize: 16,
+                    height: 22 / 16,
+                    fontWeight: FontWeight.w700,
+                    color: AppTheme.text,
+                  ),
+                ),
+                if (row.note.isNotEmpty)
+                  Text(
+                    row.note,
+                    style: GoogleFonts.onest(
+                      fontSize: 15,
+                      height: 21 / 15,
+                      color: AppTheme.text,
+                    ),
+                  ),
+                Text(
+                  row.category,
+                  style: GoogleFonts.onest(
+                    fontSize: 14,
+                    height: 19 / 14,
+                    color: AppTheme.muted,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _InfoRow extends StatelessWidget {
+  final String label;
+  final String value;
+
+  const _InfoRow({required this.label, required this.value});
+
+  @override
+  Widget build(BuildContext context) {
+    final style = GoogleFonts.onest(fontSize: 15, height: 21 / 15);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 9),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: style.copyWith(color: AppTheme.muted)),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Text(
+              value,
+              textAlign: TextAlign.right,
+              style: style.copyWith(
                 fontWeight: FontWeight.w600,
-                color: AppTheme.mutedText,
+                color: AppTheme.text,
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -668,51 +664,74 @@ class _AckTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: AppTheme.cardBg,
-      borderRadius: BorderRadius.circular(14),
-      child: InkWell(
-        onTap: () => onChanged(!value),
-        borderRadius: BorderRadius.circular(14),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: value ? AppTheme.neon : AppTheme.borderColor,
-            ),
+    return Semantics(
+      checked: value,
+      child: Material(
+        color: value ? AppTheme.tint : AppTheme.card,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+          side: BorderSide(
+            color: value ? AppTheme.accent : AppTheme.line,
+            width: 2,
           ),
-          child: Row(
-            children: [
-              Icon(
-                value
-                    ? Icons.check_box_rounded
-                    : Icons.check_box_outline_blank_rounded,
-                color: value ? AppTheme.neon : AppTheme.mutedText,
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: GoogleFonts.onest(
-                        fontWeight: FontWeight.w800,
-                        color: AppTheme.darkText,
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => onChanged(!value),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 72),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              child: Row(
+                children: [
+                  Container(
+                    width: 32,
+                    height: 32,
+                    decoration: BoxDecoration(
+                      color: value ? AppTheme.accent : AppTheme.card,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                        color: value ? AppTheme.accent : AppTheme.controlBorder,
+                        width: 2,
                       ),
                     ),
-                    Text(
-                      subtitle,
-                      style: GoogleFonts.onest(
-                        fontSize: 12,
-                        color: AppTheme.mutedText,
-                      ),
+                    child:
+                        value
+                            ? Icon(
+                              Icons.check_rounded,
+                              size: 20,
+                              color: AppTheme.onAccent,
+                            )
+                            : null,
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          style: GoogleFonts.onest(
+                            fontSize: 17,
+                            height: 23 / 17,
+                            fontWeight: FontWeight.w700,
+                            color: AppTheme.text,
+                          ),
+                        ),
+                        Text(
+                          subtitle,
+                          style: GoogleFonts.onest(
+                            fontSize: 14,
+                            height: 19 / 14,
+                            color: AppTheme.muted,
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),

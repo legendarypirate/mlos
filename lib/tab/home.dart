@@ -21,8 +21,10 @@ import '../services/device_settings_service.dart';
 import '../services/location_service.dart';
 import '../services/mobile_session_store.dart';
 import '../widgets/hero_header.dart';
+import '../widgets/list_row.dart';
 import '../widgets/notification_bell_button.dart';
 import '../widgets/top_alert.dart';
+import '../widgets/warning_box.dart';
 
 class HomeScreen extends StatefulWidget {
   final String username;
@@ -757,64 +759,10 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     return Padding(
       key: key,
       padding: const EdgeInsets.only(top: 10, bottom: 4),
-      child: Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: AppTheme.warningBg,
-          borderRadius: BorderRadius.circular(18),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Icon(
-                  Icons.warning_amber_rounded,
-                  color: AppTheme.warningIcon,
-                  size: 26,
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    text,
-                    style: GoogleFonts.onest(
-                      fontSize: 15,
-                      height: 21 / 15,
-                      fontWeight: FontWeight.w500,
-                      color: AppTheme.warningText,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            if (actionLabel != null) ...[
-              const SizedBox(height: 12),
-              ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 48),
-                child: FilledButton(
-                  onPressed: _openProfileForm,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppTheme.hero,
-                    foregroundColor: Colors.white,
-                    minimumSize: const Size.fromHeight(48),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                  ),
-                  child: Text(
-                    actionLabel,
-                    textAlign: TextAlign.center,
-                    style: GoogleFonts.onest(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ],
-        ),
+      child: WarningBox(
+        text: text,
+        actionLabel: actionLabel,
+        onAction: _openProfileForm,
       ),
     );
   }
@@ -826,38 +774,7 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     required String title,
     required VoidCallback onTap,
   }) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 56),
-          decoration: BoxDecoration(
-            border: Border(bottom: BorderSide(color: AppTheme.line)),
-          ),
-          child: Row(
-            children: [
-              Icon(icon, color: AppTheme.accent, size: 24),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: Text(
-                    title,
-                    style: GoogleFonts.onest(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: AppTheme.text,
-                    ),
-                  ),
-                ),
-              ),
-              Icon(Icons.chevron_right_rounded, color: AppTheme.muted, size: 22),
-            ],
-          ),
-        ),
-      ),
-    );
+    return ListRow(icon: icon, title: title, onTap: onTap);
   }
 
   // ── Сүүлийн түүх: the latest day before today ────────────────────────────

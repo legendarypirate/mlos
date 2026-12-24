@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:skyradio/color/color.dart';
+import 'package:skyradio/widgets/warning_box.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../services/cloudinary_upload.dart';
@@ -17,11 +18,15 @@ class HandoverVideoCard extends StatefulWidget {
   final bool enabled;
   final ValueChanged<String> onChanged;
 
+  /// False when the page already shows "Хүлээлцэх бичлэг" as a section title.
+  final bool showTitle;
+
   const HandoverVideoCard({
     super.key,
     required this.videoUrl,
     required this.onChanged,
     this.enabled = true,
+    this.showTitle = true,
   });
 
   @override
@@ -49,7 +54,7 @@ class _HandoverVideoCardState extends State<HandoverVideoCard> {
             color: Colors.white,
           ),
         ),
-        backgroundColor: background ?? const Color(0xFF1F2937),
+        backgroundColor: background ?? AppTheme.snackBg,
         behavior: SnackBarBehavior.floating,
         margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
       ),
@@ -146,171 +151,137 @@ class _HandoverVideoCardState extends State<HandoverVideoCard> {
     );
   }
 
+  TextStyle get _titleStyle => GoogleFonts.onest(
+    fontSize: 16,
+    height: 21 / 16,
+    fontWeight: FontWeight.w700,
+    color: AppTheme.text,
+  );
+
+  TextStyle get _mutedStyle => GoogleFonts.onest(
+    fontSize: 14,
+    height: 19 / 14,
+    color: AppTheme.muted,
+  );
+
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppTheme.cardBg,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: _hasVideo
-              ? AppTheme.neon.withValues(alpha: 0.45)
-              : AppTheme.borderColor,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    if (_uploading) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Row(
-            children: [
-              Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: AppTheme.neon.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Icon(
-                  Icons.videocam_rounded,
-                  color: AppTheme.neon,
-                  size: 20,
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Хүлээлцэх бичлэг',
-                      style: GoogleFonts.onest(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w800,
-                        color: AppTheme.darkText,
-                      ),
-                    ),
-                    Text(
-                      'Галерейгаас нэг бичлэг · хамгийн ихдээ 10 мин',
-                      style: GoogleFonts.onest(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        color: AppTheme.mutedText,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          if (_uploading) ...[
-            ClipRRect(
-              borderRadius: BorderRadius.circular(99),
-              child: LinearProgressIndicator(
-                value: _progress < 1 ? _progress.clamp(0, 1) : null,
-                minHeight: 8,
-                backgroundColor: AppTheme.borderColor,
-                color: AppTheme.neon,
-              ),
-            ),
+          if (widget.showTitle) ...[
+            Text('Хүлээлцэх бичлэг', style: _titleStyle),
             const SizedBox(height: 8),
-            Text(
-              _progress < 1
-                  ? 'Байршуулж байна · ${(_progress * 100).round()}%'
-                  : 'Cloudinary-д хадгалж байна…',
-              style: GoogleFonts.onest(
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-                color: AppTheme.mutedText,
+          ],
+          ClipRRect(
+            borderRadius: BorderRadius.circular(99),
+            child: LinearProgressIndicator(
+              value: _progress < 1 ? _progress.clamp(0, 1) : null,
+              minHeight: 8,
+              backgroundColor: AppTheme.line,
+              color: AppTheme.accent,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            _progress < 1
+                ? 'Байршуулж байна · ${(_progress * 100).round()}%'
+                : 'Cloudinary-д хадгалж байна…',
+            style: _mutedStyle.copyWith(fontWeight: FontWeight.w600),
+          ),
+        ],
+      );
+    }
+
+    if (_hasVideo) {
+      return Row(
+        children: [
+          Tooltip(
+            message: 'Үзэх',
+            child: Material(
+              color: AppTheme.isDark ? AppTheme.card : AppTheme.text,
+              borderRadius: BorderRadius.circular(14),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: _preview,
+                child: const SizedBox(
+                  width: 84,
+                  height: 60,
+                  child: Icon(
+                    Icons.play_arrow_rounded,
+                    color: Colors.white,
+                    size: 30,
+                  ),
+                ),
               ),
             ),
-          ] else if (_hasVideo) ...[
-            Row(
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.check_circle, color: AppTheme.neon, size: 18),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    'Бичлэг нэмэгдсэн',
-                    style: GoogleFonts.onest(
-                      fontWeight: FontWeight.w800,
-                      color: AppTheme.darkText,
-                    ),
-                  ),
+                if (widget.showTitle)
+                  Text('Хүлээлцэх бичлэг', style: _titleStyle),
+                Text(
+                  'Бичлэг нэмэгдсэн',
+                  style:
+                      widget.showTitle
+                          ? _mutedStyle
+                          : _titleStyle.copyWith(fontSize: 15),
                 ),
-                TextButton(
-                  onPressed: _preview,
-                  child: Text(
-                    'Үзэх',
-                    style: GoogleFonts.onest(
-                      fontWeight: FontWeight.w800,
-                      color: AppTheme.neon,
-                    ),
-                  ),
-                ),
-                if (widget.enabled)
-                  IconButton(
-                    tooltip: 'Устгах',
-                    onPressed: () => widget.onChanged(''),
-                    icon: Icon(
-                      Icons.close_rounded,
-                      color: AppTheme.mutedText,
-                      size: 20,
-                    ),
-                  ),
               ],
             ),
-            if (widget.enabled)
-              SizedBox(
-                width: double.infinity,
-                height: 42,
-                child: OutlinedButton.icon(
-                  onPressed: _pickFromGallery,
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppTheme.neon,
-                    side: BorderSide(color: AppTheme.neon.withValues(alpha: 0.5)),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  icon: const Icon(Icons.sync_rounded, size: 18),
-                  label: Text(
-                    'Бичлэг солих',
-                    style: GoogleFonts.onest(fontWeight: FontWeight.w800),
-                  ),
-                ),
-              ),
-          ] else if (widget.enabled)
-            SizedBox(
-              width: double.infinity,
-              height: 44,
-              child: FilledButton.icon(
-                onPressed: _pickFromGallery,
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppTheme.neon.withValues(alpha: 0.16),
-                  foregroundColor: AppTheme.neon,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                icon: const Icon(Icons.video_library_outlined, size: 20),
-                label: Text(
-                  'Галерейгаас сонгох',
-                  style: GoogleFonts.onest(fontWeight: FontWeight.w800),
-                ),
-              ),
-            )
-          else
-            Text(
-              'Бичлэг байхгүй',
-              style: GoogleFonts.onest(
-                fontWeight: FontWeight.w700,
-                color: AppTheme.mutedText,
-              ),
+          ),
+          if (widget.enabled) ...[
+            _textAction('Солих', _pickFromGallery),
+            IconButton(
+              tooltip: 'Устгах',
+              onPressed: () => widget.onChanged(''),
+              constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+              icon: Icon(Icons.close_rounded, color: AppTheme.muted, size: 22),
             ),
+          ],
         ],
+      );
+    }
+
+    if (!widget.enabled) {
+      return Row(
+        children: [
+          Icon(Icons.videocam_off_outlined, color: AppTheme.muted, size: 24),
+          const SizedBox(width: 12),
+          Text(
+            'Бичлэг байхгүй',
+            style: _mutedStyle.copyWith(fontSize: 15),
+          ),
+        ],
+      );
+    }
+
+    return WarningBox(
+      compact: true,
+      icon: Icons.videocam_outlined,
+      title: widget.showTitle ? 'Хүлээлцэх бичлэг' : null,
+      text: 'Байхгүй, дээд тал нь 10 мин',
+      actionLabel: _picking ? null : 'Нэмэх',
+      onAction: _pickFromGallery,
+    );
+  }
+
+  Widget _textAction(String label, VoidCallback onPressed) {
+    return TextButton(
+      onPressed: onPressed,
+      style: TextButton.styleFrom(
+        foregroundColor: AppTheme.accent,
+        minimumSize: const Size(44, 44),
+        padding: const EdgeInsets.symmetric(horizontal: 6),
+      ),
+      child: Text(
+        label,
+        style: GoogleFonts.onest(fontSize: 15, fontWeight: FontWeight.w700),
       ),
     );
   }
@@ -360,6 +331,7 @@ class _HandoverVideoPreviewDialogState
     return Dialog(
       insetPadding: const EdgeInsets.all(16),
       backgroundColor: AppTheme.cardBg,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       child: Padding(
         padding: const EdgeInsets.all(12),
         child: Column(
@@ -371,7 +343,7 @@ class _HandoverVideoPreviewDialogState
                   child: Text(
                     'Хүлээлцэх бичлэг',
                     style: GoogleFonts.onest(
-                      fontSize: 15,
+                      fontSize: 19,
                       fontWeight: FontWeight.w800,
                       color: AppTheme.darkText,
                     ),

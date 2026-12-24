@@ -69,7 +69,7 @@ class _CompanyListScreenState extends State<CompanyListScreen> {
         bottom: false,
         child: Column(
           children: [
-            const ScreenHeader(title: 'КОМПАНИУД', showBack: true),
+            const ScreenHeader(title: 'Компаниуд', showBack: true),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
               child: TextField(

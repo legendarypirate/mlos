@@ -51,7 +51,7 @@ class _InboxListState extends State<NotificationsScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            const ScreenHeader(title: 'МЭДЭГДЭЛҮҮД', showBack: true),
+            const ScreenHeader(title: 'Мэдэгдэлүүд', showBack: true),
             Expanded(
               child: isLoading
                   ? Center(

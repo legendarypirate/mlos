@@ -28,6 +28,12 @@ class AppTheme {
   static const Color navBarLight = Color(0xFFFFFFFF);
   static const Color blockedBgLight = Color(0xFFE9EEEB);
   static const Color blockedFgLight = Color(0xFF5B6B62);
+  // Part 2 (design2/SPEC2.md → New tokens).
+  static const Color defectLight = Color(0xFFB5451B);
+  static const Color onDefectLight = Color(0xFFFFFFFF);
+  static const Color defectBgLight = Color(0xFFFCEBE1);
+  static const Color segmentBgLight = Color(0xFFEEF2EF);
+  static const Color segmentOnLight = Color(0xFFFFFFFF);
 
   // ── Redesign tokens: dark ────────────────────────────────────────────────
   static const Color heroDark = Color(0xFF083D20);
@@ -47,6 +53,11 @@ class AppTheme {
   // Not in the mockups: dark variant of the blocked attendance buttons.
   static const Color blockedBgDark = Color(0xFF232D27);
   static const Color blockedFgDark = Color(0xFFA9B7AE);
+  static const Color defectDark = Color(0xFFFF9E73);
+  static const Color onDefectDark = Color(0xFF0E1511);
+  static const Color defectBgDark = Color(0xFF3A2218);
+  static const Color segmentBgDark = Color(0xFF19221D);
+  static const Color segmentOnDark = Color(0xFF2C3831);
 
   // ── Redesign tokens: same in both modes ──────────────────────────────────
   static const Color heroDeep = Color(0xFF05331A);
@@ -56,6 +67,12 @@ class AppTheme {
   static const Color warningBg = Color(0xFFFFF1C9);
   static const Color warningText = Color(0xFF10231A);
   static const Color warningIcon = Color(0xFF8A5200);
+  // License plates are physical: white plate, dark ink, in both modes.
+  static const Color plateBg = Color(0xFFFFFFFF);
+  static const Color plateInk = Color(0xFF10231A);
+  // Snackbars (unchanged values, moved here from the pages).
+  static const Color snackBg = Color(0xFF1F2937);
+  static const Color snackSuccess = Color(0xFF1B5E4A);
 
   // ── Legacy surface names, remapped to the redesign tokens ────────────────
   static const Color ink = textLight;

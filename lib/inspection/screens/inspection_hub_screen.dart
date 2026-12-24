@@ -3,6 +3,12 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:skyradio/color/color.dart';
 import 'package:skyradio/theme/theme_provider.dart';
+import 'package:skyradio/widgets/empty_state.dart';
+import 'package:skyradio/widgets/license_plate.dart';
+import 'package:skyradio/widgets/main_button.dart';
+import 'package:skyradio/widgets/screen_header.dart';
+import 'package:skyradio/widgets/segmented_tabs.dart';
+import 'package:skyradio/widgets/status_text.dart';
 
 import '../data/coal_checklist.dart';
 import '../handover_history.dart';
@@ -24,6 +30,10 @@ class InspectionHubScreenState extends State<InspectionHubScreen> {
   final _store = InspectionStore();
   List<InspectionSession> _items = [];
   bool _loading = true;
+
+  /// Өгсөн / Авсан segment. Until the user picks one, it opens on Авсан when
+  /// Өгсөн is empty and Авсан is not.
+  HandoverInvolvement? _pickedTab;
 
   @override
   void initState() {
@@ -115,6 +125,12 @@ class InspectionHubScreenState extends State<InspectionHubScreen> {
     final received = done
         .where((e) => e.involvement == HandoverInvolvement.received)
         .toList();
+    final tab =
+        _pickedTab ??
+        (given.isEmpty && received.isNotEmpty
+            ? HandoverInvolvement.received
+            : HandoverInvolvement.given);
+    final rows = tab == HandoverInvolvement.received ? received : given;
 
     return Scaffold(
       backgroundColor: AppTheme.screenBg,
@@ -122,292 +138,92 @@ class InspectionHubScreenState extends State<InspectionHubScreen> {
       // re-create the const children to pick up the new colors.
       body: KeyedSubtree(
         key: ValueKey(themeProvider.mode),
-        child: SafeArea(
-          child: Column(
-            children: [
-              const _Header(),
-              Expanded(
-                child:
-                    _loading
-                        ? const Center(child: CircularProgressIndicator())
-                        : RefreshIndicator(
-                          color: AppTheme.neon,
-                          onRefresh: _reload,
-                          child: ListView(
-                            padding: const EdgeInsets.fromLTRB(16, 8, 16, 120),
-                            children: [
-                              const _HeroBanner(),
-                              const SizedBox(height: 20),
-                              if (drafts.isNotEmpty) ...[
-                                _SectionLabel('Үргэлжлүүлэх (${drafts.length})'),
-                                const SizedBox(height: 10),
-                                ...drafts.map(
-                                  (s) => Padding(
-                                    padding: const EdgeInsets.only(bottom: 10),
-                                    child: _SessionCard(
-                                      session: s,
-                                      cats: activeChecklistFor(s),
-                                      onTap: () => _open(s),
-                                    ),
+        child: Column(
+          children: [
+            const ScreenHeader(title: 'Хүлээлцэх', showBell: false),
+            Expanded(
+              child:
+                  _loading
+                      ? const Center(child: CircularProgressIndicator())
+                      : RefreshIndicator(
+                        color: AppTheme.accent,
+                        onRefresh: _reload,
+                        child: ListView(
+                          padding: const EdgeInsets.fromLTRB(20, 14, 20, 12),
+                          children: [
+                            if (drafts.isNotEmpty) ...[
+                              _SectionLabel('Үргэлжлүүлэх (${drafts.length})'),
+                              const SizedBox(height: 10),
+                              ...drafts.map(
+                                (s) => Padding(
+                                  padding: const EdgeInsets.only(bottom: 10),
+                                  child: _DraftCard(
+                                    session: s,
+                                    cats: activeChecklistFor(s),
+                                    onTap: () => _open(s),
                                   ),
                                 ),
-                                const SizedBox(height: 12),
-                              ],
-                              if (done.isEmpty && drafts.isEmpty)
-                                const _EmptyState()
-                              else ...[
-                                _SectionLabel(
-                                  given.isEmpty
-                                      ? 'Хүлээлгэж өгсөн'
-                                      : 'Хүлээлгэж өгсөн (${given.length})',
-                                ),
-                                const SizedBox(height: 10),
-                                if (given.isEmpty)
-                                  Padding(
-                                    padding: const EdgeInsets.only(bottom: 18),
-                                    child: Text(
-                                      'Хүлээлгэж өгсөн түүх байхгүй',
-                                      style: GoogleFonts.onest(
-                                        color: AppTheme.mutedText,
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                  )
-                                else
-                                  ...given.map(
-                                    (s) => Padding(
-                                      padding: const EdgeInsets.only(bottom: 10),
-                                      child: _SessionCard(
-                                        session: s,
-                                        cats: activeChecklistFor(s),
-                                        onTap: () => _open(s),
-                                      ),
-                                    ),
-                                  ),
-                                const SizedBox(height: 8),
-                                _SectionLabel(
-                                  received.isEmpty
-                                      ? 'Хүлээж авсан'
-                                      : 'Хүлээж авсан (${received.length})',
-                                ),
-                                const SizedBox(height: 10),
-                                if (received.isEmpty)
-                                  Padding(
-                                    padding: const EdgeInsets.only(bottom: 8),
-                                    child: Text(
-                                      'Хүлээж авсан түүх байхгүй',
-                                      style: GoogleFonts.onest(
-                                        color: AppTheme.mutedText,
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                  )
-                                else
-                                  ...received.map(
-                                    (s) => Padding(
-                                      padding: const EdgeInsets.only(bottom: 10),
-                                      child: _SessionCard(
-                                        session: s,
-                                        cats: activeChecklistFor(s),
-                                        onTap: () => _open(s),
-                                      ),
-                                    ),
-                                  ),
-                              ],
+                              ),
+                              const SizedBox(height: 10),
                             ],
-                          ),
+                            if (done.isEmpty && drafts.isEmpty)
+                              const EmptyState(
+                                icon: Icons.assignment_outlined,
+                                title: 'Одоогоор хүлээлцэх байхгүй',
+                                text:
+                                    'Ээлж эхлэхээс өмнө техник шалгаад\nхамт ажиллагчдаа хүлээлгэнэ үү.',
+                              )
+                            else ...[
+                              SegmentedTabs<HandoverInvolvement>(
+                                segments: [
+                                  (
+                                    HandoverInvolvement.given,
+                                    given.isEmpty
+                                        ? 'Өгсөн'
+                                        : 'Өгсөн (${given.length})',
+                                  ),
+                                  (
+                                    HandoverInvolvement.received,
+                                    received.isEmpty
+                                        ? 'Авсан'
+                                        : 'Авсан (${received.length})',
+                                  ),
+                                ],
+                                selected: tab,
+                                onChanged:
+                                    (v) => setState(() => _pickedTab = v),
+                              ),
+                              const SizedBox(height: 4),
+                              if (rows.isEmpty)
+                                EmptyState(
+                                  icon: Icons.history_rounded,
+                                  title:
+                                      tab == HandoverInvolvement.received
+                                          ? 'Хүлээж авсан түүх байхгүй'
+                                          : 'Хүлээлгэж өгсөн түүх байхгүй',
+                                )
+                              else
+                                ...rows.map(
+                                  (s) => _HistoryRow(
+                                    session: s,
+                                    cats: activeChecklistFor(s),
+                                    onTap: () => _open(s),
+                                  ),
+                                ),
+                            ],
+                          ],
                         ),
-              ),
-            ],
-          ),
-        ),
-      ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
-      floatingActionButton: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: SizedBox(
-          width: double.infinity,
-          height: 54,
-          child: FilledButton(
-            onPressed: _startNew,
-            style: FilledButton.styleFrom(
-              backgroundColor: AppTheme.neon,
-              foregroundColor: AppTheme.onNeon,
-              elevation: 0,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-              ),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(Icons.fact_check_rounded, size: 22),
-                const SizedBox(width: 10),
-                Text(
-                  'Шинэ хүлээлцэх эхлүүлэх',
-                  style: GoogleFonts.onest(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 16,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _Header extends StatelessWidget {
-  const _Header();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      color: AppTheme.cardBg,
-      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-      child: Row(
-        children: [
-          const SizedBox(width: 48),
-          Expanded(
-            child: Text(
-              'Хүлээлцэх / шалгалт',
-              textAlign: TextAlign.center,
-              style: GoogleFonts.onest(
-                fontSize: 15,
-                fontWeight: FontWeight.w800,
-                color: AppTheme.neon,
-              ),
-            ),
-          ),
-          const SizedBox(width: 48),
-        ],
-      ),
-    );
-  }
-}
-
-class _HeroBanner extends StatelessWidget {
-  const _HeroBanner();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(22),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors:
-              AppTheme.isDark
-                  ? const [
-                    Color(0xFF1A2420),
-                    Color(0xFF0F1714),
-                    Color(0xFF1C2A22),
-                  ]
-                  : const [
-                    Color(0xFFE8F5F1),
-                    Color(0xFFD4EDE6),
-                    Color(0xFFEAF2F7),
-                  ],
-        ),
-        border: Border.all(color: AppTheme.neon.withValues(alpha: 0.22)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: AppTheme.neon.withValues(alpha: 0.18),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Icon(
-                  Icons.local_shipping_rounded,
-                  color: AppTheme.neon,
-                  size: 26,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Нүүрс тээвэр',
-                      style: GoogleFonts.onest(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.8,
-                        color: AppTheme.neon,
                       ),
-                    ),
-                    Text(
-                      'Техник хүлээлцэх',
-                      style: GoogleFonts.onest(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w900,
-                        height: 1.15,
-                        color: AppTheme.darkText,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          Text(
-            'Толгой, чиргүүл, 5th wheel, тоормос, дугуй, гэрэл, кабель, аюулгүй байдал — бүгдийг нэг урсгалаар.',
-            style: GoogleFonts.onest(
-              fontSize: 13.5,
-              height: 1.45,
-              color: AppTheme.mutedText,
-              fontWeight: FontWeight.w600,
             ),
-          ),
-          const SizedBox(height: 16),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: const [
-              _Chip(label: '13 ангилал'),
-              _Chip(label: '80+ шалгуур'),
-              _Chip(label: 'Гэмтэл тэмдэглэл'),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Chip extends StatelessWidget {
-  final String label;
-  const _Chip({required this.label});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: AppTheme.cardBg.withValues(alpha: 0.7),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppTheme.borderColor),
-      ),
-      child: Text(
-        label,
-        style: GoogleFonts.onest(
-          fontSize: 12,
-          fontWeight: FontWeight.w700,
-          color: AppTheme.darkText,
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+              child: MainButton(
+                label: 'Шинэ хүлээлцэх эхлүүлэх',
+                icon: Icons.add_rounded,
+                onPressed: _startNew,
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -423,60 +239,25 @@ class _SectionLabel extends StatelessWidget {
     return Text(
       text,
       style: GoogleFonts.onest(
-        fontSize: 13,
-        fontWeight: FontWeight.w800,
-        letterSpacing: 0.4,
+        fontSize: 14,
+        height: 20 / 14,
+        fontWeight: FontWeight.w600,
         color: AppTheme.mutedText,
       ),
     );
   }
 }
 
-class _EmptyState extends StatelessWidget {
-  const _EmptyState();
+String _plateOrHint(InspectionSession s) =>
+    s.tractorPlate.isEmpty ? 'Дугаар оруулаагүй' : s.tractorPlate;
 
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 40),
-      child: Column(
-        children: [
-          Icon(
-            Icons.assignment_outlined,
-            size: 48,
-            color: AppTheme.mutedText.withValues(alpha: 0.5),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            'Одоогоор хүлээлцэх байхгүй',
-            style: GoogleFonts.onest(
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-              color: AppTheme.darkText,
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            'Ээлж эхлэхээс өмнө техник шалгаад\nхамт ажиллагчдаа хүлээлгэнэ үү.',
-            textAlign: TextAlign.center,
-            style: GoogleFonts.onest(
-              fontSize: 13,
-              height: 1.4,
-              color: AppTheme.mutedText,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _SessionCard extends StatelessWidget {
+/// Unfinished handover: plate, Ноорог, kind, start time, trailers, progress.
+class _DraftCard extends StatelessWidget {
   final InspectionSession session;
   final List<ChecklistCategoryDef> cats;
   final VoidCallback onTap;
 
-  const _SessionCard({
+  const _DraftCard({
     required this.session,
     required this.cats,
     required this.onTap,
@@ -484,174 +265,197 @@ class _SessionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final progress = session.progress(cats);
+    final answered = session.answeredCount(cats);
+    final total = session.totalCount(cats);
     final defects = session.defectCount(cats);
     final time = DateFormat('MM/dd HH:mm').format(session.startedAt);
-    final plate =
-        session.tractorPlate.isEmpty
-            ? 'Дугаар оруулаагүй'
-            : session.tractorPlate;
     final detail = [
+      session.kind.labelMn,
+      time,
+      if (session.trailersLabel.isNotEmpty) 'чиргүүл ${session.trailersLabel}',
+      if (defects > 0) '$defects гэмтэл',
       if (session.makeModelLabel.isNotEmpty) session.makeModelLabel,
-      if (session.trailersLabel.isNotEmpty) 'Чиргүүл: ${session.trailersLabel}',
-    ].join(' · ');
-    final counterpart = session.involvement == HandoverInvolvement.received
-        ? (session.driverName.isEmpty
-            ? ''
-            : 'Өгсөн: ${session.driverName}')
-        : (session.receiverName.isEmpty
-            ? ''
-            : 'Авсан: ${session.receiverName}');
-    final received = session.involvement == HandoverInvolvement.received;
+      if (session.route.trim().isNotEmpty) session.route.trim(),
+    ].join(', ');
 
     return Material(
-      color: AppTheme.cardBg,
-      borderRadius: BorderRadius.circular(16),
+      color: AppTheme.tint,
+      borderRadius: BorderRadius.circular(20),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppTheme.borderColor),
-          ),
-          child: Row(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              SizedBox(
-                width: 48,
-                height: 48,
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    CircularProgressIndicator(
-                      value: session.isComplete ? 1 : progress,
-                      strokeWidth: 4,
-                      backgroundColor: AppTheme.borderColor,
-                      color:
-                          defects > 0 ? const Color(0xFFE07A3D) : AppTheme.neon,
-                    ),
-                    Icon(
-                      session.isComplete
-                          ? Icons.check_rounded
-                          : session.kind.icon,
-                      size: 18,
-                      color: AppTheme.darkText,
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      plate,
-                      style: GoogleFonts.onest(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800,
-                        color: AppTheme.darkText,
-                      ),
-                    ),
-                    if (detail.isNotEmpty) ...[
-                      const SizedBox(height: 2),
-                      Text(
-                        detail,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.onest(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: AppTheme.neon,
-                        ),
-                      ),
-                    ],
-                    const SizedBox(height: 2),
-                    Text(
-                      '${session.kind.labelMn} · $time',
-                      style: GoogleFonts.onest(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: AppTheme.mutedText,
-                      ),
-                    ),
-                    if (counterpart.isNotEmpty) ...[
-                      const SizedBox(height: 2),
-                      Text(
-                        counterpart,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.onest(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color: AppTheme.darkText,
-                        ),
-                      ),
-                    ],
-                    if (session.route.isNotEmpty) ...[
-                      const SizedBox(height: 2),
-                      Text(
-                        session.route,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.onest(
-                          fontSize: 12,
-                          color: AppTheme.mutedText,
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
+              Row(
                 children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 4,
+                  Expanded(
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child:
+                          session.tractorPlate.isEmpty
+                              ? Text(
+                                _plateOrHint(session),
+                                style: GoogleFonts.onest(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w800,
+                                  color: AppTheme.text,
+                                ),
+                              )
+                              : LicensePlate(session.tractorPlate),
                     ),
-                    decoration: BoxDecoration(
-                      color:
-                          !session.isComplete
-                              ? const Color(0xFFFFF3E0)
-                              : received
-                                  ? const Color(0xFF1565C0).withValues(alpha: 0.14)
-                                  : AppTheme.neon.withValues(alpha: 0.14),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      !session.isComplete
-                          ? 'Ноорог'
-                          : session.involvement.chipMn,
-                      style: GoogleFonts.onest(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w800,
-                        color:
-                            !session.isComplete
-                                ? const Color(0xFFB86A1A)
-                                : received
-                                    ? const Color(0xFF1565C0)
-                                    : AppTheme.neon,
+                  ),
+                  const SizedBox(width: 12),
+                  const StatusText('Ноорог', tone: StatusTone.warning),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Text(
+                detail,
+                style: GoogleFonts.onest(
+                  fontSize: 14,
+                  height: 20 / 14,
+                  color: AppTheme.muted,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(999),
+                      child: LinearProgressIndicator(
+                        value: session.progress(cats),
+                        minHeight: 8,
+                        backgroundColor: AppTheme.trackOnTint,
+                        color: AppTheme.accent,
                       ),
                     ),
                   ),
-                  if (defects > 0) ...[
-                    const SizedBox(height: 6),
-                    Text(
-                      '$defects гэмтэл',
-                      style: GoogleFonts.onest(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        color: const Color(0xFFC4562A),
-                      ),
+                  const SizedBox(width: 12),
+                  Text(
+                    '$answered/$total',
+                    style: GoogleFonts.onest(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: AppTheme.text,
+                      fontFeatures: const [FontFeature.tabularFigures()],
                     ),
-                  ],
+                  ),
                 ],
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Finished handover: plate, defects, counterpart, kind and time.
+class _HistoryRow extends StatelessWidget {
+  final InspectionSession session;
+  final List<ChecklistCategoryDef> cats;
+  final VoidCallback onTap;
+
+  const _HistoryRow({
+    required this.session,
+    required this.cats,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final time = DateFormat('MM/dd HH:mm').format(session.startedAt);
+    final counterpart = session.involvement == HandoverInvolvement.received
+        ? (session.driverName.isEmpty ? '' : 'Өгсөн: ${session.driverName}')
+        : (session.receiverName.isEmpty
+            ? ''
+            : 'Авсан: ${session.receiverName}');
+    // The list API sends summaries without item results: only say
+    // "Гэмтэлгүй" when the results are actually here.
+    final known = session.results.isNotEmpty;
+    final defects = session.defectCount(cats);
+
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        decoration: BoxDecoration(
+          border: Border(bottom: BorderSide(color: AppTheme.line)),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          _plateOrHint(session),
+                          style: GoogleFonts.onest(
+                            fontSize: 18,
+                            height: 24 / 18,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 0.5,
+                            color: AppTheme.text,
+                          ),
+                        ),
+                      ),
+                      if (defects > 0 || known) ...[
+                        const SizedBox(width: 8),
+                        defects > 0
+                            ? StatusText(
+                              '$defects гэмтэл',
+                              tone: StatusTone.defect,
+                            )
+                            : const StatusText(
+                              'Гэмтэлгүй',
+                              tone: StatusTone.ok,
+                            ),
+                      ],
+                    ],
+                  ),
+                  if (counterpart.isNotEmpty) ...[
+                    const SizedBox(height: 3),
+                    Text(
+                      counterpart,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.onest(
+                        fontSize: 15,
+                        height: 21 / 15,
+                        fontWeight: FontWeight.w500,
+                        color: AppTheme.text,
+                      ),
+                    ),
+                  ],
+                  Text(
+                    [
+                      session.kind.labelMn,
+                      time,
+                      if (session.makeModelLabel.isNotEmpty)
+                        session.makeModelLabel,
+                      if (session.trailersLabel.isNotEmpty)
+                        'чиргүүл ${session.trailersLabel}',
+                      if (session.route.trim().isNotEmpty) session.route.trim(),
+                    ].join(', '),
+                    style: GoogleFonts.onest(
+                      fontSize: 14,
+                      height: 20 / 14,
+                      color: AppTheme.muted,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 10),
+            Icon(Icons.chevron_right_rounded, color: AppTheme.muted, size: 22),
+          ],
         ),
       ),
     );

@@ -64,7 +64,7 @@ class _FuelHubScreenState extends State<FuelHubScreen> {
         child: SafeArea(
           child: Column(
             children: [
-              ScreenHeader(title: 'ШАТАХУУН', showBack: widget.showBack),
+              ScreenHeader(title: 'Шатахуун', showBack: widget.showBack),
               const Expanded(child: Center(child: CircularProgressIndicator())),
             ],
           ),
@@ -97,7 +97,7 @@ class _FuelHubScreenState extends State<FuelHubScreen> {
         child: SafeArea(
           child: Column(
             children: [
-              ScreenHeader(title: 'ШАТАХУУН', showBack: widget.showBack),
+              ScreenHeader(title: 'Шатахуун', showBack: widget.showBack),
               Expanded(
                 child: Center(
                   child: Padding(
@@ -132,7 +132,7 @@ class _FuelHubScreenState extends State<FuelHubScreen> {
           bottom: false,
           child: Column(
             children: [
-              ScreenHeader(title: 'ШАТАХУУН', showBack: widget.showBack),
+              ScreenHeader(title: 'Шатахуун', showBack: widget.showBack),
               Container(
                 color: AppTheme.cardBg,
                 child: TabBar(

@@ -84,6 +84,7 @@ class _HomeState extends State<Home> {
         _NavDest(
           icon: Icons.assignment_turned_in_outlined,
           label: 'Хүлээлцэх',
+          heroHeader: true,
           child: InspectionHubScreen(key: _handoverKey),
         ),
       if (canFuel)

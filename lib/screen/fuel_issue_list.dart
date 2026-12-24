@@ -113,7 +113,7 @@ class _FuelIssueListScreenState extends State<FuelIssueListScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            const ScreenHeader(title: 'ОЛГОЛТУУД', showBack: true),
+            const ScreenHeader(title: 'Олголтууд', showBack: true),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
               child: TextField(

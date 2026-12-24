@@ -131,7 +131,7 @@ class _PeerReviewScreenState extends State<PeerReviewScreen>
     if (_tabs.index == 0 && _peerDepartmentLabel != null) {
       return _peerDepartmentLabel!;
     }
-    return 'ҮНЭЛГЭЭ';
+    return 'Үнэлгээ';
   }
 
   bool _isReviewedToday(PeerEmployee peer) {

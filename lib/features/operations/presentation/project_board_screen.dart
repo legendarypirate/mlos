@@ -80,7 +80,7 @@ class _ProjectBoardScreenState extends State<ProjectBoardScreen> {
         bottom: false,
         child: Column(
           children: [
-            const ScreenHeader(title: 'САМБАР', showBack: true),
+            const ScreenHeader(title: 'Самбар', showBack: true),
             Expanded(
               child:
                   _loading

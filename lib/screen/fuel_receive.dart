@@ -98,7 +98,7 @@ class _FuelReceiveScreenState extends State<FuelReceiveScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            const ScreenHeader(title: 'ШАТАХУУН ХҮЛЭЭН АВАХ', showBack: true),
+            const ScreenHeader(title: 'Шатахуун хүлээн авах', showBack: true),
             Expanded(child: body),
           ],
         ),

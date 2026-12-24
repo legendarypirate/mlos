@@ -271,7 +271,7 @@ class _MealOrderScreenState extends State<MealOrderScreen>
         child: Column(
           children: [
             const ScreenHeader(
-              title: 'ХООЛ ЗАХИАЛГА',
+              title: 'Хоол захиалга',
               showBack: true,
             ),
             if (_employeeName != null || _employeeCode != null)

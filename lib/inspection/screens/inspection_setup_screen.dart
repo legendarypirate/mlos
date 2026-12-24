@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:skyradio/color/color.dart';
+import 'package:skyradio/widgets/form_fields.dart';
+import 'package:skyradio/widgets/license_plate.dart';
+import 'package:skyradio/widgets/list_row.dart';
+import 'package:skyradio/widgets/main_button.dart';
+import 'package:skyradio/widgets/screen_header.dart';
 
 import '../data/coal_checklist.dart';
 import '../inspection_api.dart';
@@ -48,6 +53,15 @@ class _InspectionSetupScreenState extends State<InspectionSetupScreen> {
   late int _trailerCount;
   final _routeKey = GlobalKey();
 
+  // Folding only hides fields; the controllers above live for the whole
+  // screen, so nothing typed is lost.
+  bool _vehicleOpen = false;
+  final Set<int> _trailerOpen = {};
+
+  /// Trailers whose plate input stays open on top (a plate is still missing,
+  /// or was when the block was shown), so a missing plate is never folded.
+  final Set<int> _trailerPlateOpen = {};
+
   void _showAlert(String message, {Color? background}) {
     final messenger = ScaffoldMessenger.of(context);
     messenger.hideCurrentSnackBar();
@@ -60,7 +74,7 @@ class _InspectionSetupScreenState extends State<InspectionSetupScreen> {
             color: Colors.white,
           ),
         ),
-        backgroundColor: background ?? const Color(0xFF1F2937),
+        backgroundColor: background ?? AppTheme.snackBg,
         behavior: SnackBarBehavior.floating,
         margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -516,487 +530,354 @@ class _InspectionSetupScreenState extends State<InspectionSetupScreen> {
     Navigator.pop(context, s);
   }
 
+  String get _todayLabel =>
+      'Хүлээлцсэн огноо: ${DateTime.now().year}.${DateTime.now().month.toString().padLeft(2, '0')}.${DateTime.now().day.toString().padLeft(2, '0')}';
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppTheme.screenBg,
-      body: SafeArea(
-        child: Column(
-          children: [
-            _TopBar(
-              title: 'Техник хүлээлцэх · мэдээлэл',
-              onBack: () => Navigator.pop(context),
-            ),
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
-                children: [
-                  Text(
-                    'Хүлээлцэх төрөл',
-                    style: GoogleFonts.onest(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w800,
-                      color: AppTheme.mutedText,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  Row(
-                    children:
-                        HandoverKind.values.map((k) {
-                          final selected = _kind == k;
-                          return Expanded(
-                            child: Padding(
-                              padding: EdgeInsets.only(
-                                right: k != HandoverKind.returnYard ? 8 : 0,
-                              ),
+      body: Column(
+        children: [
+          ScreenHeader(
+            title: 'Шинэ хүлээлцэх',
+            subtitle: _todayLabel,
+            showBack: true,
+            onBack: () => Navigator.pop(context),
+          ),
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+              children: [
+                _Section(
+                  children: [
+                    const SectionTitle('Хүлээлцэх төрөл'),
+                    IntrinsicHeight(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          for (final k in HandoverKind.values) ...[
+                            if (k != HandoverKind.values.first)
+                              const SizedBox(width: 10),
+                            Expanded(
                               child: _KindTile(
                                 kind: k,
-                                selected: selected,
+                                selected: _kind == k,
                                 onTap: () => setState(() => _kind = k),
                               ),
                             ),
-                          );
-                        }).toList(),
-                  ),
-                  const SizedBox(height: 20),
-                  _SectionCard(
-                    title: 'Толгой машин',
-                    subtitle: 'Техникийн үзүүлэлт · марк, дугаар, км, он',
-                    icon: Icons.local_shipping_rounded,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _EquipmentPicker(
-                          loading: _loadingEquipment,
-                          equipment: _equipments,
-                          selectedId: _selectedEquipmentId,
-                          onChanged: (id) => setState(() {
-                            _selectedEquipmentId = id;
-                            _applySelectedEquipment(preserveExisting: false);
-                          }),
-                        ),
-                        const SizedBox(height: 14),
-                        Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: AppTheme.neon.withValues(alpha: 0.08),
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: AppTheme.neon.withValues(alpha: 0.25),
-                            ),
-                          ),
-                          child: Row(
-                            children: [
-                              Icon(
-                                Icons.calendar_today_rounded,
-                                size: 16,
-                                color: AppTheme.neon,
-                              ),
-                              const SizedBox(width: 8),
-                              Text(
-                                'Хүлээлцсэн огноо: ${DateTime.now().year}.${DateTime.now().month.toString().padLeft(2, '0')}.${DateTime.now().day.toString().padLeft(2, '0')}',
-                                style: GoogleFonts.onest(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppTheme.darkText,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: _LabeledInput(
-                                label: 'Марк',
-                                controller: _make,
-                                hint: 'Ж: HOWO',
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: _LabeledInput(
-                                label: 'Модель',
-                                controller: _model,
-                                hint: 'Ж: A7',
-                              ),
-                            ),
                           ],
-                        ),
-                        const SizedBox(height: 10),
-                        _LabeledInput(
-                          label: 'Арал №',
-                          controller: _chassis,
-                          hint: 'Chassis / VIN',
-                          caps: true,
-                        ),
-                        const SizedBox(height: 10),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: _LabeledInput(
-                                label: 'Километрын заалт',
-                                controller: _km,
-                                hint: 'Км',
-                                keyboard: TextInputType.number,
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: _LabeledInput(
-                                label: 'Үйлдвэрлэсэн он',
-                                controller: _year,
-                                hint: 'Ж: 2023',
-                                keyboard: TextInputType.number,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 10),
-                        _LabeledInput(
-                          label: 'Байгууллага',
-                          controller: _company,
-                          hint: 'Компанийн нэр',
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  _SectionCard(
-                    title: 'Чиргүүл',
-                    subtitle:
-                        _trailerCount == 0
-                            ? 'Чиргүүлгүй бол шууд үргэлжлүүлнэ'
-                            : '$_trailerCount чиргүүл бүртгэгдсэн',
-                    icon: Icons.rv_hookup_rounded,
-                    child: Column(
-                      children: [
-                        if (_trailerCount >= 1)
-                          _TrailerEditor(
-                            index: 1,
-                            plate: _trailer1,
-                            customs: _trailer1Customs,
-                            chassis: _trailer1Chassis,
-                            year: _trailer1Year,
-                            onRemove: () => setState(() {
-                              if (_trailerCount == 2) {
-                                // Drop trailer 2, keep trailer 1
-                                _trailerCount = 1;
-                              } else {
-                                _trailerCount = 0;
-                                _trailer1.clear();
-                                _trailer1Customs.clear();
-                                _trailer1Chassis.clear();
-                                _trailer1Year.clear();
-                              }
-                            }),
-                          ),
-                        if (_trailerCount >= 2) ...[
-                          const SizedBox(height: 12),
-                          _TrailerEditor(
-                            index: 2,
-                            plate: _trailer2,
-                            customs: _trailer2Customs,
-                            chassis: _trailer2Chassis,
-                            year: _trailer2Year,
-                            onRemove: () => setState(() {
-                              _trailerCount = 1;
-                              _trailer2.clear();
-                              _trailer2Customs.clear();
-                              _trailer2Chassis.clear();
-                              _trailer2Year.clear();
-                            }),
-                          ),
                         ],
-                        if (_trailerCount < 2) ...[
-                          if (_trailerCount > 0) const SizedBox(height: 12),
-                          SizedBox(
-                            width: double.infinity,
-                            height: 48,
-                            child: OutlinedButton.icon(
-                              onPressed: () => setState(() {
-                                _trailerCount += 1;
-                              }),
-                              style: OutlinedButton.styleFrom(
-                                foregroundColor: AppTheme.neon,
-                                side: BorderSide(
-                                  color: AppTheme.neon.withValues(alpha: 0.5),
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                              ),
-                              icon: const Icon(Icons.add_rounded, size: 20),
-                              label: Text(
-                                _trailerCount == 0
-                                    ? 'Чиргүүл нэмэх'
-                                    : 'Чиргүүл 2 нэмэх',
-                                style: GoogleFonts.onest(
-                                  fontWeight: FontWeight.w800,
-                                  fontSize: 14,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  _SectionCard(
-                    title: 'Чиглэл · хүлээлцсэн ажилтан',
-                    subtitle: 'Жолооч, механик, менежер',
-                    icon: Icons.people_alt_outlined,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _FieldLabel('Чиглэл'),
-                        const SizedBox(height: 8),
-                        KeyedSubtree(
-                          key: _routeKey,
-                          child: _DropdownShell(
-                            error: _routeError != null,
-                            child: DropdownButtonHideUnderline(
-                              child: DropdownButton<String>(
-                                isExpanded: true,
-                                value: _route,
-                                dropdownColor: AppTheme.cardBg,
-                                hint: Text(
-                                  'Сонгох…',
-                                  style: GoogleFonts.onest(
-                                    color: AppTheme.mutedText,
-                                  ),
-                                ),
-                                icon: Icon(
-                                  Icons.expand_more,
-                                  color: AppTheme.mutedText,
-                                ),
-                                items:
-                                    _routes
-                                        .map(
-                                          (r) => DropdownMenuItem(
-                                            value: r,
-                                            child: Text(
-                                              r,
-                                              style: GoogleFonts.onest(
-                                                fontWeight: FontWeight.w600,
-                                                fontSize: 14,
-                                                color: AppTheme.darkText,
-                                              ),
-                                            ),
-                                          ),
-                                        )
-                                        .toList(),
-                                onChanged: (v) => setState(() {
-                                  _route = v;
-                                  _routeError = null;
-                                }),
-                              ),
-                            ),
-                          ),
-                        ),
-                        if (_routeError != null) ...[
-                          const SizedBox(height: 6),
-                          Text(
-                            _routeError!,
-                            style: GoogleFonts.onest(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                              color: Colors.redAccent,
-                            ),
-                          ),
-                        ],
-                        const SizedBox(height: 12),
-                        _DriverPicker(
-                          label: 'Хүлээлгэн өгсөн жолооч',
-                          hint: _loadingDrivers
-                              ? 'Уншиж байна…'
-                              : 'Жолооч сонгох…',
-                          icon: Icons.person_outline_rounded,
-                          drivers: _drivers,
-                          selectedId: _driverId,
-                          nameOf: _driverFullName,
-                          phoneOf: _driverPhone,
-                          onChanged: (id) => setState(() => _driverId = id),
-                        ),
-                        const SizedBox(height: 10),
-                        _DriverPicker(
-                          label: 'Хүлээн авсан жолооч',
-                          hint: _loadingDrivers
-                              ? 'Уншиж байна…'
-                              : 'Жолооч сонгох…',
-                          icon: Icons.handshake_outlined,
-                          drivers: _drivers,
-                          selectedId: _receiverId,
-                          nameOf: _driverFullName,
-                          phoneOf: _driverPhone,
-                          onChanged: (id) => setState(() => _receiverId = id),
-                        ),
-                        const SizedBox(height: 10),
-                        _LabeledInput(
-                          label: 'Шалгах механик',
-                          controller: _mechanic,
-                          hint: 'Нэр',
-                          icon: Icons.build_circle_outlined,
-                        ),
-                        const SizedBox(height: 10),
-                        _LabeledInput(
-                          label: 'Тээврийн менежер',
-                          controller: _manager,
-                          hint: 'Нэр',
-                          icon: Icons.badge_outlined,
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  _SectionCard(
-                    title: 'Тайлбар',
-                    subtitle: 'Нэмэлт мэдээлэл, анхааруулга',
-                    icon: Icons.notes_rounded,
-                    child: _LabeledInput(
-                      label: 'Тайлбар',
-                      controller: _comment,
-                      hint: 'Жишээ: шөнөний ээлж, онцгой нөхцөл…',
-                      maxLines: 4,
-                    ),
-                  ),
-                  const SizedBox(height: 22),
-                  SizedBox(
-                    height: 52,
-                    child: FilledButton(
-                      onPressed: _continue,
-                      style: FilledButton.styleFrom(
-                        backgroundColor: AppTheme.neon,
-                        foregroundColor: AppTheme.onNeon,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                      ),
-                      child: Text(
-                        'Чеклист рүү орох',
-                        style: GoogleFonts.onest(
-                          fontWeight: FontWeight.w800,
-                          fontSize: 16,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _SectionCard extends StatelessWidget {
-  final String title;
-  final String subtitle;
-  final IconData icon;
-  final Widget child;
-
-  const _SectionCard({
-    required this.title,
-    required this.subtitle,
-    required this.icon,
-    required this.child,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(14, 14, 14, 16),
-      decoration: BoxDecoration(
-        color: AppTheme.cardBg,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppTheme.borderColor),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: AppTheme.neon.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Icon(icon, color: AppTheme.neon, size: 20),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: GoogleFonts.onest(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w800,
-                        color: AppTheme.darkText,
-                      ),
-                    ),
-                    Text(
-                      subtitle,
-                      style: GoogleFonts.onest(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        color: AppTheme.mutedText,
                       ),
                     ),
                   ],
                 ),
-              ),
-            ],
+                _Section(children: _truckSection()),
+                _Section(children: _trailerSection()),
+                _Section(children: _peopleSection()),
+                _Section(
+                  last: true,
+                  children: [
+                    LabeledTextField(
+                      label: 'Тайлбар',
+                      controller: _comment,
+                      hint: 'Жишээ: шөнөний ээлж, онцгой нөхцөл…',
+                      maxLines: 4,
+                      minLines: 3,
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
-          const SizedBox(height: 14),
-          child,
         ],
+      ),
+      bottomNavigationBar: BottomActionBar(
+        child: MainButton(label: 'Чеклист рүү орох', onPressed: _continue),
+      ),
+    );
+  }
+
+  List<Widget> _truckSection() {
+    return [
+      const SectionTitle('Толгой машин'),
+      _EquipmentPicker(
+        loading: _loadingEquipment,
+        equipment: _equipments,
+        selectedId: _selectedEquipmentId,
+        make: _make,
+        model: _model,
+        year: _year,
+        company: _company,
+        onChanged: (id) => setState(() {
+          _selectedEquipmentId = id;
+          _applySelectedEquipment(preserveExisting: false);
+        }),
+      ),
+      LabeledTextField(
+        label: 'Километрын заалт',
+        controller: _km,
+        hint: 'Км',
+        keyboardType: TextInputType.number,
+      ),
+      _FoldToggle(
+        open: _vehicleOpen,
+        closedLabel: 'Марк, арал, он засах',
+        onTap: () => setState(() => _vehicleOpen = !_vehicleOpen),
+      ),
+      if (_vehicleOpen) ...[
+        _pair(
+          LabeledTextField(label: 'Марк', controller: _make, hint: 'Ж: HOWO'),
+          LabeledTextField(label: 'Модель', controller: _model, hint: 'Ж: A7'),
+        ),
+        LabeledTextField(
+          label: 'Арал №',
+          controller: _chassis,
+          hint: 'Chassis / VIN',
+          caps: true,
+        ),
+        _pair(
+          LabeledTextField(
+            label: 'Үйлдвэрлэсэн он',
+            controller: _year,
+            hint: 'Ж: 2023',
+            keyboardType: TextInputType.number,
+          ),
+          LabeledTextField(
+            label: 'Байгууллага',
+            controller: _company,
+            hint: 'Компанийн нэр',
+          ),
+        ),
+      ],
+    ];
+  }
+
+  List<Widget> _trailerSection() {
+    Widget block(int index) {
+      final plate = index == 1 ? _trailer1 : _trailer2;
+      if (plate.text.trim().isEmpty && !_trailerOpen.contains(index)) {
+        _trailerPlateOpen.add(index);
+      }
+      return _TrailerBlock(
+        index: index,
+        plate: plate,
+        customs: index == 1 ? _trailer1Customs : _trailer2Customs,
+        chassis: index == 1 ? _trailer1Chassis : _trailer2Chassis,
+        year: index == 1 ? _trailer1Year : _trailer2Year,
+        plateOutside: _trailerPlateOpen.contains(index),
+        open: _trailerOpen.contains(index),
+        onToggle: () => setState(() {
+          if (!_trailerOpen.remove(index)) _trailerOpen.add(index);
+        }),
+        onRemove: index == 1
+            ? () => setState(() {
+                if (_trailerCount == 2) {
+                  // Drop trailer 2, keep trailer 1
+                  _trailerCount = 1;
+                } else {
+                  _trailerCount = 0;
+                  _trailer1.clear();
+                  _trailer1Customs.clear();
+                  _trailer1Chassis.clear();
+                  _trailer1Year.clear();
+                }
+              })
+            : () => setState(() {
+                _trailerCount = 1;
+                _trailer2.clear();
+                _trailer2Customs.clear();
+                _trailer2Chassis.clear();
+                _trailer2Year.clear();
+              }),
+      );
+    }
+
+    return [
+      const SectionTitle('Чиргүүл'),
+      Text(
+        _trailerCount == 0
+            ? 'Чиргүүлгүй бол шууд үргэлжлүүлнэ'
+            : '$_trailerCount чиргүүл бүртгэгдсэн',
+        style: GoogleFonts.onest(
+          fontSize: 14,
+          height: 20 / 14,
+          color: AppTheme.muted,
+        ),
+      ),
+      if (_trailerCount >= 1) block(1),
+      if (_trailerCount >= 2) block(2),
+      if (_trailerCount < 2)
+        SecondaryButton(
+          height: 52,
+          icon: Icons.add_rounded,
+          label: _trailerCount == 0 ? 'Чиргүүл нэмэх' : 'Чиргүүл 2 нэмэх',
+          onPressed: () => setState(() {
+            _trailerCount += 1;
+          }),
+        ),
+    ];
+  }
+
+  List<Widget> _peopleSection() {
+    final driverHint = _loadingDrivers ? 'Уншиж байна…' : 'Жолооч сонгох…';
+    return [
+      const SectionTitle('Чиглэл, ажилтан'),
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const FieldLabel('Чиглэл'),
+          const SizedBox(height: 6),
+          KeyedSubtree(
+            key: _routeKey,
+            child: _DropdownShell(
+              error: _routeError != null,
+              child: DropdownButtonHideUnderline(
+                child: DropdownButton<String>(
+                  isExpanded: true,
+                  value: _route,
+                  dropdownColor: AppTheme.cardBg,
+                  borderRadius: BorderRadius.circular(14),
+                  hint: Text(
+                    'Сонгох…',
+                    style: GoogleFonts.onest(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                      color: AppTheme.mutedText,
+                    ),
+                  ),
+                  icon: Icon(
+                    Icons.expand_more_rounded,
+                    color: AppTheme.mutedText,
+                  ),
+                  items:
+                      _routes
+                          .map(
+                            (r) => DropdownMenuItem(
+                              value: r,
+                              child: Text(
+                                r,
+                                style: GoogleFonts.onest(
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 16,
+                                  color: AppTheme.darkText,
+                                ),
+                              ),
+                            ),
+                          )
+                          .toList(),
+                  onChanged: (v) => setState(() {
+                    _route = v;
+                    _routeError = null;
+                  }),
+                ),
+              ),
+            ),
+          ),
+          if (_routeError != null) FieldError(_routeError!),
+        ],
+      ),
+      _DriverPicker(
+        label: 'Хүлээлгэн өгсөн жолооч',
+        hint: driverHint,
+        drivers: _drivers,
+        selectedId: _driverId,
+        nameOf: _driverFullName,
+        phoneOf: _driverPhone,
+        onChanged: (id) => setState(() => _driverId = id),
+      ),
+      _DriverPicker(
+        label: 'Хүлээн авсан жолооч',
+        hint: driverHint,
+        drivers: _drivers,
+        selectedId: _receiverId,
+        nameOf: _driverFullName,
+        phoneOf: _driverPhone,
+        onChanged: (id) => setState(() => _receiverId = id),
+      ),
+      _pair(
+        LabeledTextField(
+          label: 'Шалгах механик',
+          controller: _mechanic,
+          hint: 'Нэр',
+        ),
+        LabeledTextField(
+          label: 'Тээврийн менежер',
+          controller: _manager,
+          hint: 'Нэр',
+        ),
+      ),
+    ];
+  }
+}
+
+Widget _pair(Widget a, Widget b) {
+  return Row(
+    crossAxisAlignment: CrossAxisAlignment.end,
+    children: [Expanded(child: a), const SizedBox(width: 12), Expanded(child: b)],
+  );
+}
+
+/// One block of the form: padding 20/22, a 1px line under it.
+class _Section extends StatelessWidget {
+  final List<Widget> children;
+  final bool last;
+
+  const _Section({required this.children, this.last = false});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(0, 20, 0, 22),
+      decoration:
+          last
+              ? null
+              : BoxDecoration(
+                border: Border(bottom: BorderSide(color: AppTheme.line)),
+              ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 14,
+        children: children,
       ),
     );
   }
 }
 
-class _TopBar extends StatelessWidget {
-  final String title;
-  final VoidCallback onBack;
-  const _TopBar({required this.title, required this.onBack});
+/// "Марк, арал, он засах" / "Хураах" text button.
+class _FoldToggle extends StatelessWidget {
+  final bool open;
+  final String closedLabel;
+  final VoidCallback onTap;
+
+  const _FoldToggle({
+    required this.open,
+    required this.closedLabel,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      color: AppTheme.cardBg,
-      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-      child: Row(
-        children: [
-          IconButton(
-            onPressed: onBack,
-            icon: Icon(
-              Icons.arrow_back_ios_new,
-              size: 18,
-              color: AppTheme.darkText,
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Semantics(
+        expanded: open,
+        child: TextButton(
+          onPressed: onTap,
+          style: TextButton.styleFrom(
+            foregroundColor: AppTheme.accent,
+            minimumSize: const Size(0, 44),
+            padding: EdgeInsets.zero,
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          ),
+          child: Text(
+            open ? 'Хураах' : closedLabel,
+            style: GoogleFonts.onest(
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
             ),
           ),
-          Expanded(
-            child: Text(
-              title,
-              textAlign: TextAlign.center,
-              style: GoogleFonts.onest(
-                fontSize: 14,
-                fontWeight: FontWeight.w800,
-                color: AppTheme.neon,
-              ),
-            ),
-          ),
-          const SizedBox(width: 48),
-        ],
+        ),
       ),
     );
   }
@@ -1015,59 +896,45 @@ class _KindTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: selected ? AppTheme.neon.withValues(alpha: 0.14) : AppTheme.cardBg,
-      borderRadius: BorderRadius.circular(14),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: selected ? AppTheme.neon : AppTheme.borderColor,
-              width: selected ? 1.5 : 1,
-            ),
-          ),
-          child: Column(
-            children: [
-              Icon(
-                kind.icon,
-                size: 22,
-                color: selected ? AppTheme.neon : AppTheme.mutedText,
-              ),
-              const SizedBox(height: 6),
-              Text(
-                kind.labelMn,
-                textAlign: TextAlign.center,
-                style: GoogleFonts.onest(
-                  fontSize: 11,
-                  height: 1.2,
-                  fontWeight: FontWeight.w800,
-                  color: selected ? AppTheme.neon : AppTheme.darkText,
-                ),
-              ),
-            ],
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: Material(
+        color: selected ? AppTheme.tint : AppTheme.card,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(
+            color: selected ? AppTheme.accent : AppTheme.line,
+            width: 2,
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _FieldLabel extends StatelessWidget {
-  final String text;
-  const _FieldLabel(this.text);
-
-  @override
-  Widget build(BuildContext context) {
-    return Text(
-      text,
-      style: GoogleFonts.onest(
-        fontSize: 12,
-        fontWeight: FontWeight.w800,
-        color: AppTheme.mutedText,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 84),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(kind.icon, size: 26, color: AppTheme.accent),
+                  const SizedBox(height: 8),
+                  Text(
+                    kind.labelMn,
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.onest(
+                      fontSize: 14,
+                      height: 18 / 14,
+                      fontWeight: FontWeight.w700,
+                      color: AppTheme.text,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -1081,13 +948,15 @@ class _DropdownShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
+      constraints: const BoxConstraints(minHeight: 56),
+      alignment: Alignment.centerLeft,
       padding: const EdgeInsets.symmetric(horizontal: 14),
       decoration: BoxDecoration(
-        color: AppTheme.screenBg,
+        color: AppTheme.card,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: error ? Colors.redAccent : AppTheme.borderColor,
-          width: error ? 1.5 : 1,
+          color: error ? AppTheme.danger : AppTheme.controlBorder,
+          width: 1.5,
         ),
       ),
       child: child,
@@ -1095,120 +964,123 @@ class _DropdownShell extends StatelessWidget {
   }
 }
 
-class _TrailerEditor extends StatelessWidget {
+/// One trailer: its plate (or the plate input while it is missing), the
+/// remove button and the folded customs / chassis / year fields.
+class _TrailerBlock extends StatelessWidget {
   final int index;
   final TextEditingController plate;
   final TextEditingController customs;
   final TextEditingController chassis;
   final TextEditingController year;
+  final bool plateOutside;
+  final bool open;
+  final VoidCallback onToggle;
   final VoidCallback onRemove;
 
-  const _TrailerEditor({
+  const _TrailerBlock({
     required this.index,
     required this.plate,
     required this.customs,
     required this.chassis,
     required this.year,
+    required this.plateOutside,
+    required this.open,
+    required this.onToggle,
     required this.onRemove,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AppTheme.screenBg,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppTheme.borderColor),
-      ),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 28,
-                height: 28,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: AppTheme.neon.withValues(alpha: 0.16),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(
-                  '$index',
-                  style: GoogleFonts.onest(
-                    fontWeight: FontWeight.w900,
-                    color: AppTheme.neon,
+    final plateField = LabeledTextField(
+      label: 'У/дугаар',
+      controller: plate,
+      hint: 'Улсын дугаар',
+      caps: true,
+    );
+    final customsField = LabeledTextField(
+      label: 'Гааль дугаар',
+      controller: customs,
+      hint: 'Гааль',
+      caps: true,
+    );
+    final chassisField = LabeledTextField(
+      label: 'Арал №',
+      controller: chassis,
+      hint: 'Арал',
+      caps: true,
+    );
+    final yearField = LabeledTextField(
+      label: 'Үйлдвэрлэсэн он',
+      controller: year,
+      hint: 'Он',
+      keyboardType: TextInputType.number,
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 14,
+      children: [
+        Row(
+          crossAxisAlignment:
+              plateOutside ? CrossAxisAlignment.start : CrossAxisAlignment.center,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Чиргүүл $index',
+                    style: GoogleFonts.onest(
+                      fontSize: 14,
+                      height: 20 / 14,
+                      color: AppTheme.muted,
+                    ),
                   ),
-                ),
+                  const SizedBox(height: 6),
+                  if (plateOutside)
+                    plateField
+                  else
+                    ListenableBuilder(
+                      listenable: plate,
+                      builder: (context, _) {
+                        final text = plate.text.trim().toUpperCase();
+                        return text.isEmpty
+                            ? Text(
+                              'Улсын дугаар',
+                              style: GoogleFonts.onest(
+                                fontSize: 16,
+                                color: AppTheme.muted,
+                              ),
+                            )
+                            : LicensePlate(text, size: PlateSize.small);
+                      },
+                    ),
+                ],
               ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  'Чиргүүл $index',
-                  style: GoogleFonts.onest(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w800,
-                    color: AppTheme.darkText,
-                  ),
-                ),
-              ),
-              IconButton(
-                tooltip: 'Устгах',
-                onPressed: onRemove,
-                icon: Icon(
-                  Icons.close_rounded,
-                  color: AppTheme.mutedText,
-                  size: 20,
-                ),
-              ),
-            ],
-          ),
-          Row(
-            children: [
-              Expanded(
-                child: _LabeledInput(
-                  label: 'Гааль дугаар',
-                  controller: customs,
-                  hint: 'Гааль',
-                  caps: true,
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _LabeledInput(
-                  label: 'У/дугаар',
-                  controller: plate,
-                  hint: 'Улсын дугаар',
-                  caps: true,
-                  icon: Icons.rv_hookup_rounded,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(
-                child: _LabeledInput(
-                  label: 'Арал №',
-                  controller: chassis,
-                  hint: 'Арал',
-                  caps: true,
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _LabeledInput(
-                  label: 'Үйлдвэрлэсэн он',
-                  controller: year,
-                  hint: 'Он',
-                  keyboard: TextInputType.number,
-                ),
-              ),
-            ],
-          ),
+            ),
+            const SizedBox(width: 4),
+            IconButton(
+              tooltip: 'Устгах',
+              onPressed: onRemove,
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+              icon: Icon(Icons.close_rounded, color: AppTheme.muted, size: 24),
+            ),
+          ],
+        ),
+        _FoldToggle(
+          open: open,
+          closedLabel: 'Гааль, арал, он нэмэх',
+          onTap: onToggle,
+        ),
+        if (open) ...[
+          if (plateOutside) ...[
+            _pair(customsField, chassisField),
+            _pair(yearField, const SizedBox.shrink()),
+          ] else ...[
+            _pair(plateField, customsField),
+            _pair(chassisField, yearField),
+          ],
         ],
-      ),
+      ],
     );
   }
 }
@@ -1236,12 +1108,20 @@ class _EquipmentPicker extends StatelessWidget {
   final bool loading;
   final List<Map<String, dynamic>> equipment;
   final String? selectedId;
+  final TextEditingController make;
+  final TextEditingController model;
+  final TextEditingController year;
+  final TextEditingController company;
   final ValueChanged<String> onChanged;
 
   const _EquipmentPicker({
     required this.loading,
     required this.equipment,
     required this.selectedId,
+    required this.make,
+    required this.model,
+    required this.year,
+    required this.company,
     required this.onChanged,
   });
 
@@ -1260,7 +1140,7 @@ class _EquipmentPicker extends StatelessWidget {
       isScrollControlled: true,
       backgroundColor: AppTheme.cardBg,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       builder: (ctx) => _EquipmentSearchSheet(
         equipment: equipment,
@@ -1274,54 +1154,93 @@ class _EquipmentPicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final selected = _selected;
-    final hint = loading
-        ? 'Уншиж байна…'
-        : equipment.isEmpty
-            ? 'Техник олдсонгүй'
-            : 'Улсын дугаараар сонгох…';
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const _FieldLabel('Техник сонгох'),
-        const SizedBox(height: 8),
-        Material(
-          color: AppTheme.screenBg,
-          borderRadius: BorderRadius.circular(14),
-          child: InkWell(
-            onTap: loading ? null : () => _openPicker(context),
-            borderRadius: BorderRadius.circular(14),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: AppTheme.borderColor),
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      selected == null ? hint : _equipmentLabel(selected),
-                      overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.onest(
-                        fontWeight: FontWeight.w600,
-                        fontSize: 14,
-                        color: selected == null
-                            ? AppTheme.mutedText
-                            : AppTheme.darkText,
-                      ),
-                    ),
+    if (selected == null) {
+      final hint = loading
+          ? 'Уншиж байна…'
+          : equipment.isEmpty
+              ? 'Техник олдсонгүй'
+              : 'Улсын дугаараар сонгох…';
+      return PickerField(
+        label: 'Техник сонгох',
+        value: null,
+        hint: hint,
+        icon: loading ? Icons.hourglass_empty_rounded : Icons.search_rounded,
+        onTap: loading ? null : () => _openPicker(context),
+      );
+    }
+    final plate = _equipmentPlate(selected);
+    return Semantics(
+      button: true,
+      label: 'Техник сонгох',
+      child: Material(
+        color: AppTheme.tint,
+        borderRadius: BorderRadius.circular(20),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: loading ? null : () => _openPicker(context),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              children: [
+                Expanded(
+                  child: ListenableBuilder(
+                    listenable: Listenable.merge([make, model, year, company]),
+                    builder: (context, _) {
+                      final makeModel =
+                          '${make.text.trim()} ${model.text.trim()}'.trim();
+                      final y = year.text.trim();
+                      final line = [
+                        if (makeModel.isNotEmpty) makeModel,
+                        if (y.isNotEmpty) '$y он',
+                      ].join(', ');
+                      final c = company.text.trim();
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (plate.isNotEmpty)
+                            LicensePlate(plate, size: PlateSize.large)
+                          else
+                            Text(
+                              _equipmentLabel(selected),
+                              style: GoogleFonts.onest(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w800,
+                                color: AppTheme.text,
+                              ),
+                            ),
+                          if (line.isNotEmpty) ...[
+                            const SizedBox(height: 10),
+                            Text(
+                              line,
+                              style: GoogleFonts.onest(
+                                fontSize: 15,
+                                height: 21 / 15,
+                                fontWeight: FontWeight.w600,
+                                color: AppTheme.text,
+                              ),
+                            ),
+                          ],
+                          if (c.isNotEmpty)
+                            Text(
+                              c,
+                              style: GoogleFonts.onest(
+                                fontSize: 14,
+                                height: 20 / 14,
+                                color: AppTheme.muted,
+                              ),
+                            ),
+                        ],
+                      );
+                    },
                   ),
-                  Icon(
-                    loading ? Icons.hourglass_empty_rounded : Icons.search,
-                    color: AppTheme.mutedText,
-                    size: 20,
-                  ),
-                ],
-              ),
+                ),
+                const SizedBox(width: 12),
+                Icon(Icons.search_rounded, color: AppTheme.accent, size: 26),
+              ],
             ),
           ),
         ),
-      ],
+      ),
     );
   }
 }
@@ -1355,9 +1274,9 @@ class _EquipmentSearchSheetState extends State<_EquipmentSearchSheet> {
     return SafeArea(
       child: Padding(
         padding: EdgeInsets.only(
-          left: 16,
-          right: 16,
-          top: 16,
+          left: 20,
+          right: 20,
+          top: 20,
           bottom: 16 + MediaQuery.of(context).viewInsets.bottom,
         ),
         child: SizedBox(
@@ -1368,7 +1287,8 @@ class _EquipmentSearchSheetState extends State<_EquipmentSearchSheet> {
               Text(
                 'Техник сонгох',
                 style: GoogleFonts.onest(
-                  fontSize: 16,
+                  fontSize: 19,
+                  height: 26 / 19,
                   fontWeight: FontWeight.w800,
                   color: AppTheme.darkText,
                 ),
@@ -1378,28 +1298,10 @@ class _EquipmentSearchSheetState extends State<_EquipmentSearchSheet> {
                 autofocus: true,
                 onChanged: (value) => setState(() => _query = value),
                 textCapitalization: TextCapitalization.characters,
-                style: GoogleFonts.onest(
-                  fontWeight: FontWeight.w700,
-                  color: AppTheme.darkText,
-                ),
-                decoration: InputDecoration(
-                  hintText: 'Улсын дугаар хайх…',
-                  hintStyle: GoogleFonts.onest(color: AppTheme.mutedText),
-                  prefixIcon: Icon(Icons.search, color: AppTheme.mutedText),
-                  filled: true,
-                  fillColor: AppTheme.screenBg,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(color: AppTheme.borderColor),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(color: AppTheme.borderColor),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(color: AppTheme.neon, width: 1.5),
-                  ),
+                style: appInputTextStyle,
+                decoration: appInputDecoration(
+                  hint: 'Улсын дугаар хайх…',
+                  prefixIcon: Icon(Icons.search_rounded, color: AppTheme.mutedText),
                 ),
               ),
               const SizedBox(height: 8),
@@ -1411,7 +1313,8 @@ class _EquipmentSearchSheetState extends State<_EquipmentSearchSheet> {
                               ? 'Техник олдсонгүй'
                               : 'Хайлтад тохирох техник алга',
                           style: GoogleFonts.onest(
-                            fontWeight: FontWeight.w700,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
                             color: AppTheme.mutedText,
                           ),
                         ),
@@ -1420,7 +1323,7 @@ class _EquipmentSearchSheetState extends State<_EquipmentSearchSheet> {
                         itemCount: rows.length,
                         separatorBuilder: (_, __) => Divider(
                           height: 1,
-                          color: AppTheme.borderColor,
+                          color: AppTheme.line,
                         ),
                         itemBuilder: (context, index) {
                           final row = rows[index];
@@ -1429,12 +1332,13 @@ class _EquipmentSearchSheetState extends State<_EquipmentSearchSheet> {
                           final makeModel = _equipmentMakeModel(row);
                           return ListTile(
                             contentPadding: EdgeInsets.zero,
+                            minTileHeight: 56,
                             leading: Icon(
                               selected
                                   ? Icons.check_circle
                                   : Icons.local_shipping_outlined,
                               color: selected
-                                  ? AppTheme.neon
+                                  ? AppTheme.accent
                                   : AppTheme.mutedText,
                             ),
                             title: Text(
@@ -1442,6 +1346,7 @@ class _EquipmentSearchSheetState extends State<_EquipmentSearchSheet> {
                                   ? _equipmentLabel(row)
                                   : _equipmentPlate(row),
                               style: GoogleFonts.onest(
+                                fontSize: 16,
                                 fontWeight: FontWeight.w800,
                                 color: AppTheme.darkText,
                               ),
@@ -1451,7 +1356,8 @@ class _EquipmentSearchSheetState extends State<_EquipmentSearchSheet> {
                                 : Text(
                                     makeModel,
                                     style: GoogleFonts.onest(
-                                      fontWeight: FontWeight.w600,
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w500,
                                       color: AppTheme.mutedText,
                                     ),
                                   ),
@@ -1473,7 +1379,6 @@ class _EquipmentSearchSheetState extends State<_EquipmentSearchSheet> {
 class _DriverPicker extends StatelessWidget {
   final String label;
   final String hint;
-  final IconData icon;
   final List<Map<String, dynamic>> drivers;
   final String? selectedId;
   final String Function(Map<String, dynamic>) nameOf;
@@ -1483,7 +1388,6 @@ class _DriverPicker extends StatelessWidget {
   const _DriverPicker({
     required this.label,
     required this.hint,
-    required this.icon,
     required this.drivers,
     required this.selectedId,
     required this.nameOf,
@@ -1505,7 +1409,7 @@ class _DriverPicker extends StatelessWidget {
       isScrollControlled: true,
       backgroundColor: AppTheme.cardBg,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       builder: (ctx) => _DriverSearchSheet(
         title: label,
@@ -1522,65 +1426,12 @@ class _DriverPicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final selected = _selected;
-    final phone = selected == null ? '' : phoneOf(selected);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _FieldLabel(label),
-        const SizedBox(height: 6),
-        Material(
-          color: AppTheme.screenBg,
-          borderRadius: BorderRadius.circular(12),
-          child: InkWell(
-            onTap: () => _openPicker(context),
-            borderRadius: BorderRadius.circular(12),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppTheme.borderColor),
-              ),
-              child: Row(
-                children: [
-                  Icon(icon, color: AppTheme.neon, size: 20),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      selected == null ? hint : nameOf(selected),
-                      overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.onest(
-                        fontWeight: FontWeight.w700,
-                        fontSize: 14,
-                        color: selected == null
-                            ? AppTheme.mutedText
-                            : AppTheme.darkText,
-                      ),
-                    ),
-                  ),
-                  Icon(Icons.expand_more, color: AppTheme.mutedText),
-                ],
-              ),
-            ),
-          ),
-        ),
-        if (phone.isNotEmpty) ...[
-          const SizedBox(height: 6),
-          Row(
-            children: [
-              Icon(Icons.phone_outlined, size: 16, color: AppTheme.neon),
-              const SizedBox(width: 6),
-              Text(
-                phone,
-                style: GoogleFonts.onest(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  color: AppTheme.darkText,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ],
+    return PickerField(
+      label: label,
+      value: selected == null ? null : nameOf(selected),
+      subtitle: selected == null ? null : phoneOf(selected),
+      hint: hint,
+      onTap: () => _openPicker(context),
     );
   }
 }
@@ -1621,9 +1472,9 @@ class _DriverSearchSheetState extends State<_DriverSearchSheet> {
     return SafeArea(
       child: Padding(
         padding: EdgeInsets.only(
-          left: 16,
-          right: 16,
-          top: 16,
+          left: 20,
+          right: 20,
+          top: 20,
           bottom: 16 + MediaQuery.of(context).viewInsets.bottom,
         ),
         child: SizedBox(
@@ -1634,7 +1485,8 @@ class _DriverSearchSheetState extends State<_DriverSearchSheet> {
               Text(
                 widget.title,
                 style: GoogleFonts.onest(
-                  fontSize: 16,
+                  fontSize: 19,
+                  height: 26 / 19,
                   fontWeight: FontWeight.w800,
                   color: AppTheme.darkText,
                 ),
@@ -1643,38 +1495,22 @@ class _DriverSearchSheetState extends State<_DriverSearchSheet> {
               TextField(
                 autofocus: true,
                 onChanged: (value) => setState(() => _query = value),
-                style: GoogleFonts.onest(
-                  fontWeight: FontWeight.w700,
-                  color: AppTheme.darkText,
-                ),
-                decoration: InputDecoration(
-                  hintText: 'Нэр, утас хайх…',
-                  hintStyle: GoogleFonts.onest(color: AppTheme.mutedText),
-                  prefixIcon: Icon(Icons.search, color: AppTheme.mutedText),
-                  filled: true,
-                  fillColor: AppTheme.screenBg,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(color: AppTheme.borderColor),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(color: AppTheme.borderColor),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(color: AppTheme.neon, width: 1.5),
-                  ),
+                style: appInputTextStyle,
+                decoration: appInputDecoration(
+                  hint: 'Нэр, утас хайх…',
+                  prefixIcon: Icon(Icons.search_rounded, color: AppTheme.mutedText),
                 ),
               ),
               const SizedBox(height: 8),
               ListTile(
                 contentPadding: EdgeInsets.zero,
+                minTileHeight: 48,
                 title: Text(
                   'Сонголт арилгах',
                   style: GoogleFonts.onest(
-                    fontWeight: FontWeight.w700,
-                    color: AppTheme.mutedText,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: AppTheme.accent,
                   ),
                 ),
                 onTap: () => Navigator.pop(context, ''),
@@ -1687,7 +1523,8 @@ class _DriverSearchSheetState extends State<_DriverSearchSheet> {
                               ? 'Жолооч олдсонгүй'
                               : 'Хайлтад тохирох жолооч алга',
                           style: GoogleFonts.onest(
-                            fontWeight: FontWeight.w700,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
                             color: AppTheme.mutedText,
                           ),
                         ),
@@ -1696,7 +1533,7 @@ class _DriverSearchSheetState extends State<_DriverSearchSheet> {
                         itemCount: rows.length,
                         separatorBuilder: (_, __) => Divider(
                           height: 1,
-                          color: AppTheme.borderColor,
+                          color: AppTheme.line,
                         ),
                         itemBuilder: (context, index) {
                           final row = rows[index];
@@ -1705,17 +1542,19 @@ class _DriverSearchSheetState extends State<_DriverSearchSheet> {
                           final selected = id == widget.selectedId;
                           return ListTile(
                             contentPadding: EdgeInsets.zero,
+                            minTileHeight: 56,
                             leading: Icon(
                               selected
                                   ? Icons.check_circle
                                   : Icons.person_outline_rounded,
                               color: selected
-                                  ? AppTheme.neon
+                                  ? AppTheme.accent
                                   : AppTheme.mutedText,
                             ),
                             title: Text(
                               widget.nameOf(row),
                               style: GoogleFonts.onest(
+                                fontSize: 16,
                                 fontWeight: FontWeight.w800,
                                 color: AppTheme.darkText,
                               ),
@@ -1723,7 +1562,8 @@ class _DriverSearchSheetState extends State<_DriverSearchSheet> {
                             subtitle: Text(
                               phone.isEmpty ? 'Утас бүртгэгдээгүй' : phone,
                               style: GoogleFonts.onest(
-                                fontWeight: FontWeight.w600,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w500,
                                 color: AppTheme.mutedText,
                               ),
                             ),
@@ -1736,79 +1576,6 @@ class _DriverSearchSheetState extends State<_DriverSearchSheet> {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _LabeledInput extends StatelessWidget {
-  final String label;
-  final TextEditingController controller;
-  final String hint;
-  final IconData? icon;
-  final bool caps;
-  final TextInputType? keyboard;
-  final int? maxLines;
-
-  const _LabeledInput({
-    required this.label,
-    required this.controller,
-    required this.hint,
-    this.icon,
-    this.caps = false,
-    this.keyboard,
-    this.maxLines = 1,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _FieldLabel(label),
-        const SizedBox(height: 6),
-        TextField(
-          controller: controller,
-          keyboardType: keyboard,
-          maxLines: maxLines,
-          minLines: maxLines != null && maxLines! > 1 ? 3 : 1,
-          textCapitalization:
-              caps ? TextCapitalization.characters : TextCapitalization.none,
-          style: GoogleFonts.onest(
-            fontWeight: FontWeight.w700,
-            fontSize: 14,
-            color: AppTheme.darkText,
-          ),
-          decoration: InputDecoration(
-            hintText: hint,
-            hintStyle: GoogleFonts.onest(
-              color: AppTheme.mutedText,
-              fontSize: 13,
-            ),
-            prefixIcon:
-                icon == null
-                    ? null
-                    : Icon(icon, color: AppTheme.neon, size: 20),
-            filled: true,
-            fillColor: AppTheme.screenBg,
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 14,
-              vertical: 12,
-            ),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: AppTheme.borderColor),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: AppTheme.borderColor),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: AppTheme.neon, width: 1.5),
-            ),
-          ),
-        ),
-      ],
     );
   }
 }
