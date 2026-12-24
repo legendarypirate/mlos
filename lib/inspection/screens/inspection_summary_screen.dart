@@ -208,14 +208,15 @@ class _InspectionSummaryScreenState extends State<InspectionSummaryScreen> {
                         Container(
                           padding: const EdgeInsets.all(16),
                           decoration: BoxDecoration(
-                            color: AppTheme.tint,
+                            // All good: neutral box, never the red tint.
+                            color: AppTheme.segmentBg,
                             borderRadius: BorderRadius.circular(20),
                           ),
                           child: Row(
                             children: [
                               Icon(
                                 Icons.verified_rounded,
-                                color: AppTheme.accent,
+                                color: AppTheme.ok,
                               ),
                               const SizedBox(width: 12),
                               Expanded(

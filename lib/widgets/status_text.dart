@@ -23,7 +23,7 @@ class StatusText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = switch (tone) {
-      StatusTone.ok => AppTheme.accent,
+      StatusTone.ok => AppTheme.ok,
       StatusTone.defect => AppTheme.defect,
       StatusTone.warning => AppTheme.late,
       StatusTone.danger => AppTheme.danger,

@@ -382,7 +382,7 @@ class _ProjectDetailPageState extends State<ProjectDetailPage> with SingleTicker
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
                           content: Text('Материал амжилттай илгээгдлээ'),
-                          backgroundColor: Colors.green,
+                          backgroundColor: AppTheme.snackSuccess,
                         ),
                       );
                     } else {

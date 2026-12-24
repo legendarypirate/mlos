@@ -11,68 +11,81 @@ class AppTheme {
   AppTheme._();
 
   // ── Redesign tokens: light ───────────────────────────────────────────────
-  static const Color heroLight = Color(0xFF0A4D28);
-  static const Color accentLight = Color(0xFF0A4D28);
+  static const Color heroLight = Color(0xFF96191F);
+  static const Color accentLight = Color(0xFF96191F);
   static const Color onAccentLight = Color(0xFFFFFFFF);
   static const Color screenBgLight = Color(0xFFFFFFFF);
   static const Color cardLight = Color(0xFFFFFFFF);
-  static const Color tintLight = Color(0xFFEAF2ED);
-  static const Color navPillLight = Color(0xFFD3E6DA);
-  static const Color textLight = Color(0xFF10231A);
-  static const Color mutedLight = Color(0xFF54655B);
-  static const Color lineLight = Color(0xFFE3EAE6);
-  static const Color controlBorderLight = Color(0xFF82948A);
+  static const Color tintLight = Color(0xFFF8EFEE);
+  static const Color navPillLight = Color(0xFFF6DAD8);
+  static const Color textLight = Color(0xFF211715);
+  static const Color mutedLight = Color(0xFF655855);
+  static const Color lineLight = Color(0xFFEBE4E2);
+  static const Color controlBorderLight = Color(0xFF8F827F);
   static const Color dangerLight = Color(0xFFB3261E);
   static const Color lateLight = Color(0xFF9A5B00);
   // Bottom nav background and blocked attendance buttons (design/html).
   static const Color navBarLight = Color(0xFFFFFFFF);
-  static const Color blockedBgLight = Color(0xFFE9EEEB);
-  static const Color blockedFgLight = Color(0xFF5B6B62);
-  // Part 2 (design2/SPEC2.md → New tokens).
-  static const Color defectLight = Color(0xFFB5451B);
+  static const Color blockedBgLight = Color(0xFFEFEAE9);
+  static const Color blockedFgLight = Color(0xFF6B5E5B);
+  // Part 2 (design2/SPEC2.md → New tokens; values from the red brand table).
+  static const Color defectLight = Color(0xFFB45309);
   static const Color onDefectLight = Color(0xFFFFFFFF);
-  static const Color defectBgLight = Color(0xFFFCEBE1);
-  static const Color segmentBgLight = Color(0xFFEEF2EF);
+  static const Color defectBgLight = Color(0xFFFDF0E0);
+  static const Color segmentBgLight = Color(0xFFF3EFEE);
   static const Color segmentOnLight = Color(0xFFFFFFFF);
 
   // ── Redesign tokens: dark ────────────────────────────────────────────────
-  static const Color heroDark = Color(0xFF083D20);
-  static const Color accentDark = Color(0xFF7FD3A2);
-  static const Color onAccentDark = Color(0xFF0E1511);
-  static const Color screenBgDark = Color(0xFF0E1511);
-  static const Color cardDark = Color(0xFF19221D);
-  static const Color tintDark = Color(0xFF1D4A32);
-  static const Color navPillDark = Color(0xFF1D4A32);
-  static const Color textDark = Color(0xFFF1F5F2);
-  static const Color mutedDark = Color(0xFFA9B7AE);
-  static const Color lineDark = Color(0xFF2C3831);
-  static const Color controlBorderDark = Color(0xFF73857A);
+  static const Color heroDark = Color(0xFF5C1216);
+  static const Color accentDark = Color(0xFFFF9C97);
+  static const Color onAccentDark = Color(0xFF151010);
+  static const Color screenBgDark = Color(0xFF151010);
+  static const Color cardDark = Color(0xFF231B1A);
+  static const Color tintDark = Color(0xFF5A2023);
+  static const Color navPillDark = Color(0xFF5A2023);
+  static const Color textDark = Color(0xFFF7F2F1);
+  static const Color mutedDark = Color(0xFFBDAFAC);
+  static const Color lineDark = Color(0xFF3A2E2D);
+  static const Color controlBorderDark = Color(0xFF8C7B78);
   static const Color dangerDark = Color(0xFFFF9A8F);
   static const Color lateDark = Color(0xFFFFC24B);
-  static const Color navBarDark = Color(0xFF141C17);
+  static const Color navBarDark = Color(0xFF1C1514);
   // Not in the mockups: dark variant of the blocked attendance buttons.
-  static const Color blockedBgDark = Color(0xFF232D27);
-  static const Color blockedFgDark = Color(0xFFA9B7AE);
-  static const Color defectDark = Color(0xFFFF9E73);
-  static const Color onDefectDark = Color(0xFF0E1511);
-  static const Color defectBgDark = Color(0xFF3A2218);
-  static const Color segmentBgDark = Color(0xFF19221D);
-  static const Color segmentOnDark = Color(0xFF2C3831);
+  static const Color blockedBgDark = Color(0xFF2E2423);
+  static const Color blockedFgDark = Color(0xFFBDAFAC);
+  static const Color defectDark = Color(0xFFFFB066);
+  static const Color onDefectDark = Color(0xFF151010);
+  static const Color defectBgDark = Color(0xFF3A2614);
+  static const Color segmentBgDark = Color(0xFF231B1A);
+  static const Color segmentOnDark = Color(0xFF3A2E2D);
+
+  // Brand change (red): darker hero shade, and the neutral "ok" colour.
+  // Red never means "good": ok / done states use near-black (light) or
+  // near-white (dark) instead of the accent.
+  static const Color heroDeepLight = Color(0xFF5E0E12);
+  static const Color heroDeepDark = Color(0xFF34080B);
+  static const Color okLight = Color(0xFF211715);
+  static const Color okDark = Color(0xFFF7F2F1);
+  static const Color onOkLight = Color(0xFFFFFFFF);
+  static const Color onOkDark = Color(0xFF151010);
+  // Road illustration dashes on the hero (both modes).
+  static const Color roadDash = Color(0xFFDC9592);
+  // GPS "moving": blue, so it never reads as the red alarm.
+  static const Color gpsMoving = Color(0xFF1D6FB8);
 
   // ── Redesign tokens: same in both modes ──────────────────────────────────
-  static const Color heroDeep = Color(0xFF05331A);
   static const Color action = Color(0xFFFFC72C);
-  static const Color onAction = Color(0xFF10231A);
-  static const Color heroMuted = Color(0xFFD3E6DA);
+  static const Color onAction = Color(0xFF211715);
+  static const Color heroMuted = Color(0xFFF6DAD8);
   static const Color warningBg = Color(0xFFFFF1C9);
-  static const Color warningText = Color(0xFF10231A);
+  static const Color warningText = Color(0xFF211715);
   static const Color warningIcon = Color(0xFF8A5200);
   // License plates are physical: white plate, dark ink, in both modes.
   static const Color plateBg = Color(0xFFFFFFFF);
-  static const Color plateInk = Color(0xFF10231A);
+  static const Color plateInk = Color(0xFF211715);
   // Snackbars (unchanged values, moved here from the pages).
   static const Color snackBg = Color(0xFF1F2937);
-  static const Color snackSuccess = Color(0xFF1B5E4A);
+  static const Color snackSuccess = Color(0xFF211715);
   static const Color dangerSnack = Color(0xFFB42318);
 
   // ── Legacy surface names, remapped to the redesign tokens ────────────────

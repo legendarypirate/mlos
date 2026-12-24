@@ -337,7 +337,7 @@ class _HabState extends State<Hab> with SingleTickerProviderStateMixin {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Амжилттай бүртгэгдлээ'),
-            backgroundColor: Colors.green,
+            backgroundColor: AppTheme.snackSuccess,
           ),
         );
       } else {

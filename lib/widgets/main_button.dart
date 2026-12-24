@@ -85,12 +85,17 @@ class SecondaryButton extends StatelessWidget {
     required this.onPressed,
     this.icon,
     this.height = 56,
+    this.neutral = false,
   });
 
   final String label;
   final VoidCallback? onPressed;
   final IconData? icon;
   final double height;
+
+  /// Text-coloured instead of accent, for "all good" actions (red never
+  /// means good).
+  final bool neutral;
 
   @override
   Widget build(BuildContext context) {
@@ -100,9 +105,12 @@ class SecondaryButton extends StatelessWidget {
       child: OutlinedButton(
         onPressed: onPressed,
         style: OutlinedButton.styleFrom(
-          foregroundColor: AppTheme.accent,
+          foregroundColor: neutral ? AppTheme.ok : AppTheme.accent,
           backgroundColor: AppTheme.card,
-          side: BorderSide(color: AppTheme.accent, width: 1.5),
+          side: BorderSide(
+            color: neutral ? AppTheme.ok : AppTheme.accent,
+            width: 1.5,
+          ),
           padding: const EdgeInsets.symmetric(horizontal: 12),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),

@@ -109,7 +109,7 @@ class _PersonalNotesScreenState extends State<PersonalNotesScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(result.message),
-        backgroundColor: result.ok ? Colors.green : Colors.red,
+        backgroundColor: result.ok ? AppTheme.snackSuccess : Colors.red,
       ),
     );
     if (!result.ok) return;
@@ -138,7 +138,7 @@ class _PersonalNotesScreenState extends State<PersonalNotesScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(result.message),
-        backgroundColor: result.ok ? Colors.green : Colors.red,
+        backgroundColor: result.ok ? AppTheme.snackSuccess : Colors.red,
       ),
     );
     if (result.ok) await _loadNotes();

@@ -4,7 +4,7 @@ import 'package:skyradio/color/color.dart';
 import 'package:skyradio/widgets/hero_header.dart';
 import 'package:skyradio/widgets/notification_bell_button.dart';
 
-/// Green page header (design2/SPEC2.md → Header).
+/// Brand-colour page header (design2/SPEC2.md → Header).
 ///
 /// - Subpage ([showBack]): back button and a 22px title, with one optional
 ///   line of details under it.
@@ -28,7 +28,7 @@ class ScreenHeader extends StatelessWidget {
   /// Replaces the title block (e.g. a license plate).
   final Widget? titleWidget;
 
-  /// Extra content under the title row, inside the green.
+  /// Extra content under the title row, inside the hero colour.
   final Widget? bottom;
 
   const ScreenHeader({

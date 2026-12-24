@@ -132,8 +132,8 @@ class WarningBox extends StatelessWidget {
                     style: GoogleFonts.onest(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
-                      // warningBg is light in both modes, so use the deep
-                      // green, not the (light in dark mode) accent.
+                      // warningBg is light in both modes, so use the dark
+                      // hero colour, not the (light in dark mode) accent.
                       color: AppTheme.hero,
                     ),
                   ),

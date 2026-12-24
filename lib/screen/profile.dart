@@ -208,7 +208,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Хадгалагдлаа'),
-          backgroundColor: Colors.green,
+          backgroundColor: AppTheme.snackSuccess,
         ),
       );
       Navigator.pop(context, true);
@@ -297,7 +297,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Профайл зураг шинэчлэгдлээ'),
-          backgroundColor: Colors.green,
+          backgroundColor: AppTheme.snackSuccess,
         ),
       );
     } catch (e) {
@@ -1777,7 +1777,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
                 content: Text('Хадгалагдлаа'),
-                backgroundColor: Colors.green,
+                backgroundColor: AppTheme.snackSuccess,
               ),
             );
           } catch (e) {
@@ -1826,7 +1826,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
                 content: Text('Устгагдлаа'),
-                backgroundColor: Colors.green,
+                backgroundColor: AppTheme.snackSuccess,
               ),
             );
           } catch (e) {

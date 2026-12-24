@@ -462,8 +462,8 @@ class _CategoryRow extends StatelessWidget {
               child: TextButton(
                 onPressed: onQuickOk,
                 style: TextButton.styleFrom(
-                  backgroundColor: AppTheme.tint,
-                  foregroundColor: AppTheme.accent,
+                  backgroundColor: AppTheme.segmentBg,
+                  foregroundColor: AppTheme.ok,
                   minimumSize: const Size(0, 44),
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   shape: RoundedRectangleBorder(
@@ -485,7 +485,7 @@ class _CategoryRow extends StatelessWidget {
   }
 }
 
-/// Done: accent check. Problem found: defect "!". Otherwise an empty ring.
+/// Done: neutral ok check. Problem found: defect "!". Otherwise an empty ring.
 class _StateCircle extends StatelessWidget {
   final bool bad;
   final bool done;
@@ -494,8 +494,8 @@ class _StateCircle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fill = bad ? AppTheme.defect : (done ? AppTheme.accent : null);
-    final fg = bad ? AppTheme.onDefect : AppTheme.onAccent;
+    final fill = bad ? AppTheme.defect : (done ? AppTheme.ok : null);
+    final fg = bad ? AppTheme.onDefect : AppTheme.onOk;
     return Container(
       width: 30,
       height: 30,

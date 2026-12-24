@@ -140,7 +140,7 @@ class _ShopBuyerScreenState extends State<ShopBuyerScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.check_circle_rounded, color: AppTheme.neon, size: 64),
+            Icon(Icons.check_circle_rounded, color: AppTheme.ok, size: 64),
             const SizedBox(height: 12),
             Text(
               'Амжилттай',

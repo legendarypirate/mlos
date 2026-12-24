@@ -35,7 +35,7 @@ class Url {
   }
 }
 
-/// Compatibility facade: old Road call sites + Brigad neo-green tokens.
+/// Compatibility facade: old Road call sites + the brand (red) tokens.
 /// Surface / text colors adapt to [themeProvider] so light/dark actually switch.
 class AppTheme {
   AppTheme._();
@@ -44,7 +44,8 @@ class AppTheme {
 
   // ── Redesign tokens (design/SPEC.md → Colors), mode-aware ───────────────
   static Color get hero => isDark ? neo.AppTheme.heroDark : neo.AppTheme.heroLight;
-  static const Color heroDeep = neo.AppTheme.heroDeep;
+  static Color get heroDeep =>
+      isDark ? neo.AppTheme.heroDeepDark : neo.AppTheme.heroDeepLight;
   static Color get accent =>
       isDark ? neo.AppTheme.accentDark : neo.AppTheme.accentLight;
   static Color get onAccent =>
@@ -63,6 +64,12 @@ class AppTheme {
       ? neo.AppTheme.controlBorderDark
       : neo.AppTheme.controlBorderLight;
   static const Color heroMuted = neo.AppTheme.heroMuted;
+
+  /// Neutral "good / done" colour: red must never mean good.
+  static Color get ok => isDark ? neo.AppTheme.okDark : neo.AppTheme.okLight;
+  static Color get onOk => isDark ? neo.AppTheme.onOkDark : neo.AppTheme.onOkLight;
+  static const Color roadDash = neo.AppTheme.roadDash;
+  static const Color gpsMoving = neo.AppTheme.gpsMoving;
   static Color get danger =>
       isDark ? neo.AppTheme.dangerDark : neo.AppTheme.dangerLight;
   static Color get late => isDark ? neo.AppTheme.lateDark : neo.AppTheme.lateLight;
@@ -87,12 +94,12 @@ class AppTheme {
   static const Color snackSuccess = neo.AppTheme.snackSuccess;
   static const Color dangerSnack = neo.AppTheme.dangerSnack;
 
-  /// Progress track drawn on a tint box (light: nav pill green, dark: page).
+  /// Progress track drawn on a tint box (light: nav pill, dark: page).
   static Color get trackOnTint => isDark ? screenBg : navPill;
 
   // ── Legacy accent names ──────────────────────────────────────────────────
   // `neon` is used both as a fill and as an icon/text colour, so it must
-  // follow the mode (light #0A4D28, dark #7FD3A2). `neonDark` is used as a
+  // follow the mode (light #96191F, dark #FF9C97). `neonDark` is used as a
   // fill behind white text, so it maps to hero.
   static Color get neon => accent;
   static Color get neonDim => accent;
@@ -135,8 +142,8 @@ class AppTheme {
 
   static Color get primaryTeal => accent;
   static Color get goldAccent => accent;
-  // Used as a status text/badge colour, so it follows accent (not hero).
-  static Color get finishedGreen => accent;
+  // Status text for approved / finished: neutral ok, never the red accent.
+  static Color get finishedGreen => ok;
 
   static BoxDecoration cardDecoration({double radius = 16}) => BoxDecoration(
         color: cardBg,

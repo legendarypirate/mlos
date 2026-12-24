@@ -496,7 +496,7 @@ class _InspectionCategoryScreenState extends State<InspectionCategoryScreen> {
           children: [
             Expanded(
               flex: 2,
-              child: SecondaryButton(label: 'Бүгд OK', onPressed: _markAllOk),
+              child: SecondaryButton(label: 'Бүгд OK', onPressed: _markAllOk, neutral: true),
             ),
             const SizedBox(width: 10),
             Expanded(
@@ -720,8 +720,8 @@ class _ItemCard extends StatelessWidget {
               _StatusBtn(
                 label: 'OK',
                 selected: result.status == CheckStatus.ok,
-                fill: AppTheme.accent,
-                onFill: AppTheme.onAccent,
+                fill: AppTheme.ok,
+                onFill: AppTheme.onOk,
                 onTap: () => onStatus(CheckStatus.ok),
               ),
               const SizedBox(width: 8),

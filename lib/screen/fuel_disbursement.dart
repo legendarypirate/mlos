@@ -702,12 +702,13 @@ class _FuelQrScreenState extends State<FuelQrScreen> {
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(20, 28, 20, 24),
       decoration: BoxDecoration(
-        color: AppTheme.tint,
+        // Success: neutral box, never the red tint.
+        color: AppTheme.segmentBg,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
         children: [
-          Icon(Icons.check_circle_rounded, color: AppTheme.accent, size: 64),
+          Icon(Icons.check_circle_rounded, color: AppTheme.ok, size: 64),
           const SizedBox(height: 14),
           Text(
             title,

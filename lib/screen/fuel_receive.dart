@@ -176,14 +176,15 @@ class _FuelReceiveScreenState extends State<FuelReceiveScreen> {
                 Container(
                   padding: const EdgeInsets.fromLTRB(20, 24, 20, 22),
                   decoration: BoxDecoration(
-                    color: AppTheme.tint,
+                    // Success: neutral box, never the red tint.
+                    color: AppTheme.segmentBg,
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Column(
                     children: [
                       Icon(
                         Icons.check_circle_rounded,
-                        color: AppTheme.accent,
+                        color: AppTheme.ok,
                         size: 64,
                       ),
                       const SizedBox(height: 12),

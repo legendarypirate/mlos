@@ -175,7 +175,7 @@ class _PeerReviewScreenState extends State<PeerReviewScreen>
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Үнэлгээ амжилттай илгээгдлээ'),
-          backgroundColor: Colors.green,
+          backgroundColor: AppTheme.snackSuccess,
         ),
       );
       await _refreshAll();
@@ -214,7 +214,7 @@ class _PeerReviewScreenState extends State<PeerReviewScreen>
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Хариу амжилттай илгээгдлээ'),
-          backgroundColor: Colors.green,
+          backgroundColor: AppTheme.snackSuccess,
         ),
       );
       await _loadMine();

@@ -53,7 +53,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Санал хүсэлт амжилттай илгээгдлээ'),
-            backgroundColor: Colors.green,
+            backgroundColor: AppTheme.snackSuccess,
           ),
         );
       } else {

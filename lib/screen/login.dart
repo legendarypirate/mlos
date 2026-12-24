@@ -96,7 +96,7 @@ class _LoginState extends State<Login> {
         final heroHeight = _heroHeight + insets.top;
 
         return AnnotatedRegion<SystemUiOverlayStyle>(
-          // Light status bar icons on the green hero, in both modes.
+          // Light status bar icons on the brand-colour hero, in both modes.
           value: SystemUiOverlayStyle(
             statusBarColor: Colors.transparent,
             statusBarIconBrightness: Brightness.light,

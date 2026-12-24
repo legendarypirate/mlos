@@ -261,11 +261,11 @@ class _GpsLiveScreenState extends State<GpsLiveScreen> {
                 _vehicles.isEmpty
                     ? 'GPS холболт байхгүй. Эхлээд төхөөрөмж синк хийгээд техниктэй холбоно.'
                     : 'GPS live · ${_vehicles.length} техник',
-                color: _vehicles.isEmpty ? AppTheme.mutedText : AppTheme.neon,
+                color: _vehicles.isEmpty ? AppTheme.mutedText : AppTheme.ok,
                 bg:
                     _vehicles.isEmpty
                         ? AppTheme.borderColor.withValues(alpha: 0.35)
-                        : AppTheme.neon.withValues(alpha: 0.08),
+                        : AppTheme.segmentBg,
               ),
             _statusRow(),
             Expanded(
@@ -379,11 +379,11 @@ class _GpsLiveScreenState extends State<GpsLiveScreen> {
 
   Widget _statusRow() {
     final cards = [
-      ('Нийт', _vehicles.length, AppTheme.neon),
+      ('Нийт', _vehicles.length, AppTheme.ok),
       (
         gpsStatusLabel(GpsLiveStatus.moving),
         _count(GpsLiveStatus.moving),
-        AppTheme.neon,
+        AppTheme.gpsMoving,
       ),
       (
         gpsStatusLabel(GpsLiveStatus.idle),
@@ -419,11 +419,22 @@ class _GpsLiveScreenState extends State<GpsLiveScreen> {
             ),
             child: Row(
               children: [
+                // Status colour as a dot; the number stays text colour so
+                // it is readable on dark cards too.
+                Container(
+                  width: 10,
+                  height: 10,
+                  decoration: BoxDecoration(
+                    color: card.$3,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                const SizedBox(width: 6),
                 Text(
                   '${card.$2}',
                   style: GoogleFonts.onest(
                     fontWeight: FontWeight.w800,
-                    color: card.$3,
+                    color: AppTheme.text,
                     fontSize: 16,
                   ),
                 ),
@@ -645,7 +656,7 @@ class _GpsLiveScreenState extends State<GpsLiveScreen> {
   Color _statusColor(GpsLiveStatus status) {
     switch (status) {
       case GpsLiveStatus.moving:
-        return AppTheme.neon;
+        return AppTheme.gpsMoving;
       case GpsLiveStatus.idle:
         return const Color(0xFFF59E0B);
       case GpsLiveStatus.alarm:
@@ -775,7 +786,7 @@ class _VehicleListSheetState extends State<_VehicleListSheet> {
   Color _dot(GpsLiveStatus status) {
     switch (status) {
       case GpsLiveStatus.moving:
-        return AppTheme.neon;
+        return AppTheme.gpsMoving;
       case GpsLiveStatus.idle:
         return const Color(0xFFF59E0B);
       case GpsLiveStatus.alarm:

@@ -507,7 +507,7 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         color: AppTheme.screenBg,
         child: Column(
           children: [
-            // Status bar strip stays green while the page scrolls under it.
+            // Status bar strip keeps the hero colour while the page scrolls under it.
             Container(height: topInset, color: AppTheme.hero),
             Expanded(
               child: Stack(
@@ -797,13 +797,15 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   Color _historyStatusColor(AttendanceHistoryItem item) {
     switch (item.status) {
       case 'present':
-        return AppTheme.accent;
+      case 'leave':
+      case 'half_day':
+        return AppTheme.ok;
       case 'late':
         return AppTheme.late;
       case 'absent':
         return AppTheme.danger;
       default:
-        return item.statusColor();
+        return AppTheme.muted;
     }
   }
 
@@ -1262,7 +1264,7 @@ class ShiftRoadPainter extends CustomPainter {
 
   static const double viewWidth = 350;
   static const double viewHeight = 112;
-  static const Color _dashColor = Color(0xFF7FB593);
+  static const Color _dashColor = AppTheme.roadDash;
 
   static Path _road() =>
       Path()

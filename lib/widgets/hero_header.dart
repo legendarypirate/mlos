@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 
 import '../color/color.dart';
 
-/// Status bar for screens with the green hero header: light icons in both
+/// Status bar for screens with the brand hero header: light icons in both
 /// modes. The navigation bar follows the page below.
 SystemUiOverlayStyle heroOverlayStyle() {
   final dark = AppTheme.isDark;
@@ -31,7 +31,7 @@ SystemUiOverlayStyle defaultOverlayStyle() {
   );
 }
 
-/// Green header block of every redesigned page: hero color, bottom corners
+/// Hero header block of every redesigned page: hero color, bottom corners
 /// radius 28, white text, light status bar icons.
 ///
 /// It reaches behind the status bar in both layouts: without a SafeArea it
@@ -127,7 +127,7 @@ class HeroCircleButton extends StatelessWidget {
 
 /// Paints [color] into the gap between the screen top and this widget (when
 /// a SafeArea above left one) and marks header + gap with [style], so the
-/// status bar icons are light over the green.
+/// status bar icons are light over the hero colour.
 class _StatusBarBleed extends SingleChildRenderObjectWidget {
   const _StatusBarBleed({
     required this.color,

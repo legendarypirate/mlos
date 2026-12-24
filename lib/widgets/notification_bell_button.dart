@@ -16,7 +16,7 @@ class NotificationBellButton extends StatelessWidget {
   final Color? color;
   final double size;
 
-  /// Redesign look for the green hero headers: 48 circle in heroDeep, white
+  /// Redesign look for the brand hero headers: 48 circle in heroDeep, white
   /// icon, yellow count badge.
   final bool onHero;
 

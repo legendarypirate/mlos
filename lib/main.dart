@@ -92,7 +92,7 @@ class _MyAppState extends State<MyApp> {
           data: theme,
           duration: const Duration(milliseconds: 220),
           // Fallback status bar style for screens without their own (the
-          // green hero screens set light icons themselves).
+          // brand-colour hero screens set light icons themselves).
           child: AnnotatedRegion<SystemUiOverlayStyle>(
             value: defaultOverlayStyle(),
             child: ColoredBox(

@@ -25,7 +25,7 @@ class _NavDest {
   final String label;
   final Widget child;
 
-  /// The tab draws a green hero under the status bar.
+  /// The tab draws a brand-colour hero under the status bar.
   final bool heroHeader;
 }
 

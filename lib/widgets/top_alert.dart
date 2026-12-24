@@ -25,10 +25,10 @@ void showTopAlert(
   if (overlay == null) return;
 
   final color = switch (type) {
-    TopAlertType.success => const Color(0xFF1B8A5A),
+    TopAlertType.success => AppTheme.snackSuccess,
     TopAlertType.error => const Color(0xFFC62828),
     TopAlertType.warning => const Color(0xFFEF6C00),
-    TopAlertType.info => AppTheme.neonDark,
+    TopAlertType.info => AppTheme.snackSuccess,
   };
 
   final icon = switch (type) {
