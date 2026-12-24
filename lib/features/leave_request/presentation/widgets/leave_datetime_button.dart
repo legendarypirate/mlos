@@ -19,72 +19,85 @@ class LeaveDateTimeButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hasValue = value != null;
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(10),
-        child: Ink(
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(
-            color: hasValue ? AppTheme.lightTeal : AppTheme.cardBg,
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(
-              color: hasValue
-                  ? AppTheme.primaryTeal.withValues(alpha: 0.35)
-                  : AppTheme.borderColor,
-            ),
+    final v = value;
+    final hasValue = v != null;
+    return Semantics(
+      button: true,
+      label: title,
+      child: Material(
+        color: hasValue ? AppTheme.tint : AppTheme.card,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: BorderSide(
+            color: hasValue ? AppTheme.accent : AppTheme.controlBorder,
+            width: hasValue ? 2 : 1.5,
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 76),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(14, 10, 12, 10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(
-                    Icons.calendar_today_outlined,
-                    size: 14,
-                    color: hasValue ? AppTheme.primaryTeal : AppTheme.mutedText,
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.calendar_today_outlined,
+                        size: 16,
+                        color: hasValue ? AppTheme.accent : AppTheme.muted,
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          title,
+                          style: GoogleFonts.onest(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: AppTheme.muted,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 4),
-                  Text(
-                    title,
-                    style: GoogleFonts.onest(
-                      fontSize: 9,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.6,
-                      color: AppTheme.labelColor,
+                  const SizedBox(height: 4),
+                  if (hasValue)
+                    Text.rich(
+                      TextSpan(
+                        children: [
+                          TextSpan(text: DateFormat('MM/dd').format(v)),
+                          const TextSpan(text: '  '),
+                          TextSpan(
+                            text: DateFormat('HH:mm').format(v),
+                            style: TextStyle(color: AppTheme.accent),
+                          ),
+                        ],
+                      ),
+                      style: GoogleFonts.onest(
+                        fontSize: 18,
+                        height: 24 / 18,
+                        fontWeight: FontWeight.w800,
+                        color: AppTheme.text,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    )
+                  else
+                    Text(
+                      subtitle,
+                      style: GoogleFonts.onest(
+                        fontSize: 16,
+                        height: 22 / 16,
+                        fontWeight: FontWeight.w500,
+                        color: AppTheme.muted,
+                      ),
                     ),
-                  ),
                 ],
               ),
-              const SizedBox(height: 6),
-              if (hasValue) ...[
-                Text(
-                  DateFormat('MM/dd').format(value!),
-                  style: GoogleFonts.onest(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w800,
-                    color: AppTheme.darkText,
-                  ),
-                ),
-                Text(
-                  DateFormat('HH:mm').format(value!),
-                  style: GoogleFonts.onest(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: AppTheme.primaryTeal,
-                  ),
-                ),
-              ] else
-                Text(
-                  subtitle,
-                  style: GoogleFonts.onest(
-                    fontSize: 12,
-                    color: AppTheme.mutedText,
-                  ),
-                ),
-            ],
+            ),
           ),
         ),
       ),

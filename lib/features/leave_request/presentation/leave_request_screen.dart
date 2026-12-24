@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart' hide TextDirection;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:skyradio/color/color.dart';
 import 'package:skyradio/widgets/custom_date_time_picker.dart';
+import 'package:skyradio/widgets/empty_state.dart';
+import 'package:skyradio/widgets/list_row.dart';
+import 'package:skyradio/widgets/main_button.dart';
 import 'package:skyradio/widgets/screen_header.dart';
 
 import '../data/leave_request_models.dart';
@@ -84,7 +86,7 @@ class _LeaveRequestScreenState extends State<LeaveRequestScreen> {
     final current = isStart ? _startAt : _endAt;
     final picked = await showCustomDateTimePicker(
       context: context,
-      title: isStart ? 'ЭХЛЭХ ЦАГ' : 'ДУУСАХ ЦАГ',
+      title: isStart ? 'Эхлэх цаг' : 'Дуусах цаг',
       initial: current ?? DateTime.now(),
       minDate: DateTime.now().subtract(const Duration(days: 30)),
       maxDate: DateTime.now().add(const Duration(days: 365)),
@@ -105,31 +107,16 @@ class _LeaveRequestScreenState extends State<LeaveRequestScreen> {
 
   Future<void> _submit() async {
     if (!_authed) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Хэрэглэгчийн мэдээлэл олдсонгүй'),
-          backgroundColor: Colors.red,
-        ),
-      );
+      showAppSnack(context, 'Хэрэглэгчийн мэдээлэл олдсонгүй', error: true);
       return;
     }
     if (!_formKey.currentState!.validate()) return;
     if (_startAt == null || _endAt == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Эхлэх, дуусах цаг сонгоно уу'),
-          backgroundColor: Colors.red,
-        ),
-      );
+      showAppSnack(context, 'Эхлэх, дуусах цаг сонгоно уу', error: true);
       return;
     }
     if (!_endAt!.isAfter(_startAt!)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Дуусах цаг эхлэх цагаас хойш байх ёстой'),
-          backgroundColor: Colors.red,
-        ),
-      );
+      showAppSnack(context, 'Дуусах цаг эхлэх цагаас хойш байх ёстой', error: true);
       return;
     }
 
@@ -152,20 +139,10 @@ class _LeaveRequestScreenState extends State<LeaveRequestScreen> {
         });
         await _loadRequests();
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(result.message ?? 'Амжилттай илгээгдлээ'),
-              backgroundColor: Colors.green,
-            ),
-          );
+          showAppSnack(context, result.message ?? 'Амжилттай илгээгдлээ', ok: true);
         }
       } else if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(result.message ?? 'Илгээхэд алдаа гарлаа'),
-            backgroundColor: Colors.red,
-          ),
-        );
+        showAppSnack(context, result.message ?? 'Илгээхэд алдаа гарлаа', error: true);
       }
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -177,14 +154,17 @@ class _LeaveRequestScreenState extends State<LeaveRequestScreen> {
     return Scaffold(
       backgroundColor: AppTheme.screenBg,
       body: SafeArea(
+        bottom: false,
         child: Column(
           children: [
             const ScreenHeader(title: 'Чөлөөний хүсэлт', showBack: true),
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
+                padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     LeaveFormCard(
                       formKey: _formKey,
@@ -199,9 +179,9 @@ class _LeaveRequestScreenState extends State<LeaveRequestScreen> {
                       onPickEnd: () => _pickDateTime(isStart: false),
                       onSubmit: _submit,
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 28),
                     _buildListHeader(),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 4),
                     _buildRequestList(),
                   ],
                 ),
@@ -210,68 +190,40 @@ class _LeaveRequestScreenState extends State<LeaveRequestScreen> {
           ],
         ),
       ),
+      bottomNavigationBar: BottomActionBar(
+        child: MainButton(
+          label: 'Илгээх',
+          icon: Icons.send_rounded,
+          loading: _loading,
+          onPressed: _loading ? null : _submit,
+        ),
+      ),
     );
   }
 
   Widget _buildListHeader() {
-    return Row(
-      children: [
-        Text('Миний хүсэлтүүд', style: AppTheme.cardTitle),
-        const SizedBox(width: 8),
-        if (!_listLoading)
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-            decoration: BoxDecoration(
-              color: AppTheme.lightTeal,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Text(
-              '${_requests.length}',
-              style: GoogleFonts.onest(
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-                color: AppTheme.primaryTeal,
-              ),
-            ),
-          ),
-      ],
+    return SectionTitle(
+      _listLoading ? 'Миний хүсэлтүүд' : 'Миний хүсэлтүүд (${_requests.length})',
     );
   }
 
   Widget _buildRequestList() {
     if (_listLoading) {
       return Padding(
-        padding: EdgeInsets.symmetric(vertical: 20),
+        padding: const EdgeInsets.symmetric(vertical: 20),
         child: Center(
           child: CircularProgressIndicator(
-            color: AppTheme.primaryTeal,
+            color: AppTheme.accent,
             strokeWidth: 2.5,
           ),
         ),
       );
     }
     if (_requests.isEmpty) {
-      return Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 16),
-        decoration: AppTheme.cardDecoration(radius: 12),
-        child: Column(
-          children: [
-            Icon(
-              Icons.inbox_outlined,
-              size: 32,
-              color: AppTheme.mutedText.withValues(alpha: 0.5),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Илгээсэн хүсэлт байхгүй',
-              style: GoogleFonts.onest(
-                fontSize: 13,
-                color: AppTheme.mutedText,
-              ),
-            ),
-          ],
-        ),
+      return const EmptyState(
+        icon: Icons.inbox_outlined,
+        title: 'Илгээсэн хүсэлт байхгүй',
+        padding: EdgeInsets.symmetric(vertical: 24, horizontal: 8),
       );
     }
 

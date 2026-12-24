@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:skyradio/color/color.dart';
+import 'package:skyradio/widgets/empty_state.dart';
+import 'package:skyradio/widgets/list_row.dart';
 
 /// One department bucket for «pick department → pick employee» flows.
 class DepartmentSlice {
@@ -79,85 +81,40 @@ class DepartmentPickerList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (slices.isEmpty) {
-      return Center(
-        child: Text(
-          'Хэлтэс олдсонгүй',
-          style: GoogleFonts.onest(color: AppTheme.mutedText),
-        ),
+      return ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        children: const [
+          EmptyState(
+            icon: Icons.apartment_rounded,
+            title: 'Хэлтэс олдсонгүй',
+          ),
+        ],
       );
     }
-    return ListView.separated(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+    return ListView.builder(
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
       itemCount: slices.length + 1,
-      separatorBuilder: (_, __) => const SizedBox(height: 10),
       itemBuilder: (context, index) {
         if (index == 0) {
-          return Text(
-            'Эхлээд хэлтэс сонгоно уу',
-            style: GoogleFonts.onest(
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
-              color: AppTheme.neon,
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: Text(
+              'Эхлээд хэлтэс сонгоно уу',
+              style: GoogleFonts.onest(
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+                color: AppTheme.muted,
+              ),
             ),
           );
         }
         final slice = slices[index - 1];
-        return Material(
-          color: AppTheme.cardBg,
-          borderRadius: BorderRadius.circular(14),
-          child: InkWell(
-            onTap: () => onSelect(slice),
-            borderRadius: BorderRadius.circular(14),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: AppTheme.borderColor),
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: AppTheme.neon.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Icon(
-                      Icons.apartment_rounded,
-                      color: AppTheme.neon,
-                      size: 22,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          slice.name,
-                          style: GoogleFonts.onest(
-                            fontWeight: FontWeight.w800,
-                            fontSize: 15,
-                            color: AppTheme.darkText,
-                          ),
-                        ),
-                        Text(
-                          '${slice.count} ажилтан',
-                          style: GoogleFonts.onest(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: AppTheme.mutedText,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Icon(Icons.chevron_right, color: AppTheme.mutedText),
-                ],
-              ),
-            ),
-          ),
+        return ListRow(
+          icon: Icons.apartment_rounded,
+          title: slice.name,
+          subtitle: '${slice.count} ажилтан',
+          minHeight: 64,
+          onTap: () => onSelect(slice),
         );
       },
     );

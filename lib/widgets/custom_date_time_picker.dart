@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../color/color.dart';
+import 'main_button.dart';
 
 String _pad2(int n) => n.toString().padLeft(2, '0');
 
@@ -141,9 +142,9 @@ class _CustomDateTimeSheetState extends State<_CustomDateTimeSheet> {
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
       child: Container(
-        decoration: const BoxDecoration(
-          color: AppTheme.darkCard,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        decoration: BoxDecoration(
+          color: AppTheme.card,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
         ),
         child: SafeArea(
           top: false,
@@ -155,7 +156,7 @@ class _CustomDateTimeSheetState extends State<_CustomDateTimeSheet> {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: AppTheme.borderColor,
+                  color: AppTheme.controlBorder,
                   borderRadius: BorderRadius.circular(4),
                 ),
               ),
@@ -167,7 +168,14 @@ class _CustomDateTimeSheetState extends State<_CustomDateTimeSheet> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(widget.title, style: AppTheme.labelStyle),
+                          Text(
+                            widget.title,
+                            style: GoogleFonts.onest(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              color: AppTheme.muted,
+                            ),
+                          ),
                           const SizedBox(height: 4),
                           Text(
                             _formatPreview(
@@ -180,172 +188,162 @@ class _CustomDateTimeSheetState extends State<_CustomDateTimeSheet> {
                               ),
                             ),
                             style: GoogleFonts.onest(
-                              fontSize: 18,
+                              fontSize: 20,
                               fontWeight: FontWeight.w800,
-                              color: AppTheme.darkText,
+                              color: AppTheme.text,
+                              fontFeatures: const [FontFeature.tabularFigures()],
                             ),
                           ),
                         ],
                       ),
                     ),
                     IconButton(
+                      tooltip: 'Хаах',
+                      constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                       onPressed: () => Navigator.pop(context),
-                      icon: Icon(Icons.close_rounded, color: AppTheme.mutedText),
+                      icon: Icon(Icons.close_rounded, color: AppTheme.text),
                     ),
                   ],
                 ),
               ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: AppTheme.screenBg,
-                    borderRadius: BorderRadius.circular(16),
-                  ),
+              Flexible(
+                child: SingleChildScrollView(
                   child: Column(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          _roundIconBtn(Icons.chevron_left_rounded, () => _shiftMonth(-1)),
-                          Text(
-                            monthLabel,
-                            style: GoogleFonts.onest(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w800,
-                              color: AppTheme.darkText,
-                            ),
-                          ),
-                          _roundIconBtn(Icons.chevron_right_rounded, () => _shiftMonth(1)),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      Row(
-                        children: _weekdays
-                            .map(
-                              (w) => Expanded(
-                                child: Center(
-                                  child: Text(
-                                    w,
-                                    style: GoogleFonts.onest(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w700,
-                                      color: AppTheme.mutedText,
-                                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: Container(
+                        padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
+                        child: Column(
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                _roundIconBtn(Icons.chevron_left_rounded, 'Өмнөх сар', () => _shiftMonth(-1)),
+                                Text(
+                                  monthLabel,
+                                  style: GoogleFonts.onest(
+                                    fontSize: 17,
+                                    fontWeight: FontWeight.w800,
+                                    color: AppTheme.text,
                                   ),
                                 ),
-                              ),
-                            )
-                            .toList(),
-                      ),
-                      const SizedBox(height: 8),
-                      GridView.builder(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 7,
-                          mainAxisSpacing: 6,
-                          crossAxisSpacing: 6,
-                        ),
-                        itemCount: days.length,
-                        itemBuilder: (context, index) {
-                          final day = days[index];
-                          if (day == null) return const SizedBox.shrink();
-
-                          final disabled = _isDisabled(day);
-                          final selected = _isSameDay(day, _selectedDate);
-                          final isToday = _isSameDay(day, DateTime.now());
-
-                          return GestureDetector(
-                            onTap: disabled
-                                ? null
-                                : () => setState(() => _selectedDate = day),
-                            child: AnimatedContainer(
-                              duration: const Duration(milliseconds: 180),
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                color: selected
-                                    ? AppTheme.neon
-                                    : isToday
-                                        ? AppTheme.neon.withValues(alpha: 0.15)
-                                        : Colors.transparent,
-                                borderRadius: BorderRadius.circular(10),
-                                border: isToday && !selected
-                                    ? Border.all(color: AppTheme.neon.withValues(alpha: 0.5))
-                                    : null,
-                              ),
-                              child: Text(
-                                '${day.day}',
-                                style: GoogleFonts.onest(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w700,
-                                  color: disabled
-                                      ? AppTheme.borderColor
-                                      : selected
-                                          ? AppTheme.darkBg
-                                          : AppTheme.darkText,
-                                ),
-                              ),
+                                _roundIconBtn(Icons.chevron_right_rounded, 'Дараагийн сар', () => _shiftMonth(1)),
+                              ],
                             ),
-                          );
-                        },
+                            const SizedBox(height: 12),
+                            Row(
+                              children: _weekdays
+                                  .map(
+                                    (w) => Expanded(
+                                      child: Center(
+                                        child: Text(
+                                          w,
+                                          style: GoogleFonts.onest(
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w700,
+                                            color: AppTheme.muted,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  )
+                                  .toList(),
+                            ),
+                            const SizedBox(height: 8),
+                            GridView.builder(
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 7,
+                                mainAxisSpacing: 6,
+                                crossAxisSpacing: 6,
+                              ),
+                              itemCount: days.length,
+                              itemBuilder: (context, index) {
+                                final day = days[index];
+                                if (day == null) return const SizedBox.shrink();
+
+                                final disabled = _isDisabled(day);
+                                final selected = _isSameDay(day, _selectedDate);
+                                final isToday = _isSameDay(day, DateTime.now());
+
+                                return GestureDetector(
+                                  onTap: disabled
+                                      ? null
+                                      : () => setState(() => _selectedDate = day),
+                                  child: AnimatedContainer(
+                                    duration: const Duration(milliseconds: 180),
+                                    alignment: Alignment.center,
+                                    decoration: BoxDecoration(
+                                      color: selected
+                                          ? AppTheme.accent
+                                          : isToday
+                                              ? AppTheme.tint
+                                              : Colors.transparent,
+                                      borderRadius: BorderRadius.circular(12),
+                                      border: isToday && !selected
+                                          ? Border.all(color: AppTheme.accent, width: 1.5)
+                                          : null,
+                                    ),
+                                    child: Text(
+                                      '${day.day}',
+                                      style: GoogleFonts.onest(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w700,
+                                        color: disabled
+                                            ? AppTheme.controlBorder
+                                            : selected
+                                                ? AppTheme.onAccent
+                                                : AppTheme.text,
+                                        decoration: disabled ? TextDecoration.lineThrough : null,
+                                        decorationColor: AppTheme.controlBorder,
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                          ],
+                        ),
                       ),
+                    ),
+                    const SizedBox(height: 12),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+                        decoration: BoxDecoration(
+                          border: Border(top: BorderSide(color: AppTheme.line)),
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(child: _timeWheel(label: 'Цаг', controller: _hourCtrl, max: 23, onChanged: (v) => _hour = v)),
+                            Container(width: 1, height: 120, color: AppTheme.line),
+                            Expanded(child: _timeWheel(label: 'Минут', controller: _minuteCtrl, max: 59, onChanged: (v) => _minute = v)),
+                          ],
+                        ),
+                      ),
+                    ),
                     ],
                   ),
                 ),
               ),
-              const SizedBox(height: 12),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-                  decoration: BoxDecoration(
-                    color: AppTheme.screenBg,
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(child: _timeWheel(label: 'Цаг', controller: _hourCtrl, max: 23, onChanged: (v) => _hour = v)),
-                      Container(width: 1, height: 120, color: AppTheme.borderColor),
-                      Expanded(child: _timeWheel(label: 'Минут', controller: _minuteCtrl, max: 59, onChanged: (v) => _minute = v)),
-                    ],
-                  ),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
                 child: Row(
                   children: [
                     Expanded(
-                      child: OutlinedButton(
+                      child: SecondaryButton(
+                        label: 'Болих',
                         onPressed: () => Navigator.pop(context),
-                        style: AppTheme.outlinedButtonStyle.copyWith(
-                          minimumSize: const WidgetStatePropertyAll(Size.fromHeight(44)),
-                        ),
-                        child: Text(
-                          'БОЛИХ',
-                          style: GoogleFonts.onest(fontWeight: FontWeight.w700, color: AppTheme.neon),
-                        ),
                       ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
                       flex: 2,
-                      child: ElevatedButton(
-                        onPressed: _confirm,
-                        style: AppTheme.primaryButtonStyle.copyWith(
-                          minimumSize: const WidgetStatePropertyAll(Size.fromHeight(44)),
-                        ),
-                        child: Text(
-                          'СОНГОХ',
-                          style: GoogleFonts.onest(
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 1.2,
-                            color: AppTheme.darkBg,
-                          ),
-                        ),
-                      ),
+                      child: MainButton(label: 'Сонгох', onPressed: _confirm),
                     ),
                   ],
                 ),
@@ -357,23 +355,14 @@ class _CustomDateTimeSheetState extends State<_CustomDateTimeSheet> {
     );
   }
 
-  Widget _roundIconBtn(IconData icon, VoidCallback onTap) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        width: 36,
-        height: 36,
-        decoration: BoxDecoration(
-          color: AppTheme.darkBg,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppTheme.borderColor),
-        ),
-        child: Icon(icon, color: AppTheme.darkText, size: 22),
-      ),
+  Widget _roundIconBtn(IconData icon, String tooltip, VoidCallback onTap) {
+    return IconButton(
+      tooltip: tooltip,
+      constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+      onPressed: onTap,
+      icon: Icon(icon, color: AppTheme.text, size: 28),
     );
   }
-
   Widget _timeWheel({
     required String label,
     required FixedExtentScrollController controller,
@@ -382,7 +371,14 @@ class _CustomDateTimeSheetState extends State<_CustomDateTimeSheet> {
   }) {
     return Column(
       children: [
-        Text(label, style: AppTheme.labelStyle),
+        Text(
+          label,
+          style: GoogleFonts.onest(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: AppTheme.muted,
+          ),
+        ),
         const SizedBox(height: 4),
         SizedBox(
           height: 140,
@@ -393,9 +389,8 @@ class _CustomDateTimeSheetState extends State<_CustomDateTimeSheet> {
                 height: 44,
                 margin: const EdgeInsets.symmetric(horizontal: 12),
                 decoration: BoxDecoration(
-                  color: AppTheme.lightTeal,
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: AppTheme.primaryTeal.withValues(alpha: 0.25)),
+                  color: AppTheme.tint,
+                  borderRadius: BorderRadius.circular(12),
                 ),
               ),
               ListWheelScrollView.useDelegate(
@@ -414,7 +409,7 @@ class _CustomDateTimeSheetState extends State<_CustomDateTimeSheet> {
                         style: GoogleFonts.onest(
                           fontSize: selected ? 22 : 16,
                           fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
-                          color: selected ? AppTheme.darkText : AppTheme.mutedText,
+                          color: selected ? AppTheme.text : AppTheme.muted,
                         ),
                       ),
                     );

@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:skyradio/color/color.dart';
+import 'package:skyradio/widgets/empty_state.dart';
+import 'package:skyradio/widgets/form_fields.dart';
+import 'package:skyradio/widgets/main_button.dart';
 import 'package:skyradio/widgets/screen_header.dart';
 
 import '../../../shared/department_groups.dart';
@@ -98,12 +101,7 @@ class _TeamAttendanceScreenState extends State<TeamAttendanceScreen> {
     if (!mounted) return;
     setState(() => _savingIds.remove(member.id));
     if (!result.ok) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(result.error ?? 'Алдаа гарлаа'),
-          backgroundColor: Colors.red,
-        ),
-      );
+      showAppSnack(context, result.error ?? 'Алдаа гарлаа', error: true);
       return;
     }
     await _load();
@@ -144,61 +142,31 @@ class _TeamAttendanceScreenState extends State<TeamAttendanceScreen> {
               onBack: _handleBack,
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-              child: InkWell(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+              child: PickerField(
+                value: DateFormat('yyyy-MM-dd').format(_selectedDate),
+                hint: '',
+                icon: Icons.calendar_today_outlined,
                 onTap: _pickDate,
-                borderRadius: BorderRadius.circular(12),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                  decoration: AppTheme.cardDecoration(),
-                  child: Row(
-                    children: [
-                      Icon(Icons.calendar_today_outlined, color: AppTheme.neon, size: 20),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          DateFormat('yyyy-MM-dd').format(_selectedDate),
-                          style: GoogleFonts.onest(
-                            fontWeight: FontWeight.w700,
-                            color: AppTheme.darkText,
-                          ),
-                        ),
-                      ),
-                      Icon(Icons.chevron_right, color: AppTheme.mutedText),
-                    ],
-                  ),
-                ),
               ),
             ),
             if (_loading)
-              Expanded(child: Center(child: CircularProgressIndicator(color: AppTheme.neon)))
+              Expanded(child: Center(child: CircularProgressIndicator(color: AppTheme.accent)))
             else if (_error != null)
-              Expanded(
-                child: Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Text(
-                      _error!,
-                      textAlign: TextAlign.center,
-                      style: GoogleFonts.onest(color: AppTheme.mutedText),
-                    ),
-                  ),
-                ),
-              )
+              Expanded(child: ErrorRetry(message: _error!, onRetry: _load))
             else if (!canManage || members.isEmpty)
-              Expanded(
+              const Expanded(
                 child: Center(
-                  child: Text(
-                    'Таны хэлтэс болон удирдлагад ажилтан олдсонгүй.',
-                    textAlign: TextAlign.center,
-                    style: GoogleFonts.onest(color: AppTheme.mutedText),
+                  child: EmptyState(
+                    icon: Icons.groups_outlined,
+                    title: 'Таны хэлтэс болон удирдлагад ажилтан олдсонгүй.',
                   ),
                 ),
               )
             else if (_selectedDepartmentKey == null)
               Expanded(
                 child: RefreshIndicator(
-                  color: AppTheme.neon,
+                  color: AppTheme.accent,
                   onRefresh: _load,
                   child: DepartmentPickerList(
                     slices: departmentSlices,
@@ -214,20 +182,22 @@ class _TeamAttendanceScreenState extends State<TeamAttendanceScreen> {
             else
               Expanded(
                 child: RefreshIndicator(
-                  color: AppTheme.neon,
+                  color: AppTheme.accent,
                   onRefresh: _load,
-                  child: ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                  child: ListView.builder(
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
                     itemCount: visibleMembers.length + 1,
-                    separatorBuilder: (_, __) => const SizedBox(height: 10),
                     itemBuilder: (context, index) {
                       if (index == 0) {
-                        return Text(
-                          '${visibleMembers.length} ажилтан',
-                          style: GoogleFonts.onest(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700,
-                            color: AppTheme.neon,
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 4),
+                          child: Text(
+                            '${visibleMembers.length} ажилтан',
+                            style: GoogleFonts.onest(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                              color: AppTheme.muted,
+                            ),
                           ),
                         );
                       }

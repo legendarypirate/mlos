@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:skyradio/color/color.dart';
+import 'package:skyradio/widgets/form_fields.dart';
+import 'package:skyradio/widgets/list_row.dart';
+import 'package:skyradio/widgets/segmented_tabs.dart';
 
 import 'leave_datetime_button.dart';
-import 'leave_type_chip.dart';
 
+/// The leave form fields. The send button is the page's fixed main button.
 class LeaveFormCard extends StatelessWidget {
   const LeaveFormCard({
     super.key,
@@ -37,185 +40,97 @@ class LeaveFormCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final hours = calculatedHours;
 
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: AppTheme.cardDecoration(radius: 14),
-      child: Form(
-        key: formKey,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: 36,
-                  height: 36,
-                  decoration: BoxDecoration(
-                    color: AppTheme.lightTeal,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Icon(
-                    Icons.event_busy_outlined,
-                    color: AppTheme.primaryTeal,
-                    size: 18,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('Шинэ хүсэлт', style: AppTheme.cardTitle),
-                      Text(
-                        'Огноо, цаг болон шалтгаанаа оруулна уу',
-                        style: GoogleFonts.onest(
-                          fontSize: 12,
-                          color: AppTheme.mutedText,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+    return Form(
+      key: formKey,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const SectionTitle('Шинэ хүсэлт'),
+          const SizedBox(height: 2),
+          Text(
+            'Огноо, цаг болон шалтгаанаа оруулна уу',
+            style: GoogleFonts.onest(fontSize: 14, color: AppTheme.muted),
+          ),
+          const SizedBox(height: 16),
+          LabeledField(
+            label: 'Чөлөөний төрөл',
+            child: SegmentedTabs<String>(
+              segments: const [('paid', 'Цалинтай'), ('unpaid', 'Цалингүй')],
+              selected: leaveType,
+              onChanged: onLeaveTypeChanged,
             ),
-            const SizedBox(height: 14),
-            Text('ЧӨЛӨӨНИЙ ТӨРӨЛ', style: AppTheme.labelStyle),
-            const SizedBox(height: 6),
-            Row(
-              children: [
-                Expanded(
-                  child: LeaveTypeChip(
-                    value: 'paid',
-                    label: 'Цалинтай',
-                    selected: leaveType == 'paid',
-                    onTap: () => onLeaveTypeChanged('paid'),
-                  ),
+          ),
+          const SizedBox(height: 18),
+          Row(
+            children: [
+              Expanded(
+                child: LeaveDateTimeButton(
+                  title: 'Эхлэх',
+                  subtitle: 'Эхлэх цаг',
+                  value: startAt,
+                  onTap: onPickStart,
                 ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: LeaveTypeChip(
-                    value: 'unpaid',
-                    label: 'Цалингүй',
-                    selected: leaveType == 'unpaid',
-                    onTap: () => onLeaveTypeChanged('unpaid'),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: LeaveDateTimeButton(
-                    title: 'ЭХЛЭХ',
-                    subtitle: 'Эхлэх цаг',
-                    value: startAt,
-                    onTap: onPickStart,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: LeaveDateTimeButton(
-                    title: 'ДУУСАХ',
-                    subtitle: 'Дуусах цаг',
-                    value: endAt,
-                    onTap: onPickEnd,
-                  ),
-                ),
-              ],
-            ),
-            if (hours != null) ...[
-              const SizedBox(height: 10),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                decoration: BoxDecoration(
-                  color: AppTheme.lightTeal,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.timelapse,
-                      color: AppTheme.primaryTeal,
-                      size: 16,
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      'Тооцогдсон: ',
-                      style: GoogleFonts.onest(
-                        fontSize: 13,
-                        color: AppTheme.darkText,
-                      ),
-                    ),
-                    Text(
-                      '${hours.toStringAsFixed(2)} цаг',
-                      style: GoogleFonts.onest(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w800,
-                        color: AppTheme.primaryTeal,
-                      ),
-                    ),
-                  ],
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: LeaveDateTimeButton(
+                  title: 'Дуусах',
+                  subtitle: 'Дуусах цаг',
+                  value: endAt,
+                  onTap: onPickEnd,
                 ),
               ),
             ],
+          ),
+          if (hours != null) ...[
             const SizedBox(height: 12),
-            Text('ШАЛТГААН', style: AppTheme.labelStyle),
-            const SizedBox(height: 6),
-            TextFormField(
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              decoration: BoxDecoration(
+                color: AppTheme.tint,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.timelapse, color: AppTheme.accent, size: 20),
+                  const SizedBox(width: 10),
+                  Text(
+                    'Тооцогдсон: ',
+                    style: GoogleFonts.onest(
+                      fontSize: 15,
+                      color: AppTheme.text,
+                    ),
+                  ),
+                  Text(
+                    '${hours.toStringAsFixed(2)} цаг',
+                    style: GoogleFonts.onest(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w800,
+                      color: AppTheme.accent,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+          const SizedBox(height: 18),
+          LabeledField(
+            label: 'Шалтгаан',
+            child: TextFormField(
               controller: reasonController,
               maxLines: 3,
-              style: GoogleFonts.onest(fontSize: 14, color: AppTheme.darkText),
-              decoration: AppTheme.inputDecoration(
+              style: appInputTextStyle,
+              decoration: appInputDecoration(
                 hint: 'Чөлөө авах шалтгаанаа бичнэ үү...',
-              ).copyWith(
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 12,
-                ),
               ),
               validator: (v) {
                 if (v == null || v.trim().isEmpty) return 'Шалтгаан оруулна уу';
                 return null;
               },
             ),
-            const SizedBox(height: 12),
-            SizedBox(
-              height: 44,
-              width: double.infinity,
-              child: ElevatedButton.icon(
-                onPressed: loading ? null : onSubmit,
-                style: AppTheme.primaryButtonStyle,
-                icon: loading
-                    ? const SizedBox.shrink()
-                    : Icon(
-                        Icons.send_rounded,
-                        size: 18,
-                        color: AppTheme.onNeon,
-                      ),
-                label: loading
-                    ? SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: AppTheme.onNeon,
-                        ),
-                      )
-                    : Text(
-                        'Илгээх',
-                        style: GoogleFonts.onest(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 15,
-                          color: AppTheme.onNeon,
-                        ),
-                      ),
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

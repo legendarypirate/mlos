@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:skyradio/color/color.dart';
+import 'package:skyradio/widgets/status_text.dart';
 
 import '../../data/attendance_history_models.dart';
 
@@ -9,28 +10,23 @@ class AttendanceHistoryTile extends StatelessWidget {
 
   final AttendanceHistoryItem item;
 
+  StatusTone get _tone => switch (item.status) {
+    'present' || 'leave' || 'half_day' => StatusTone.ok,
+    'late' => StatusTone.warning,
+    'absent' => StatusTone.danger,
+    _ => StatusTone.muted,
+  };
+
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(14),
-      decoration: AppTheme.cardDecoration(radius: 14),
+      constraints: const BoxConstraints(minHeight: 68),
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: AppTheme.line)),
+      ),
       child: Row(
         children: [
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: AppTheme.lightTeal,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(
-              Icons.calendar_today_outlined,
-              size: 18,
-              color: AppTheme.mutedText,
-            ),
-          ),
-          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -38,42 +34,40 @@ class AttendanceHistoryTile extends StatelessWidget {
                 Text(
                   item.dateLabel(),
                   style: GoogleFonts.onest(
-                    fontSize: 13.5,
+                    fontSize: 16,
+                    height: 22 / 16,
                     fontWeight: FontWeight.w700,
-                    color: AppTheme.darkText,
+                    color: AppTheme.text,
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   item.totalLabel(),
                   style: GoogleFonts.onest(
-                    fontSize: 11.5,
-                    color: AppTheme.mutedText,
+                    fontSize: 14,
+                    height: 19 / 14,
+                    color: AppTheme.muted,
                   ),
                 ),
               ],
             ),
           ),
+          const SizedBox(width: 12),
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Text(
                 item.shiftRange(),
                 style: GoogleFonts.onest(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w600,
-                  color: AppTheme.darkText,
+                  fontSize: 16,
+                  height: 22 / 16,
+                  fontWeight: FontWeight.w700,
+                  color: AppTheme.text,
+                  fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
               const SizedBox(height: 2),
-              Text(
-                item.statusLabel(),
-                style: GoogleFonts.onest(
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w600,
-                  color: item.statusColor(),
-                ),
-              ),
+              StatusText(item.statusLabel(), tone: _tone),
             ],
           ),
         ],

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:skyradio/color/color.dart';
+import 'package:skyradio/widgets/empty_state.dart';
 import 'package:skyradio/widgets/screen_header.dart';
 
 import '../data/attendance_history_models.dart';
@@ -69,12 +70,12 @@ class _AttendanceHistoryScreenState extends State<AttendanceHistoryScreen> {
           children: [
             const ScreenHeader(title: 'Ирцийн түүх', showBack: true),
             Padding(
-              padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+              padding: const EdgeInsets.fromLTRB(8, 10, 8, 0),
               child: _buildMonthBar(),
             ),
             Expanded(
               child: RefreshIndicator(
-                color: AppTheme.neon,
+                color: AppTheme.accent,
                 onRefresh: _load,
                 child: _buildBody(),
               ),
@@ -89,28 +90,31 @@ class _AttendanceHistoryScreenState extends State<AttendanceHistoryScreen> {
     return Row(
       children: [
         IconButton(
+          tooltip: 'Өмнөх сар',
+          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
           onPressed: () => _shiftMonth(-1),
-          icon: Icon(
-            Icons.chevron_left,
-            color: AppTheme.darkText,
-          ),
+          icon: Icon(Icons.chevron_left_rounded, size: 28, color: AppTheme.text),
         ),
         Expanded(
           child: Text(
             attendanceMonthTitle(_month),
             textAlign: TextAlign.center,
             style: GoogleFonts.onest(
-              fontSize: 15,
+              fontSize: 19,
+              height: 26 / 19,
               fontWeight: FontWeight.w800,
-              color: AppTheme.darkText,
+              color: AppTheme.text,
             ),
           ),
         ),
         IconButton(
+          tooltip: 'Дараагийн сар',
+          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
           onPressed: _canGoForward ? () => _shiftMonth(1) : null,
           icon: Icon(
-            Icons.chevron_right,
-            color: _canGoForward ? AppTheme.darkText : AppTheme.mutedText,
+            Icons.chevron_right_rounded,
+            size: 28,
+            color: _canGoForward ? AppTheme.text : AppTheme.controlBorder,
           ),
         ),
       ],
@@ -122,10 +126,10 @@ class _AttendanceHistoryScreenState extends State<AttendanceHistoryScreen> {
       return ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         children: [
-          SizedBox(height: 80),
+          const SizedBox(height: 80),
           Center(
             child: CircularProgressIndicator(
-              color: AppTheme.primaryTeal,
+              color: AppTheme.accent,
               strokeWidth: 2.5,
             ),
           ),
@@ -136,39 +140,20 @@ class _AttendanceHistoryScreenState extends State<AttendanceHistoryScreen> {
     if (_items.isEmpty) {
       return ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-        children: [
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 16),
-            decoration: AppTheme.cardDecoration(radius: 12),
-            child: Column(
-              children: [
-                Icon(
-                  Icons.inbox_outlined,
-                  size: 32,
-                  color: AppTheme.mutedText.withValues(alpha: 0.5),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Энэ сард ирцийн бүртгэл байхгүй',
-                  style: GoogleFonts.onest(
-                    fontSize: 13,
-                    color: AppTheme.mutedText,
-                  ),
-                ),
-              ],
-            ),
+        padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
+        children: const [
+          EmptyState(
+            icon: Icons.inbox_outlined,
+            title: 'Энэ сард ирцийн бүртгэл байхгүй',
           ),
         ],
       );
     }
 
-    return ListView.separated(
+    return ListView.builder(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
       itemCount: _items.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 10),
       itemBuilder: (context, index) => AttendanceHistoryTile(item: _items[index]),
     );
   }
