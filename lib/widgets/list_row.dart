@@ -10,6 +10,7 @@ class SectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     return Semantics(
       header: true,
       child: Text(
@@ -61,6 +62,7 @@ class ListRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     final sub = subtitle;
     final row = Material(
       color: Colors.transparent,

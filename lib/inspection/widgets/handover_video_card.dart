@@ -179,6 +179,7 @@ class _HandoverVideoCardState extends State<HandoverVideoCard>
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     super.build(context);
     if (_uploading) {
       return Column(
@@ -342,6 +343,7 @@ class _HandoverVideoPreviewDialogState
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     return Dialog(
       insetPadding: const EdgeInsets.all(16),
       backgroundColor: AppTheme.card,

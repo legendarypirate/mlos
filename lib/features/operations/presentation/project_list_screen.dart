@@ -81,6 +81,7 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     return ColoredBox(
       color: AppTheme.screenBg,
       child: SafeArea(

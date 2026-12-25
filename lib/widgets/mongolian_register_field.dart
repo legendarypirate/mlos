@@ -160,6 +160,7 @@ class _MongolianRegisterFieldState extends State<MongolianRegisterField> {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     final display = widget.value.toDisplay();
 
     return Column(

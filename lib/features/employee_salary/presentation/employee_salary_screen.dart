@@ -89,6 +89,7 @@ class _EmployeeSalaryScreenState extends State<EmployeeSalaryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     return Scaffold(
       backgroundColor: AppTheme.screenBg,
       body: SafeArea(

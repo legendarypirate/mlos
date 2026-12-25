@@ -26,6 +26,7 @@ class RequestRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     final n = note;
     final body = Container(
       constraints: const BoxConstraints(minHeight: 64),
@@ -108,6 +109,7 @@ class ChoiceRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     return Semantics(
       selected: selected,
       inMutuallyExclusiveGroup: true,

@@ -120,6 +120,7 @@ class _MobileChangePasswordScreenState extends State<MobileChangePasswordScreen>
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     return PopScope(
       canPop: false,
       child: Scaffold(

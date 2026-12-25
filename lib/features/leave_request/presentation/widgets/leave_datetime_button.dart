@@ -19,6 +19,7 @@ class LeaveDateTimeButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     final v = value;
     final hasValue = v != null;
     return Semantics(

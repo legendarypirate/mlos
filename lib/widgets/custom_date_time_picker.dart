@@ -136,6 +136,7 @@ class _CustomDateTimeSheetState extends State<_CustomDateTimeSheet> {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     final monthLabel = '${_visibleMonth.year} оны ${_months[_visibleMonth.month]}';
     final days = _buildCalendarDays();
 
@@ -278,7 +279,7 @@ class _CustomDateTimeSheetState extends State<_CustomDateTimeSheet> {
                                     alignment: Alignment.center,
                                     decoration: BoxDecoration(
                                       color: selected
-                                          ? AppTheme.accent
+                                          ? AppTheme.accentFill
                                           : isToday
                                               ? AppTheme.tint
                                               : Colors.transparent,

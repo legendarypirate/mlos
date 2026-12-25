@@ -20,6 +20,7 @@ class ReviewCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     final canReply =
         showReplyButton && item.canReply && item.reply == null && onReply != null;
 

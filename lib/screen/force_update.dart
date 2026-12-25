@@ -31,6 +31,7 @@ class ForceUpdateScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     return PopScope(
       canPop: false,
       child: Scaffold(

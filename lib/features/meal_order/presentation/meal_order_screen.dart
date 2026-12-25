@@ -256,6 +256,7 @@ class _MealOrderScreenState extends State<MealOrderScreen>
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     return Scaffold(
       backgroundColor: AppTheme.screenBg,
       body: SafeArea(

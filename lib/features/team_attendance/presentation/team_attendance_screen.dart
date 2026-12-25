@@ -109,6 +109,7 @@ class _TeamAttendanceScreenState extends State<TeamAttendanceScreen> {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     final members = _day?.members ?? [];
     final canManage = _day?.canManage ?? false;
     final departmentSlices = buildDepartmentSlices<TeamAttendanceMember>(

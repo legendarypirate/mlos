@@ -110,6 +110,7 @@ class _FuelIssueListScreenState extends State<FuelIssueListScreen> {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     return Scaffold(
       backgroundColor: AppTheme.screenBg,
       body: SafeArea(
@@ -309,6 +310,7 @@ class _PadanSheetState extends State<_PadanSheet> {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     final equipment = widget.issue['equipment'];
     final plate =
         equipment is Map ? '${equipment['plateNumber'] ?? ''}' : '';

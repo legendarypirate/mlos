@@ -50,6 +50,7 @@ class CorrectionFormCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     final date = workDate;
     return Form(
       key: formKey,

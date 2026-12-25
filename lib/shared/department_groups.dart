@@ -80,6 +80,7 @@ class DepartmentPickerList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     if (slices.isEmpty) {
       return ListView(
         physics: const AlwaysScrollableScrollPhysics(),

@@ -96,6 +96,7 @@ class FuelHubScreenState extends State<FuelHubScreen> {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     if (_loading) {
       return ColoredBox(
         color: AppTheme.screenBg,
@@ -264,6 +265,7 @@ class _KeepAliveState extends State<_KeepAlive>
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     super.build(context);
     return widget.child;
   }

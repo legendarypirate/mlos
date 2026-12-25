@@ -325,9 +325,8 @@ class _InspectionCategoryScreenState extends State<InspectionCategoryScreen> {
               FilledButton(
                 onPressed: () => Navigator.pop(ctx, true),
                 style: FilledButton.styleFrom(
-                  backgroundColor: AppTheme.danger,
-                  foregroundColor:
-                      AppTheme.isDark ? AppTheme.screenBg : Colors.white,
+                  backgroundColor: AppTheme.dangerFill,
+                  foregroundColor: AppTheme.onDanger,
                 ),
                 child: const Text('Хасах'),
               ),
@@ -422,6 +421,7 @@ class _InspectionCategoryScreenState extends State<InspectionCategoryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     final answered = _s.categoryAnswered(_cat);
     final isFuel = _cat.id == 'v_fuel';
     final items = _items;
@@ -521,6 +521,7 @@ class _FuelSlider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     return Container(
       padding: const EdgeInsets.fromLTRB(0, 16, 0, 10),
       decoration: BoxDecoration(
@@ -614,6 +615,7 @@ class _ItemCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     final isDefect = result.status == CheckStatus.defect;
     final photoUrl = result.imageUrl.trim();
     final hasPhoto = photoUrl.isNotEmpty;
@@ -720,15 +722,16 @@ class _ItemCard extends StatelessWidget {
               _StatusBtn(
                 label: 'OK',
                 selected: result.status == CheckStatus.ok,
-                fill: AppTheme.ok,
+                fill: AppTheme.okFill,
                 onFill: AppTheme.onOk,
+                border: AppTheme.okFillBorder,
                 onTap: () => onStatus(CheckStatus.ok),
               ),
               const SizedBox(width: 8),
               _StatusBtn(
                 label: 'Гэмтэл',
                 selected: isDefect,
-                fill: AppTheme.defect,
+                fill: AppTheme.defectFill,
                 onFill: AppTheme.onDefect,
                 onTap: () => onStatus(CheckStatus.defect),
               ),
@@ -837,6 +840,7 @@ class _IconBtn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     return IconButton(
       tooltip: tooltip,
       onPressed: onPressed,
@@ -860,6 +864,7 @@ class _PhotoTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     final u = url;
     return Tooltip(
       message: 'Зураг',
@@ -902,6 +907,7 @@ class _Thumb extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     return GestureDetector(
       onTap: onTap,
       child: ClipRRect(
@@ -959,6 +965,7 @@ class _DefectNoteFieldState extends State<_DefectNoteField> {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     return TextField(
       controller: _c,
       onChanged: widget.onChanged,
@@ -996,6 +1003,7 @@ class _StatusBtn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     return Expanded(
       child: Semantics(
         button: true,

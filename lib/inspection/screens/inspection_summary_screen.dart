@@ -158,6 +158,7 @@ class _InspectionSummaryScreenState extends State<InspectionSummaryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     final s = widget.session;
     final defects = _defects;
     final answered = s.answeredCount(_cats);
@@ -414,6 +415,7 @@ class _Block extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     return Container(
       padding: EdgeInsets.only(top: top, bottom: 18),
       decoration:
@@ -441,6 +443,7 @@ class _VehicleHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     final line1 = [
       session.kind.labelMn,
       if (session.makeModelLabel.isNotEmpty) session.makeModelLabel,
@@ -467,7 +470,7 @@ class _VehicleHero extends StatelessWidget {
                       fontSize: 22,
                       height: 28 / 22,
                       fontWeight: FontWeight.w800,
-                      color: Colors.white,
+                      color: AppTheme.heroInk,
                     ),
                   ),
                 ),
@@ -485,7 +488,7 @@ class _VehicleHero extends StatelessWidget {
               fontSize: 16,
               height: 22 / 16,
               fontWeight: FontWeight.w600,
-              color: Colors.white,
+              color: AppTheme.heroInk,
             ),
           ),
           if (line2.isNotEmpty)
@@ -512,6 +515,7 @@ class _MiniStat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     return Expanded(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -553,6 +557,7 @@ class _DefectItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 12),
       decoration:
@@ -569,7 +574,7 @@ class _DefectItem extends StatelessWidget {
             height: 30,
             margin: const EdgeInsets.only(top: 2),
             decoration: BoxDecoration(
-              color: AppTheme.defect,
+              color: AppTheme.defectFill,
               shape: BoxShape.circle,
             ),
             child: Icon(
@@ -626,6 +631,7 @@ class _InfoRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     final style = GoogleFonts.onest(fontSize: 15, height: 21 / 15);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 9),
@@ -665,6 +671,7 @@ class _AckTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     return Semantics(
       checked: value,
       child: Material(
@@ -689,10 +696,10 @@ class _AckTile extends StatelessWidget {
                     width: 32,
                     height: 32,
                     decoration: BoxDecoration(
-                      color: value ? AppTheme.accent : AppTheme.card,
+                      color: value ? AppTheme.accentFill : AppTheme.card,
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
-                        color: value ? AppTheme.accent : AppTheme.controlBorder,
+                        color: value ? AppTheme.accentFill : AppTheme.controlBorder,
                         width: 2,
                       ),
                     ),

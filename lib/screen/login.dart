@@ -87,6 +87,7 @@ class _LoginState extends State<Login> {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     return ListenableBuilder(
       listenable: themeProvider,
       builder: (context, _) {
@@ -163,6 +164,9 @@ class _LoginState extends State<Login> {
             width: _logoWidth,
             height: _logoHeight,
             fit: BoxFit.contain,
+            // The logo is pure white: tint it with the hero ink.
+            color: AppTheme.heroInk,
+            colorBlendMode: BlendMode.srcIn,
             semanticLabel: 'ХБТ, Хонгор Бээс Транс',
           ),
         ),
@@ -179,7 +183,7 @@ class _LoginState extends State<Login> {
         height: _minTouch,
       ),
       padding: EdgeInsets.zero,
-      icon: Icon(themeProvider.icon, color: Colors.white, size: 24),
+      icon: Icon(themeProvider.icon, color: AppTheme.heroInk, size: 24),
     );
   }
 
@@ -384,7 +388,7 @@ class _LoginState extends State<Login> {
                               ? (value) =>
                                   setState(() => _rememberMe = value ?? false)
                               : null,
-                      activeColor: AppTheme.accent,
+                      activeColor: AppTheme.accentFill,
                       checkColor: AppTheme.onAccent,
                       side: BorderSide(
                         color: AppTheme.controlBorder,
@@ -448,9 +452,9 @@ class _LoginState extends State<Login> {
       child: FilledButton(
         onPressed: _isAuthenticating ? null : _handleLogin,
         style: FilledButton.styleFrom(
-          backgroundColor: AppTheme.accent,
+          backgroundColor: AppTheme.accentFill,
           foregroundColor: AppTheme.onAccent,
-          disabledBackgroundColor: AppTheme.accent,
+          disabledBackgroundColor: AppTheme.accentFill,
           disabledForegroundColor: AppTheme.onAccent,
           elevation: 0,
           minimumSize: const Size.fromHeight(_buttonHeight),

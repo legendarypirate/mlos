@@ -148,6 +148,7 @@ class _MemberState extends State<Member> {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     return ListenableBuilder(
       listenable: themeProvider,
       builder: (context, _) {
@@ -297,7 +298,7 @@ class _MemberState extends State<Member> {
                       height: 30 / 24,
                       fontWeight: FontWeight.w800,
                       letterSpacing: -0.3,
-                      color: Colors.white,
+                      color: AppTheme.heroInk,
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -316,7 +317,7 @@ class _MemberState extends State<Member> {
                       fontSize: 14,
                       height: 20 / 14,
                       fontWeight: FontWeight.w700,
-                      color: Colors.white,
+                      color: AppTheme.heroInk,
                     ),
                   ),
                 ],
@@ -370,8 +371,8 @@ class _LogoutSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dangerFg =
-        AppTheme.isDark ? AppTheme.screenBg : Colors.white;
+    AppTheme.watch(context);
+    final dangerFg = AppTheme.onDanger;
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(16),
     );
@@ -423,7 +424,7 @@ class _LogoutSheet extends StatelessWidget {
                     onPressed: () => Navigator.pop(context, true),
                     style: FilledButton.styleFrom(
                       minimumSize: const Size.fromHeight(56),
-                      backgroundColor: AppTheme.danger,
+                      backgroundColor: AppTheme.dangerFill,
                       foregroundColor: dangerFg,
                       shape: shape,
                     ),

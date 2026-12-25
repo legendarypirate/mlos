@@ -46,6 +46,7 @@ class ScreenHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     final big = !showBack;
     final sub = subtitle;
     final titleBlock = titleWidget ??
@@ -64,7 +65,7 @@ class ScreenHeader extends StatelessWidget {
                   height: big ? 36 / 28 : 28 / 22,
                   fontWeight: FontWeight.w800,
                   letterSpacing: big ? -0.4 : 0,
-                  color: Colors.white,
+                  color: AppTheme.heroInk,
                 ),
               ),
             ),

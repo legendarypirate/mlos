@@ -78,6 +78,7 @@ class _ShopSellerScreenState extends State<ShopSellerScreen> {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     if (_qr != null) {
       return _qrView(_qr!);
     }

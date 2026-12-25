@@ -34,12 +34,11 @@ class AppDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     final t = text;
     final cancelLabel = cancel;
-    final filledBg = danger ? AppTheme.danger : AppTheme.accent;
-    final filledFg = danger
-        ? (AppTheme.isDark ? AppTheme.onAccent : Colors.white)
-        : AppTheme.onAccent;
+    final filledBg = danger ? AppTheme.dangerFill : AppTheme.accentFill;
+    final filledFg = danger ? AppTheme.onDanger : AppTheme.onAccent;
 
     Widget button(String label, VoidCallback? onTap, {required bool filled}) {
       final style = GoogleFonts.onest(fontSize: 16, fontWeight: FontWeight.w700);

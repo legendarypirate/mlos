@@ -80,6 +80,7 @@ class _MealOrdersBoardScreenState extends State<MealOrdersBoardScreen> {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     return Scaffold(
       backgroundColor: AppTheme.screenBg,
       body: SafeArea(
@@ -177,6 +178,7 @@ class _BoardTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     final details = [
       order.serviceDate,
       if (order.mealTypeName.isNotEmpty) order.mealTypeName,
@@ -250,6 +252,7 @@ class _BigStatus extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     final color = switch (tone) {
       StatusTone.ok => AppTheme.ok,
       StatusTone.defect => AppTheme.defect,

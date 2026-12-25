@@ -89,6 +89,7 @@ class _CheckAuthState extends State<CheckAuth> {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     switch (_route) {
       case _AuthRoute.loading:
         return Scaffold(

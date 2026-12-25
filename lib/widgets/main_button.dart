@@ -24,7 +24,8 @@ class MainButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bg = muted ? AppTheme.blockedBg : AppTheme.accent;
+    AppTheme.watch(context);
+    final bg = muted ? AppTheme.blockedBg : AppTheme.accentFill;
     final fg = muted ? AppTheme.blockedFg : AppTheme.onAccent;
     return SizedBox(
       width: double.infinity,
@@ -99,6 +100,7 @@ class SecondaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     return SizedBox(
       width: double.infinity,
       height: height,
@@ -149,6 +151,7 @@ class BottomActionBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     return DecoratedBox(
       decoration: BoxDecoration(
         color: AppTheme.screenBg,
@@ -187,6 +190,7 @@ class FormPageBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     Widget column = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: spacing,
@@ -217,6 +221,7 @@ class ErrorRetry extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),

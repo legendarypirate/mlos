@@ -416,6 +416,7 @@ class _HaulFormSheetState extends State<_HaulFormSheet> {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     final bottom = MediaQuery.of(context).viewInsets.bottom;
     const gap = SizedBox(height: 16);
     return Padding(

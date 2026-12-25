@@ -789,6 +789,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     final percent = (_completion['percent'] as num?)?.toInt() ?? 0;
     final position = (_employee['position'] as Map?)?['name']?.toString() ?? '';
     return ListenableBuilder(

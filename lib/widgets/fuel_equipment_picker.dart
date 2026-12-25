@@ -160,6 +160,7 @@ class FuelEquipmentPicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     final label = fuelEquipmentLabelById(
       equipment,
       value,
@@ -253,6 +254,7 @@ class _FuelEquipmentSearchSheetState extends State<FuelEquipmentSearchSheet> {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     return SafeArea(
       child: SizedBox(
         height: MediaQuery.sizeOf(context).height * 0.72,

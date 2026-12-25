@@ -91,6 +91,7 @@ class _ShopHistoryScreenState extends State<ShopHistoryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     if (_loading) {
       return Center(child: CircularProgressIndicator(color: AppTheme.accent));
     }

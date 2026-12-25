@@ -74,6 +74,7 @@ class _ProjectBoardScreenState extends State<ProjectBoardScreen> {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     final totals = _data?.totals;
     return ColoredBox(
       color: AppTheme.screenBg,

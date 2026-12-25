@@ -59,6 +59,7 @@ class _ShopSellerAuthDialogState extends State<_ShopSellerAuthDialog> {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     return AlertDialog(
       backgroundColor: AppTheme.card,
       surfaceTintColor: Colors.transparent,
@@ -133,7 +134,7 @@ class _ShopSellerAuthDialogState extends State<_ShopSellerAuthDialog> {
                 child: FilledButton(
                   onPressed: _submit,
                   style: FilledButton.styleFrom(
-                    backgroundColor: AppTheme.accent,
+                    backgroundColor: AppTheme.accentFill,
                     foregroundColor: AppTheme.onAccent,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),

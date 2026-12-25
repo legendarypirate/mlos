@@ -90,6 +90,7 @@ class _FuelReceiveScreenState extends State<FuelReceiveScreen> {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     final body = _confirmed != null ? _successView() : _scannerView();
 
     if (widget.embedded) return body;

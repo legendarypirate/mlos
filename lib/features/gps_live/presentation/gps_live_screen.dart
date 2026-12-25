@@ -196,6 +196,7 @@ class _GpsLiveScreenState extends State<GpsLiveScreen> {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     if (_permLoading) {
       return ColoredBox(
         color: AppTheme.screenBg,
@@ -271,6 +272,8 @@ class _GpsLiveScreenState extends State<GpsLiveScreen> {
                     options: MapOptions(
                       initialCenter: _ulaanbaatar,
                       initialZoom: 6,
+                      // Shown before tiles load: dimmed like them in dark.
+                      backgroundColor: _dimInDark(_mapBackground),
                       onTap: (_, _) => setState(() => _selectedId = null),
                     ),
                     children: [
@@ -278,6 +281,9 @@ class _GpsLiveScreenState extends State<GpsLiveScreen> {
                         urlTemplate:
                             'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                         userAgentPackageName: 'com.hbcust.customer',
+                        // Dark: dim only the tiles; markers, buttons and
+                        // the credit are drawn above and stay clear.
+                        tileBuilder: AppTheme.isDark ? _dimTile : null,
                       ),
                       MarkerLayer(markers: _markers),
                     ],
@@ -342,6 +348,21 @@ class _GpsLiveScreenState extends State<GpsLiveScreen> {
       ),
     );
   }
+
+  /// flutter_map's own default map background (before tiles load).
+  static const Color _mapBackground = Color(0xFFE0E0E0);
+
+  /// Black at 35% over map tiles in dark mode.
+  static final Color _tileDim = Colors.black.withValues(alpha: 0.35);
+
+  static Color _dimInDark(Color c) =>
+      AppTheme.isDark ? Color.alphaBlend(_tileDim, c) : c;
+
+  static Widget _dimTile(BuildContext context, Widget tile, TileImage _) =>
+      ColorFiltered(
+        colorFilter: ColorFilter.mode(_tileDim, BlendMode.srcATop),
+        child: tile,
+      );
 
   /// OpenStreetMap tile credit. Sits above the bottom card and button, so it
   /// never covers them; its own background keeps it readable on any tile.
@@ -704,6 +725,7 @@ class _SheetHandle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     return Center(
       child: Container(
         width: 40,
@@ -737,6 +759,7 @@ class _VehicleListSheet extends StatefulWidget {
 class _VehicleListSheetState extends State<_VehicleListSheet> {
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     final q = widget.searchCtrl.text.trim().toLowerCase();
     final items =
         q.isEmpty

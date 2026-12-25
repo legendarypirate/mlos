@@ -42,6 +42,10 @@ class AppTheme {
 
   static bool get isDark => themeProvider.isDarkLooking;
 
+  /// Call at the top of a build that reads these colours: it makes the
+  /// widget rebuild on a theme switch, even when it was built `const`.
+  static void watch(BuildContext context) => Theme.of(context);
+
   // ── Redesign tokens (design/SPEC.md → Colors), mode-aware ───────────────
   static Color get hero => isDark ? neo.AppTheme.heroDark : neo.AppTheme.heroLight;
   static Color get heroDeep =>
@@ -50,7 +54,8 @@ class AppTheme {
       isDark ? neo.AppTheme.accentDark : neo.AppTheme.accentLight;
   static Color get onAccent =>
       isDark ? neo.AppTheme.onAccentDark : neo.AppTheme.onAccentLight;
-  static const Color action = neo.AppTheme.action;
+  static Color get action =>
+      isDark ? neo.AppTheme.actionDark : neo.AppTheme.actionLight;
   static const Color onAction = neo.AppTheme.onAction;
   static Color get card => isDark ? neo.AppTheme.cardDark : neo.AppTheme.cardLight;
   static Color get tint => isDark ? neo.AppTheme.tintDark : neo.AppTheme.tintLight;
@@ -63,36 +68,78 @@ class AppTheme {
   static Color get controlBorder => isDark
       ? neo.AppTheme.controlBorderDark
       : neo.AppTheme.controlBorderLight;
-  static const Color heroMuted = neo.AppTheme.heroMuted;
+  static Color get heroMuted =>
+      isDark ? neo.AppTheme.heroMutedDark : neo.AppTheme.heroMutedLight;
+
+  /// Text, icons and logo on hero headers.
+  static Color get heroInk =>
+      isDark ? neo.AppTheme.heroInkDark : neo.AppTheme.heroInkLight;
+
+  /// Initials circle.
+  static Color get avatarBg =>
+      isDark ? neo.AppTheme.avatarBgDark : neo.AppTheme.avatarBgLight;
+  static Color get avatarInk =>
+      isDark ? neo.AppTheme.avatarInkDark : neo.AppTheme.avatarInkLight;
+
+  /// Filled accent areas: main buttons, selected chips, checkboxes, switches
+  /// that are on. [accent] itself is for text, icons and thin borders only.
+  /// Text on it: [onAccent].
+  static Color get accentFill =>
+      isDark ? neo.AppTheme.accentFillDark : neo.AppTheme.accentFillLight;
 
   /// Neutral "good / done" colour: red must never mean good.
   static Color get ok => isDark ? neo.AppTheme.okDark : neo.AppTheme.okLight;
   static Color get onOk => isDark ? neo.AppTheme.onOkDark : neo.AppTheme.onOkLight;
-  static const Color roadDash = neo.AppTheme.roadDash;
+
+  /// Selected OK and finished circles (text on it: [onOk]).
+  static Color get okFill =>
+      isDark ? neo.AppTheme.okFillDark : neo.AppTheme.okFillLight;
+  static Color get okFillBorder =>
+      isDark ? neo.AppTheme.okFillBorderDark : neo.AppTheme.okFillBorderLight;
+
+  /// Road illustration: finished part and dashes.
+  static Color get roadDone =>
+      isDark ? neo.AppTheme.roadDoneDark : neo.AppTheme.roadDoneLight;
+  static Color get roadDash =>
+      isDark ? neo.AppTheme.roadDashDark : neo.AppTheme.roadDashLight;
   static const Color gpsMoving = neo.AppTheme.gpsMoving;
   static Color get danger =>
       isDark ? neo.AppTheme.dangerDark : neo.AppTheme.dangerLight;
   static Color get late => isDark ? neo.AppTheme.lateDark : neo.AppTheme.lateLight;
-  static const Color warningBg = neo.AppTheme.warningBg;
-  static const Color warningText = neo.AppTheme.warningText;
-  static const Color warningIcon = neo.AppTheme.warningIcon;
+  /// Filled delete / logout buttons (text on it: [onDanger]).
+  static Color get dangerFill =>
+      isDark ? neo.AppTheme.dangerFillDark : neo.AppTheme.dangerFillLight;
+  static Color get onDanger =>
+      isDark ? neo.AppTheme.onDangerDark : neo.AppTheme.onDangerLight;
+  static Color get warningBg =>
+      isDark ? neo.AppTheme.warningBgDark : neo.AppTheme.warningBgLight;
+  static Color get warningText =>
+      isDark ? neo.AppTheme.warningTextDark : neo.AppTheme.warningTextLight;
+  static Color get warningIcon =>
+      isDark ? neo.AppTheme.warningIconDark : neo.AppTheme.warningIconLight;
 
   // ── Part 2 tokens (design2/SPEC2.md) ─────────────────────────────────────
   static Color get defect =>
       isDark ? neo.AppTheme.defectDark : neo.AppTheme.defectLight;
   static Color get onDefect =>
       isDark ? neo.AppTheme.onDefectDark : neo.AppTheme.onDefectLight;
+  /// Selected Гэмтэл and defect circles (text on it: [onDefect]).
+  static Color get defectFill =>
+      isDark ? neo.AppTheme.defectFillDark : neo.AppTheme.defectFillLight;
   static Color get defectBg =>
       isDark ? neo.AppTheme.defectBgDark : neo.AppTheme.defectBgLight;
   static Color get segmentBg =>
       isDark ? neo.AppTheme.segmentBgDark : neo.AppTheme.segmentBgLight;
   static Color get segmentOn =>
       isDark ? neo.AppTheme.segmentOnDark : neo.AppTheme.segmentOnLight;
-  static const Color plateBg = neo.AppTheme.plateBg;
+  static Color get plateBg =>
+      isDark ? neo.AppTheme.plateBgDark : neo.AppTheme.plateBgLight;
   static const Color plateInk = neo.AppTheme.plateInk;
   static const Color snackBg = neo.AppTheme.snackBg;
   static const Color snackSuccess = neo.AppTheme.snackSuccess;
-  static const Color dangerSnack = neo.AppTheme.dangerSnack;
+  /// Error snack / alert. Dark: the softer dangerFill, not a glaring red.
+  static Color get dangerSnack =>
+      isDark ? neo.AppTheme.dangerFillDark : neo.AppTheme.dangerSnack;
   static const Color warningSnack = neo.AppTheme.warningSnack;
 
   /// Progress track drawn on a tint box (light: nav pill, dark: page).

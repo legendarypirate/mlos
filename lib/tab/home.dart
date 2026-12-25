@@ -493,6 +493,7 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     final topInset = MediaQuery.paddingOf(context).top;
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: heroOverlayStyle(),
@@ -593,7 +594,7 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         fontSize: 17,
                         height: 23 / 17,
                         fontWeight: FontWeight.w700,
-                        color: Colors.white,
+                        color: AppTheme.heroInk,
                       ),
                     ),
                     ValueListenableBuilder<DateTime>(
@@ -627,9 +628,11 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     style: GoogleFonts.onest(
                       fontSize: 84,
                       height: 80 / 84,
-                      fontWeight: FontWeight.w800,
+                      // Lighter in dark: big bold digits glare there.
+                      fontWeight:
+                          AppTheme.isDark ? FontWeight.w700 : FontWeight.w800,
                       letterSpacing: -4,
-                      color: Colors.white,
+                      color: AppTheme.heroInk,
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
@@ -642,7 +645,7 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               fontSize: 18,
               height: 25 / 18,
               fontWeight: FontWeight.w600,
-              color: Colors.white,
+              color: AppTheme.heroInk,
             ),
           ),
           const SizedBox(height: 18),
@@ -696,7 +699,7 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     fontSize: 14,
     height: 20 / 14,
     fontWeight: FontWeight.w700,
-    color: Colors.white,
+    color: AppTheme.heroInk,
     fontFeatures: const [FontFeature.tabularFigures()],
   );
 
@@ -1252,7 +1255,7 @@ class ShiftRoadPainter extends CustomPainter {
 
   static const double viewWidth = 350;
   static const double viewHeight = 112;
-  static const Color _dashColor = AppTheme.roadDash;
+  static Color get _dashColor => AppTheme.roadDash;
 
   static Path _road() =>
       Path()
@@ -1291,7 +1294,7 @@ class ShiftRoadPainter extends CustomPainter {
     if (t > 0) {
       canvas.drawPath(
         metric.extractPath(0, length * t),
-        roadPaint..color = Colors.white,
+        roadPaint..color = AppTheme.roadDone,
       );
     }
 

@@ -116,6 +116,7 @@ class _MealPlateSheetState extends State<MealPlateSheet> {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     final bottom = MediaQuery.viewPaddingOf(context).bottom;
     return Container(
       constraints: BoxConstraints(

@@ -94,6 +94,7 @@ class _EmployeeCodePinFieldState extends State<EmployeeCodePinField> {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     final code = _ctrl.text.toUpperCase();
     final cursorAt = code.length.clamp(0, widget.length);
     final boxH = widget.boxSize * 1.15;
@@ -184,6 +185,7 @@ class _PinCell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     final borderColor = active
         ? AppTheme.accent
         : filled

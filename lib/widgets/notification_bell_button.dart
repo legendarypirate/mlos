@@ -30,6 +30,7 @@ class NotificationBellButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     final iconColor = color ?? AppTheme.text;
     return ValueListenableBuilder<int>(
       valueListenable: NotificationInboxStore.instance.unreadCount,
@@ -72,12 +73,12 @@ class NotificationBellButton extends StatelessWidget {
               clipBehavior: Clip.antiAlias,
               child: InkWell(
                 onTap: () => _open(context),
-                child: const SizedBox(
+                child: SizedBox(
                   width: 48,
                   height: 48,
                   child: Icon(
                     Icons.notifications_none_rounded,
-                    color: Colors.white,
+                    color: AppTheme.heroInk,
                     size: 24,
                   ),
                 ),

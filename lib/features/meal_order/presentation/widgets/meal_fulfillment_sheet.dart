@@ -56,6 +56,7 @@ class _MealFulfillmentSheetState extends State<MealFulfillmentSheet> {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     final bottom = MediaQuery.viewInsetsOf(context).bottom +
         MediaQuery.viewPaddingOf(context).bottom;
     return Container(

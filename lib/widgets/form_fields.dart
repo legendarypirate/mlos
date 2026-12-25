@@ -11,6 +11,7 @@ class FieldLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     return Text(
       text,
       style: GoogleFonts.onest(
@@ -31,6 +32,7 @@ class FieldError extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     return Padding(
       padding: const EdgeInsets.only(top: 6),
       child: Text(
@@ -128,6 +130,7 @@ class LabeledTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     final error = errorText;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -178,6 +181,7 @@ class PickerField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     final v = value;
     final empty = v == null || v.isEmpty;
     final error = errorText;
@@ -258,6 +262,7 @@ class LabeledField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -286,6 +291,7 @@ class AppDropdown<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     T? safe;
     if (value != null) {
       for (final item in items) {
@@ -339,6 +345,7 @@ class BigNumberField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     final big = GoogleFonts.onest(
       fontSize: 30,
       height: 36 / 30,

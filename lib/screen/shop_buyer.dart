@@ -90,6 +90,7 @@ class _ShopBuyerScreenState extends State<ShopBuyerScreen> {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     if (_confirmed != null) {
       return _successView();
     }

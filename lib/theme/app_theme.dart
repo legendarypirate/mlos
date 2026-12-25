@@ -35,53 +35,83 @@ class AppTheme {
   static const Color segmentBgLight = Color(0xFFF3EFEE);
   static const Color segmentOnLight = Color(0xFFFFFFFF);
 
-  // ── Redesign tokens: dark ────────────────────────────────────────────────
-  static const Color heroDark = Color(0xFF5C1216);
-  static const Color accentDark = Color(0xFFFF9C97);
-  static const Color onAccentDark = Color(0xFF151010);
-  static const Color screenBgDark = Color(0xFF151010);
-  static const Color cardDark = Color(0xFF231B1A);
-  static const Color tintDark = Color(0xFF5A2023);
-  static const Color navPillDark = Color(0xFF5A2023);
-  static const Color textDark = Color(0xFFF7F2F1);
-  static const Color mutedDark = Color(0xFFBDAFAC);
-  static const Color lineDark = Color(0xFF3A2E2D);
-  static const Color controlBorderDark = Color(0xFF8C7B78);
-  static const Color dangerDark = Color(0xFFFF9A8F);
-  static const Color lateDark = Color(0xFFFFC24B);
-  static const Color navBarDark = Color(0xFF1C1514);
-  // Not in the mockups: dark variant of the blocked attendance buttons.
-  static const Color blockedBgDark = Color(0xFF2E2423);
-  static const Color blockedFgDark = Color(0xFFBDAFAC);
-  static const Color defectDark = Color(0xFFFFB066);
-  static const Color onDefectDark = Color(0xFF151010);
-  static const Color defectBgDark = Color(0xFF3A2614);
-  static const Color segmentBgDark = Color(0xFF231B1A);
-  static const Color segmentOnDark = Color(0xFF3A2E2D);
+  // ── Redesign tokens: dark (soft neutral greys, low glare) ──────────────
+  static const Color heroDark = Color(0xFF1E2023);
+  static const Color accentDark = Color(0xFFE08A88);
+  static const Color onAccentDark = Color(0xFFF6ECEB);
+  static const Color screenBgDark = Color(0xFF141517);
+  static const Color cardDark = Color(0xFF1E2023);
+  static const Color tintDark = Color(0xFF38292B);
+  static const Color navPillDark = Color(0xFF38292B);
+  static const Color textDark = Color(0xFFD3D5D9);
+  static const Color mutedDark = Color(0xFF979BA3);
+  static const Color lineDark = Color(0xFF2A2C30);
+  static const Color controlBorderDark = Color(0xFF737881);
+  static const Color dangerDark = Color(0xFFE9938B);
+  static const Color lateDark = Color(0xFFD9B05E);
+  static const Color navBarDark = Color(0xFF17181B);
+  static const Color blockedBgDark = Color(0xFF26282C);
+  static const Color blockedFgDark = Color(0xFF979BA3);
+  static const Color defectDark = Color(0xFFD9A066);
+  static const Color onDefectDark = Color(0xFFF6ECEB);
+  static const Color defectBgDark = Color(0xFF2D251D);
+  static const Color segmentBgDark = Color(0xFF1E2023);
+  static const Color segmentOnDark = Color(0xFF33363B);
 
   // Brand change (red): darker hero shade, and the neutral "ok" colour.
   // Red never means "good": ok / done states use near-black (light) or
-  // near-white (dark) instead of the accent.
+  // light grey (dark) instead of the accent.
   static const Color heroDeepLight = Color(0xFF5E0E12);
-  static const Color heroDeepDark = Color(0xFF34080B);
+  static const Color heroDeepDark = Color(0xFF2C2F34);
   static const Color okLight = Color(0xFF211715);
-  static const Color okDark = Color(0xFFF7F2F1);
+  static const Color okDark = Color(0xFFD3D5D9);
   static const Color onOkLight = Color(0xFFFFFFFF);
-  static const Color onOkDark = Color(0xFF151010);
-  // Road illustration dashes on the hero (both modes).
-  static const Color roadDash = Color(0xFFDC9592);
+  static const Color onOkDark = Color(0xFFECEEF0);
   // GPS "moving": blue, so it never reads as the red alarm.
   static const Color gpsMoving = Color(0xFF1D6FB8);
 
-  // ── Redesign tokens: same in both modes ──────────────────────────────────
-  static const Color action = Color(0xFFFFC72C);
+  // ── Fill tokens: big coloured areas. accent / ok / defect / danger are
+  // for text, icons and thin borders only; fills use these (deeper in dark).
+  static const Color accentFillLight = accentLight;
+  static const Color accentFillDark = Color(0xFF9E3339);
+  static const Color okFillLight = okLight;
+  static const Color okFillDark = Color(0xFF4B5058);
+  static const Color okFillBorderLight = okLight;
+  static const Color okFillBorderDark = Color(0xFF8B9099);
+  static const Color defectFillLight = defectLight;
+  static const Color defectFillDark = Color(0xFF8F4F1E);
+  static const Color dangerFillLight = dangerLight;
+  static const Color dangerFillDark = Color(0xFF9A3A33);
+  static const Color onDangerLight = Color(0xFFFFFFFF);
+  static const Color onDangerDark = Color(0xFFF6ECEB);
+
+  // ── Hero ink, avatar and road ───────────────────────────────────────────
+  static const Color heroInkLight = Color(0xFFFFFFFF);
+  static const Color heroInkDark = Color(0xFFD9DBDF);
+  static const Color heroMutedLight = Color(0xFFF6DAD8);
+  static const Color heroMutedDark = Color(0xFF9A9EA6);
+  static const Color avatarBgLight = Color(0xFFFFFFFF);
+  static const Color avatarBgDark = Color(0xFF2C2F34);
+  static const Color avatarInkLight = heroLight;
+  static const Color avatarInkDark = Color(0xFFE08A88);
+  static const Color roadDoneLight = Color(0xFFFFFFFF);
+  static const Color roadDoneDark = Color(0xFFBE474D);
+  static const Color roadDashLight = Color(0xFFDC9592);
+  static const Color roadDashDark = Color(0xFFC9A3A3);
+
+  // ── Was one value for both modes; light keeps it ────────────────────────
+  static const Color actionLight = Color(0xFFFFC72C);
+  static const Color actionDark = Color(0xFFD6A840);
   static const Color onAction = Color(0xFF211715);
-  static const Color heroMuted = Color(0xFFF6DAD8);
-  static const Color warningBg = Color(0xFFFFF1C9);
-  static const Color warningText = Color(0xFF211715);
-  static const Color warningIcon = Color(0xFF8A5200);
-  // License plates are physical: white plate, dark ink, in both modes.
-  static const Color plateBg = Color(0xFFFFFFFF);
+  static const Color warningBgLight = Color(0xFFFFF1C9);
+  static const Color warningBgDark = Color(0xFF2E2718);
+  static const Color warningTextLight = Color(0xFF211715);
+  static const Color warningTextDark = Color(0xFFD3D5D9);
+  static const Color warningIconLight = Color(0xFF8A5200);
+  static const Color warningIconDark = Color(0xFFD6A840);
+  // License plates are physical: light plate, dark ink.
+  static const Color plateBgLight = Color(0xFFFFFFFF);
+  static const Color plateBgDark = Color(0xFFDCDDE0);
   static const Color plateInk = Color(0xFF211715);
   // Snackbars (unchanged values, moved here from the pages).
   // Plain message: warm dark neutral (white text 12:1), never red.
@@ -174,6 +204,9 @@ class AppTheme {
     required Color danger,
   }) {
     final isDark = brightness == Brightness.dark;
+    // Filled accent areas (buttons, checkboxes, switches): deeper in dark.
+    final accentFill = isDark ? accentFillDark : accentFillLight;
+    final heroInk = isDark ? heroInkDark : heroInkLight;
     final colorScheme = ColorScheme(
       brightness: brightness,
       primary: accent,
@@ -181,7 +214,7 @@ class AppTheme {
       secondary: accent,
       onSecondary: onAccent,
       error: danger,
-      onError: isDark ? onAccentDark : Colors.white,
+      onError: isDark ? screenBgDark : Colors.white,
       surface: screenBg,
       onSurface: inkColor,
       surfaceContainerHighest: card,
@@ -202,17 +235,17 @@ class AppTheme {
       primaryTextTheme: textTheme,
       appBarTheme: AppBarTheme(
         backgroundColor: hero,
-        foregroundColor: Colors.white,
+        foregroundColor: heroInk,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: true,
         titleTextStyle: AppTypography.style(
           AppTextVariant.subtitle,
-          color: Colors.white,
+          color: heroInk,
           weight: FontWeight.w700,
         ),
-        iconTheme: const IconThemeData(color: Colors.white, size: 20),
-        actionsIconTheme: const IconThemeData(color: Colors.white, size: 20),
+        iconTheme: IconThemeData(color: heroInk, size: 20),
+        actionsIconTheme: IconThemeData(color: heroInk, size: 20),
       ),
       cardTheme: CardThemeData(
         elevation: 0,
@@ -245,7 +278,7 @@ class AppTheme {
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: accent,
+          backgroundColor: accentFill,
           foregroundColor: onAccent,
           elevation: 0,
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
@@ -297,7 +330,7 @@ class AppTheme {
         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
-        backgroundColor: accent,
+        backgroundColor: accentFill,
         foregroundColor: onAccent,
         elevation: 2,
       ),
@@ -321,11 +354,45 @@ class AppTheme {
       progressIndicatorTheme: ProgressIndicatorThemeData(color: accent),
       checkboxTheme: CheckboxThemeData(
         fillColor: WidgetStateProperty.resolveWith((s) {
-          if (s.contains(WidgetState.selected)) return accent;
+          if (s.contains(WidgetState.selected)) return accentFill;
           return null;
         }),
         checkColor: WidgetStatePropertyAll(onAccent),
       ),
+      // Dark only: the default selected day is a bright primary disc.
+      datePickerTheme: isDark
+          ? DatePickerThemeData(
+              backgroundColor: card,
+              surfaceTintColor: Colors.transparent,
+              headerForegroundColor: inkColor,
+              dayForegroundColor: WidgetStateProperty.resolveWith((s) {
+                if (s.contains(WidgetState.selected)) return onAccent;
+                if (s.contains(WidgetState.disabled)) return controlBorder;
+                return inkColor;
+              }),
+              dayBackgroundColor: WidgetStateProperty.resolveWith((s) {
+                if (s.contains(WidgetState.selected)) return accentFill;
+                return null;
+              }),
+              todayForegroundColor: WidgetStateProperty.resolveWith((s) {
+                if (s.contains(WidgetState.selected)) return onAccent;
+                return accent;
+              }),
+              todayBackgroundColor: WidgetStateProperty.resolveWith((s) {
+                if (s.contains(WidgetState.selected)) return accentFill;
+                return null;
+              }),
+              todayBorder: BorderSide(color: accent),
+              yearForegroundColor: WidgetStateProperty.resolveWith((s) {
+                if (s.contains(WidgetState.selected)) return onAccent;
+                return inkColor;
+              }),
+              yearBackgroundColor: WidgetStateProperty.resolveWith((s) {
+                if (s.contains(WidgetState.selected)) return accentFill;
+                return null;
+              }),
+            )
+          : null,
       dialogTheme: DialogThemeData(
         backgroundColor: card,
         titleTextStyle: AppTypography.style(
@@ -363,10 +430,11 @@ class AppTheme {
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith((s) {
           if (s.contains(WidgetState.selected)) return onAccent;
-          return Colors.white;
+          // Dark: a soft grey thumb instead of a white dot.
+          return isDark ? textDark : Colors.white;
         }),
         trackColor: WidgetStateProperty.resolveWith((s) {
-          if (s.contains(WidgetState.selected)) return accent;
+          if (s.contains(WidgetState.selected)) return accentFill;
           return controlBorder;
         }),
         trackOutlineColor:

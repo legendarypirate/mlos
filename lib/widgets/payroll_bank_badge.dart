@@ -13,6 +13,7 @@ class PayrollBankBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     // Logo backgrounds belong to the bank logos (kept as they are).
     final badgeBg =
         bank.logoOnDarkBackground

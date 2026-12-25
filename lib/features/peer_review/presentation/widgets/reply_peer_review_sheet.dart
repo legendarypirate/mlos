@@ -62,6 +62,7 @@ class _ReplyPeerReviewSheetState extends State<ReplyPeerReviewSheet> {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     final bottom = MediaQuery.of(context).viewInsets.bottom;
     final maxH = MediaQuery.of(context).size.height * 0.88;
 

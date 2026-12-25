@@ -19,6 +19,7 @@ class TeamMemberTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     final name = member.displayName;
     final position = member.positionName;
     return MergeSemantics(
@@ -73,7 +74,7 @@ class TeamMemberTile extends StatelessWidget {
               Switch(
                 value: member.present,
                 activeThumbColor: AppTheme.onAccent,
-                activeTrackColor: AppTheme.accent,
+                activeTrackColor: AppTheme.accentFill,
                 onChanged: enabled ? onPresentChanged : null,
               ),
             ],

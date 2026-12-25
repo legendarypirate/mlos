@@ -39,6 +39,7 @@ class MealHistoryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     final thumb = order.lines.isNotEmpty ? order.lines.first.imageUrl : '';
     final placeholder = ColoredBox(
       color: AppTheme.tint,

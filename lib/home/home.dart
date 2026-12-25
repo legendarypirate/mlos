@@ -143,6 +143,7 @@ class _HomeState extends State<Home> {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     final theme = Theme.of(context);
 
     if (!_navReady) {

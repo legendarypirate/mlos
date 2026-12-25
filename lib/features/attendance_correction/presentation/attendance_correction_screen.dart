@@ -197,6 +197,7 @@ class _AttendanceCorrectionScreenState extends State<AttendanceCorrectionScreen>
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     return Scaffold(
       backgroundColor: AppTheme.screenBg,
       body: SafeArea(

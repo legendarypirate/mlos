@@ -19,6 +19,7 @@ class PeerTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     final name = peer.displayName;
     return InkWell(
       onTap: reviewed ? null : onTap,

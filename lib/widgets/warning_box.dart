@@ -27,6 +27,7 @@ class WarningBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     return compact ? _compact() : _full();
   }
 
@@ -85,8 +86,8 @@ class WarningBox extends StatelessWidget {
               child: FilledButton(
                 onPressed: onAction,
                 style: FilledButton.styleFrom(
-                  backgroundColor: AppTheme.hero,
-                  foregroundColor: Colors.white,
+                  backgroundColor: AppTheme.accentFill,
+                  foregroundColor: AppTheme.onAccent,
                   minimumSize: const Size.fromHeight(48),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
@@ -132,9 +133,7 @@ class WarningBox extends StatelessWidget {
                     style: GoogleFonts.onest(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
-                      // warningBg is light in both modes, so use the dark
-                      // hero colour, not the (light in dark mode) accent.
-                      color: AppTheme.hero,
+                      color: AppTheme.accent,
                     ),
                   ),
                 ],

@@ -38,6 +38,7 @@ class LeaveFormCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     final hours = calculatedHours;
 
     return Form(

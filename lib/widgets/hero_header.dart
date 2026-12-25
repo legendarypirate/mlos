@@ -53,6 +53,7 @@ class HeroHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     final top = includeTopInset ? MediaQuery.paddingOf(context).top : 0.0;
     final view = View.maybeOf(context);
     final screenTop =
@@ -72,9 +73,9 @@ class HeroHeader extends StatelessWidget {
           ),
         ),
         child: DefaultTextStyle.merge(
-          style: const TextStyle(color: Colors.white),
+          style: TextStyle(color: AppTheme.heroInk),
           child: IconTheme.merge(
-            data: const IconThemeData(color: Colors.white),
+            data: IconThemeData(color: AppTheme.heroInk),
             child: child,
           ),
         ),
@@ -106,6 +107,7 @@ class HeroCircleButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     return Tooltip(
       message: tooltip,
       child: Material(
@@ -117,7 +119,7 @@ class HeroCircleButton extends StatelessWidget {
           child: SizedBox(
             width: 48,
             height: 48,
-            child: Icon(icon, color: Colors.white, size: iconSize),
+            child: Icon(icon, color: AppTheme.heroInk, size: iconSize),
           ),
         ),
       ),
@@ -237,18 +239,19 @@ class HeroAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     final url = imageUrl;
     final initials = initialsOf(name);
     final fallback = Center(
       child: initials.isEmpty
-          ? Icon(Icons.person_outline, color: AppTheme.hero, size: size * 0.5)
+          ? Icon(Icons.person_outline, color: AppTheme.avatarInk, size: size * 0.5)
           : Text(
               initials,
               textScaler: TextScaler.noScaling,
               style: TextStyle(
                 fontSize: fontSize,
                 fontWeight: FontWeight.w700,
-                color: AppTheme.hero,
+                color: AppTheme.avatarInk,
               ),
             ),
     );
@@ -256,8 +259,8 @@ class HeroAvatar extends StatelessWidget {
       child: Container(
         width: size,
         height: size,
-        decoration: const BoxDecoration(
-          color: Colors.white,
+        decoration: BoxDecoration(
+          color: AppTheme.avatarBg,
           shape: BoxShape.circle,
         ),
         clipBehavior: Clip.antiAlias,

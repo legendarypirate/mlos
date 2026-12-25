@@ -58,6 +58,7 @@ class _ShopHubScreenState extends State<ShopHubScreen> {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     if (_loading) {
       return ColoredBox(
         color: AppTheme.screenBg,

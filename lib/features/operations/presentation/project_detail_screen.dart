@@ -173,6 +173,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen>
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     final project = _project;
     return ColoredBox(
       color: AppTheme.screenBg,

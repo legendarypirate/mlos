@@ -79,6 +79,7 @@ class _MyAppState extends State<MyApp> {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     return MaterialApp(
       navigatorKey: rootNavigatorKey,
       title: 'Road',

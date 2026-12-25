@@ -23,6 +23,7 @@ class TypeBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     // The type colour is only a dot; the word carries the meaning.
     final color = overdue ? AppTheme.danger : typeColor(type);
     return Row(
@@ -73,7 +74,7 @@ TextStyle opsListMetaStyle({FontWeight fontWeight = FontWeight.w500}) =>
     );
 
 ButtonStyle get opsCompactFilledStyle => FilledButton.styleFrom(
-      backgroundColor: AppTheme.accent,
+      backgroundColor: AppTheme.accentFill,
       foregroundColor: AppTheme.onAccent,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       minimumSize: const Size(0, 44),
@@ -99,6 +100,7 @@ class OpsMetric extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     return Container(
       padding: EdgeInsets.symmetric(
         horizontal: dense ? 10 : 12,
@@ -143,6 +145,7 @@ class OpsEmpty extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -164,6 +167,7 @@ class OpsError extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     final retry = onRetry;
     if (retry != null) return ErrorRetry(message: message, onRetry: retry);
     return Center(
@@ -183,6 +187,7 @@ class ProjectCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     final overdue = isOverdue(project.endDate);
     return InkWell(
       onTap: onTap,
@@ -300,8 +305,9 @@ class OpsFilterChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     return Material(
-      color: selected ? AppTheme.accent : AppTheme.segmentBg,
+      color: selected ? AppTheme.accentFill : AppTheme.segmentBg,
       borderRadius: BorderRadius.circular(22),
       child: InkWell(
         onTap: onTap,
@@ -342,6 +348,7 @@ class OpsInfoRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     final labelText = Text(
       label,
       style: GoogleFonts.onest(fontSize: 15, color: AppTheme.muted),

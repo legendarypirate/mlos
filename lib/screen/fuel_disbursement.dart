@@ -292,6 +292,7 @@ class _FuelDisbursementScreenState extends State<FuelDisbursementScreen>
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     final body = _loading
         ? const Center(child: CircularProgressIndicator())
         : _error != null
@@ -696,6 +697,7 @@ class _FuelQrScreenState extends State<FuelQrScreen> {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     final qty = _toNum(_issue['quantity']);
     return Scaffold(
       backgroundColor: AppTheme.screenBg,

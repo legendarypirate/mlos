@@ -193,6 +193,7 @@ class _FuelIntakeScreenState extends State<FuelIntakeScreen>
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     if (_loading) {
       return const Center(child: CircularProgressIndicator());
     }

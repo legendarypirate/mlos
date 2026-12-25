@@ -206,6 +206,7 @@ class _PeerReviewScreenState extends State<PeerReviewScreen>
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     final canPopScreen = !(_tabs.index == 0 && _peerDepartmentKey != null);
 
     return PopScope(

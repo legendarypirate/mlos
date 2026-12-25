@@ -535,6 +535,7 @@ class _InspectionSetupScreenState extends State<InspectionSetupScreen> {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     return Scaffold(
       backgroundColor: AppTheme.screenBg,
       body: Column(
@@ -827,6 +828,7 @@ class _Section extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     return Container(
       padding: const EdgeInsets.fromLTRB(0, 20, 0, 22),
       decoration:
@@ -858,6 +860,7 @@ class _FoldToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     return Align(
       alignment: Alignment.centerLeft,
       child: Semantics(
@@ -896,6 +899,7 @@ class _KindTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     return Semantics(
       button: true,
       selected: selected,
@@ -947,6 +951,7 @@ class _DropdownShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     return Container(
       constraints: const BoxConstraints(minHeight: 56),
       alignment: Alignment.centerLeft,
@@ -991,6 +996,7 @@ class _TrailerBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     final plateField = LabeledTextField(
       label: 'У/дугаар',
       controller: plate,
@@ -1153,6 +1159,7 @@ class _EquipmentPicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     final selected = _selected;
     if (selected == null) {
       final hint = loading
@@ -1263,6 +1270,7 @@ class _EquipmentSearchSheetState extends State<_EquipmentSearchSheet> {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     final q = _query.trim().toLowerCase();
     final rows = widget.equipment.where((row) {
       if (q.isEmpty) return true;
@@ -1425,6 +1433,7 @@ class _DriverPicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     final selected = _selected;
     return PickerField(
       label: label,
@@ -1460,6 +1469,7 @@ class _DriverSearchSheetState extends State<_DriverSearchSheet> {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     final q = _query.trim().toLowerCase();
     final rows = widget.drivers.where((row) {
       if (q.isEmpty) return true;

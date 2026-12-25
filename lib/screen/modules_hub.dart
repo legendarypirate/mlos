@@ -26,6 +26,7 @@ class _ModulesHubScreenState extends State<ModulesHubScreen> {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
@@ -248,6 +249,7 @@ class _ModulesPageState extends State<_ModulesPage> {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: heroOverlayStyle(),
       child: ColoredBox(
@@ -267,7 +269,7 @@ class _ModulesPageState extends State<_ModulesPage> {
                         height: 48 / 28,
                         fontWeight: FontWeight.w800,
                         letterSpacing: -0.4,
-                        color: Colors.white,
+                        color: AppTheme.heroInk,
                       ),
                     ),
                   ),

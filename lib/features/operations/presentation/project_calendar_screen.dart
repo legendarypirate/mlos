@@ -103,6 +103,7 @@ class _ProjectCalendarScreenState extends State<ProjectCalendarScreen> {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     final daysInMonth = _to.day;
     final firstWeekday = DateTime(_cursor.year, _cursor.month, 1).weekday; // 1=Mon
     final leading = firstWeekday - 1;
@@ -208,7 +209,7 @@ class _ProjectCalendarScreenState extends State<ProjectCalendarScreen> {
                                   decoration: BoxDecoration(
                                     color:
                                         isSelected
-                                            ? AppTheme.accent
+                                            ? AppTheme.accentFill
                                             : Colors.transparent,
                                     borderRadius: BorderRadius.circular(12),
                                   ),

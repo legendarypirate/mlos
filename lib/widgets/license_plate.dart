@@ -15,6 +15,7 @@ class LicensePlate extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     final (font, line, h, v, r) = switch (size) {
       PlateSize.small => (20.0, 24.0, 10.0, 4.0, 7.0),
       PlateSize.medium => (22.0, 26.0, 11.0, 4.0, 8.0),

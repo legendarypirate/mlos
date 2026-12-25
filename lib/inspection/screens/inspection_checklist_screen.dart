@@ -161,6 +161,7 @@ class _InspectionChecklistScreenState extends State<InspectionChecklistScreen> {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     final cats = _cats;
     final progress = _session.progress(cats);
     final answered = _session.answeredCount(cats);
@@ -266,6 +267,7 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     final details = [
       session.kind.labelMn,
       if (session.makeModelLabel.isNotEmpty) session.makeModelLabel,
@@ -331,9 +333,9 @@ class _Header extends StatelessWidget {
                       ),
                     ],
                   ),
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontFeatures: [FontFeature.tabularFigures()],
+                  style: TextStyle(
+                    color: AppTheme.heroInk,
+                    fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
               ),
@@ -346,7 +348,7 @@ class _Header extends StatelessWidget {
                     fontSize: 15,
                     height: 21 / 15,
                     fontWeight: FontWeight.w600,
-                    color: Colors.white,
+                    color: AppTheme.heroInk,
                   ),
                 ),
               ),
@@ -361,7 +363,7 @@ class _Header extends StatelessWidget {
                 value: progress,
                 minHeight: 10,
                 backgroundColor: AppTheme.heroDeep,
-                color: Colors.white,
+                color: AppTheme.heroInk,
               ),
             ),
           ),
@@ -392,6 +394,7 @@ class _CategoryRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     final bad = defects > 0;
     final done = complete && total > 0;
     final sub = bad ? '$answered/$total, $defects гэмтэл' : '$answered/$total';
@@ -494,8 +497,10 @@ class _StateCircle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fill = bad ? AppTheme.defect : (done ? AppTheme.ok : null);
+    AppTheme.watch(context);
+    final fill = bad ? AppTheme.defectFill : (done ? AppTheme.okFill : null);
     final fg = bad ? AppTheme.onDefect : AppTheme.onOk;
+    final ring = bad ? AppTheme.defectFill : (done ? AppTheme.okFillBorder : null);
     return Container(
       width: 30,
       height: 30,
@@ -503,7 +508,7 @@ class _StateCircle extends StatelessWidget {
         shape: BoxShape.circle,
         color: fill,
         border: Border.all(
-          color: fill ?? AppTheme.controlBorder.withValues(alpha: 0.6),
+          color: ring ?? AppTheme.controlBorder.withValues(alpha: 0.6),
           width: 2,
         ),
       ),

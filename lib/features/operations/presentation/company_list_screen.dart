@@ -64,6 +64,7 @@ class _CompanyListScreenState extends State<CompanyListScreen> {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     return ColoredBox(
       color: AppTheme.screenBg,
       child: SafeArea(

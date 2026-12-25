@@ -15,6 +15,7 @@ class AppTabBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     return Material(
       color: AppTheme.screenBg,
       child: TabBar(

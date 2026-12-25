@@ -117,6 +117,7 @@ class InspectionHubScreenState extends State<InspectionHubScreen> {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     final drafts = _items.where((e) => !e.isComplete).toList();
     final done = _items.where((e) => e.isComplete).toList();
     final given = done
@@ -236,6 +237,7 @@ class _SectionLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     return Text(
       text,
       style: GoogleFonts.onest(
@@ -265,6 +267,7 @@ class _DraftCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     final answered = session.answeredCount(cats);
     final total = session.totalCount(cats);
     final defects = session.defectCount(cats);
@@ -368,6 +371,7 @@ class _HistoryRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.watch(context);
     final time = DateFormat('MM/dd HH:mm').format(session.startedAt);
     final counterpart = session.involvement == HandoverInvolvement.received
         ? (session.driverName.isEmpty ? '' : 'Өгсөн: ${session.driverName}')
